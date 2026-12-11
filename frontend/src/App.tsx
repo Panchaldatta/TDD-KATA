@@ -50,6 +50,11 @@ export function App() {
     };
   }, []);
 
+  function handleSelectTab(tab: ActiveTab) {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }
+
   async function handleLogout() {
     try {
       await authApi.logout();
@@ -87,14 +92,13 @@ export function App() {
       <Navbar
         user={user}
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         onLogout={() => void handleLogout()}
       />
 
       <main className="w-full flex-1">
         {activeTab === 'events' && (
           <EventsDashboard
-            key={`events-${refreshKey}`}
             onBooked={() => setRefreshKey((k) => k + 1)}
             onNotify={notify}
           />

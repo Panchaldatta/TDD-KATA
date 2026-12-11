@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, CreditCard, MapPin, QrCode, Sparkles, Ticket, XCircle } from 'lucide-react';
 import { bookingsApi } from '../api/client';
 import type { BookingItem } from '../types';
 import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '../utils/format';
@@ -72,86 +72,113 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
   );
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-white p-6 turie-card-shadow sm:flex-row sm:items-center">
-        <div>
-          <span className="turie-script text-lg text-[#FD4621]">Your reservations</span>
-          <h1 className="text-2xl font-bold tracking-tight text-[#071516] sm:text-3xl">
-            My Bookings
-          </h1>
-          <p className="mt-1 text-sm text-[#5F556A]">
-            View your digital passes and manage upcoming event tickets.
-          </p>
-        </div>
+    <section className="space-y-7">
+      {/* Dark Reservation Wallet Banner */}
+      <div className="relative overflow-hidden rounded-[28px] bg-[#071516] px-6 py-7 text-white shadow-xl sm:px-8">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#FD4621]/20 blur-2xl" />
+        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div>
+            <span className="turie-script text-xl text-[#FD4621]">Your ticket wallet</span>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                My Bookings
+              </h1>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                <Sparkles className="h-3.5 w-3.5 text-[#FD4621]" />
+                {confirmedBookings.length}{' '}
+                {confirmedBookings.length === 1 ? 'active pass' : 'active passes'}
+              </span>
+            </div>
+            <p className="mt-1.5 text-sm text-white/70">
+              Access your scannable EventPulse passes or manage upcoming seat reservations.
+            </p>
+          </div>
 
-        <div
-          className="inline-flex rounded-full bg-[#F2F5F5] p-1"
-          role="group"
-          aria-label="Filter bookings by status"
-        >
-          {(['all', 'confirmed', 'cancelled'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setStatusFilter(tab)}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wide transition ${
-                statusFilter === tab
-                  ? 'bg-[#FD4621] text-white shadow-sm'
-                  : 'text-[#5F556A] hover:text-[#071516]'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+          <div
+            className="inline-flex self-start rounded-full border border-white/15 bg-white/5 p-1 backdrop-blur-sm sm:self-auto"
+            role="group"
+            aria-label="Filter bookings by status"
+          >
+            {(['all', 'confirmed', 'cancelled'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setStatusFilter(tab)}
+                className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${
+                  statusFilter === tab
+                    ? 'bg-[#FD4621] text-white shadow-md'
+                    : 'text-white/75 hover:text-white'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl bg-white p-5 turie-card-shadow">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5F556A]">
-            Total Bookings
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#071516]">{bookings.length}</p>
+        <div className="flex items-center justify-between rounded-2xl bg-white p-5 turie-card-shadow">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#5F556A]">
+              Total Bookings
+            </p>
+            <p className="mt-1.5 text-3xl font-extrabold text-[#071516]">{bookings.length}</p>
+          </div>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F7F9F9] text-[#071516]">
+            <Ticket className="h-5 w-5" />
+          </span>
         </div>
-        <div className="rounded-2xl bg-white p-5 turie-card-shadow">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5F556A]">
-            Confirmed Tickets
-          </p>
-          <p className="mt-1 flex items-center gap-1.5 text-2xl font-extrabold text-emerald-600">
+
+        <div className="flex items-center justify-between rounded-2xl bg-white p-5 turie-card-shadow">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#5F556A]">
+              Confirmed Tickets
+            </p>
+            <p className="mt-1.5 text-3xl font-extrabold text-emerald-600">{activeTickets}</p>
+          </div>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EBF8EB] text-emerald-600">
             <CheckCircle2 className="h-5 w-5" />
-            {activeTickets}
-          </p>
+          </span>
         </div>
-        <div className="rounded-2xl bg-white p-5 turie-card-shadow">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5F556A]">
-            Active Spend
-          </p>
-          <p className="mt-1 text-2xl font-extrabold text-[#FD4621]">
-            {formatCurrency(confirmedSpend)}
-          </p>
+
+        <div className="flex items-center justify-between rounded-2xl bg-white p-5 turie-card-shadow">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#5F556A]">
+              Active Spend
+            </p>
+            <p className="mt-1.5 text-3xl font-extrabold text-[#FD4621]">
+              {formatCurrency(confirmedSpend)}
+            </p>
+          </div>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FD4621]/10 text-[#FD4621]">
+            <CreditCard className="h-5 w-5" />
+          </span>
         </div>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {[1, 2].map((n) => (
-            <div key={n} className="h-28 animate-pulse rounded-2xl bg-white" />
+            <div key={n} className="h-36 animate-pulse rounded-3xl bg-white" />
           ))}
         </div>
       ) : visibleBookings.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <Ticket className="mx-auto h-9 w-9 text-[#FD4621]" />
-          <p className="mt-2 text-base font-bold text-[#071516]">No bookings found</p>
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center turie-card-shadow">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FD4621]/10 text-[#FD4621]">
+            <Ticket className="h-7 w-7" />
+          </div>
+          <p className="mt-4 text-lg font-extrabold text-[#071516]">No bookings found</p>
           <p className="mt-1 text-sm text-[#5F556A]">
             {statusFilter === 'all'
               ? 'Explore Upcoming Events to reserve your first seats.'
@@ -169,29 +196,42 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
             return (
               <article
                 key={booking.id}
-                className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl bg-white p-4 turie-card-shadow transition hover:-translate-y-0.5 hover:shadow-lg sm:flex-row sm:items-center"
+                className="group relative flex flex-col overflow-hidden rounded-3xl bg-white turie-card-shadow transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl md:flex-row"
               >
-                <div className="flex items-center gap-4">
+                {/* Left Cover Poster Stub */}
+                <div className="relative h-40 w-full shrink-0 bg-[#071516] md:h-auto md:w-48">
                   <img
                     src={getEventCoverImage(booking.event?.category ?? 'concert')}
                     alt={booking.event?.name ?? 'Booked event'}
-                    className="hidden h-24 w-24 shrink-0 rounded-xl object-cover sm:block"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/25" />
+                  <span
+                    className={`absolute left-3 top-3 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ${
+                      booking.status === 'confirmed'
+                        ? 'bg-emerald-500'
+                        : 'bg-slate-600'
+                    }`}
+                  >
+                    {booking.status}
+                  </span>
+                  <span className="absolute bottom-3 left-3 rounded-lg bg-black/65 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-sm">
+                    Booking #{booking.id}
+                  </span>
+                </div>
 
-                  <div className="space-y-1.5">
+                {/* Middle Event Info */}
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
-                          booking.status === 'confirmed'
-                            ? 'bg-[#EBF8EB] text-emerald-700'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {booking.status}
-                      </span>
                       {booking.event && (
-                        <span className="font-mono text-xs text-[#5F556A]">
+                        <span className="rounded-full bg-[#F7F9F9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#071516]">
                           {booking.event.event_code}
+                        </span>
+                      )}
+                      {booking.event && (
+                        <span className="rounded-full bg-[#F7F9F9] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#5F556A]">
+                          {booking.event.category}
                         </span>
                       )}
                       {booking.event && booking.status === 'confirmed' && (
@@ -202,12 +242,12 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
                       )}
                     </div>
 
-                    <h2 className="text-lg font-bold text-[#071516]">
+                    <h2 className="mt-2.5 text-xl font-extrabold tracking-tight text-[#071516]">
                       {booking.event?.name ?? `Event #${booking.event_id}`}
                     </h2>
 
                     {booking.event && (
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-[#5F556A]">
+                      <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-xs font-medium text-[#5F556A]">
                         <span className="inline-flex items-center gap-1.5">
                           <MapPin className="h-3.5 w-3.5 text-[#FD4621]" />
                           {booking.event.venue}
@@ -219,23 +259,33 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
                       </div>
                     )}
                   </div>
+
+                  <p className="mt-4 text-[11px] font-medium text-[#5F556A]/80">
+                    Reserved on {formatDateTime(booking.booked_at)}
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-3 sm:border-t-0 sm:pt-0">
-                  <div className="text-left sm:text-right">
-                    <p className="text-xs font-semibold text-[#5F556A]">
-                      {booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}
-                    </p>
-                    <p className="text-lg font-extrabold text-[#071516]">
+                {/* Perforated Tear-Off Action Stub */}
+                <div className="relative flex flex-row items-center justify-between gap-4 border-t-2 border-dashed border-slate-200 bg-[#F7F9F9]/70 p-5 md:w-60 md:flex-col md:items-stretch md:justify-center md:border-l-2 md:border-t-0">
+                  <div className="hidden md:block">
+                    <span className="absolute -left-2.5 -top-2.5 h-5 w-5 rounded-full bg-[#F7F9F9]" />
+                    <span className="absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full bg-[#F7F9F9]" />
+                  </div>
+
+                  <div className="md:text-center">
+                    <span className="inline-block rounded-full bg-[#071516] px-3 py-0.5 text-[11px] font-bold text-white">
+                      {booking.tickets} {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
+                    </span>
+                    <p className="mt-1.5 text-2xl font-extrabold text-[#FD4621]">
                       {formatCurrency(booking.total_price)}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 md:flex-col">
                     <button
                       type="button"
                       onClick={() => setPassTarget(booking)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FD4621]/30 bg-white px-4 py-2 text-xs font-bold text-[#FD4621] transition hover:bg-[#FD4621] hover:text-white"
+                      className="turie-btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#071516] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FD4621]"
                     >
                       <QrCode className="h-3.5 w-3.5" />
                       View Pass
@@ -246,7 +296,7 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
                         type="button"
                         disabled={cancellingId === booking.id}
                         onClick={() => setConfirmTarget(booking)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-60"
+                        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-60"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         Cancel
@@ -266,27 +316,31 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
 
       {confirmTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071516]/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071516]/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-dialog-title"
         >
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-            <h2 id="cancel-dialog-title" className="text-lg font-bold text-[#071516]">
+          <div className="turie-modal-pop w-full max-w-md overflow-hidden rounded-[28px] bg-white p-6 shadow-2xl">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <XCircle className="h-6 w-6" />
+            </div>
+            <h2 id="cancel-dialog-title" className="text-xl font-extrabold text-[#071516]">
               Cancel Booking?
             </h2>
-            <p className="mt-2 text-sm text-[#5F556A]">
-              Are you sure you want to cancel your {confirmTarget.tickets} ticket(s) for{' '}
+            <p className="mt-2 text-sm leading-relaxed text-[#5F556A]">
+              Are you sure you want to cancel your{' '}
+              <strong className="text-[#071516]">{confirmTarget.tickets} ticket(s)</strong> for{' '}
               <span className="font-bold text-[#071516]">
                 {confirmTarget.event?.name ?? `Event #${confirmTarget.event_id}`}
               </span>
               ? Seats will immediately be released back to the event.
             </p>
-            <div className="mt-5 flex justify-end gap-2.5">
+            <div className="mt-6 flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmTarget(null)}
-                className="cursor-pointer rounded-full border border-slate-200 px-5 py-2.5 text-xs font-bold text-[#071516] hover:bg-slate-50"
+                className="turie-btn-outline cursor-pointer rounded-full border border-slate-200 px-5 py-2.5 text-xs font-bold text-[#071516] hover:bg-slate-50"
               >
                 Keep Booking
               </button>
@@ -294,7 +348,7 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
                 type="button"
                 disabled={cancellingId !== null}
                 onClick={() => void handleConfirmCancel()}
-                className="cursor-pointer rounded-full bg-rose-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="cursor-pointer rounded-full bg-rose-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-rose-700 disabled:opacity-60"
               >
                 {cancellingId !== null ? 'Cancelling...' : 'Yes, Cancel Booking'}
               </button>

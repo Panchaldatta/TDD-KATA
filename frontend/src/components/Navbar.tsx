@@ -138,7 +138,11 @@ export function Navbar({ user, activeTab, onSelectTab, onLogout }: NavbarProps) 
                 : 'turie-btn-primary bg-[#FD4621] text-white hover:bg-[#E52700]'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#FD4621] transition-transform duration-300 group-hover:rotate-12" />
+            <Sparkles
+              className={`h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-12 ${
+                isHeroHeader ? 'text-[#FD4621]' : 'text-white'
+              }`}
+            />
             My Passes
           </button>
 

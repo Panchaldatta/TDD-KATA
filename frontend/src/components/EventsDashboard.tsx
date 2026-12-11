@@ -978,7 +978,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
         className={`turie-reveal bg-[#F7F9F9] py-16 ${eventsReveal.visible ? 'is-visible' : ''}`}
       >
         <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="text-center md:text-left">
               <span className="turie-script text-2xl text-[#FD4621]">Live Schedule</span>
               <h2 className="mt-0.5 text-3xl font-extrabold tracking-tight text-[#071516] sm:text-4xl">
@@ -1014,6 +1014,75 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 </select>
               </div>
             </div>
+          </div>
+
+          {/* Interactive Box-Office Discovery & Quick-Filter Toolbar */}
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 turie-card-shadow lg:flex-row lg:items-center">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                aria-label="Filter schedule by All Events"
+                onClick={() => handleCategoryPick('')}
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                  !filters.category
+                    ? 'bg-[#071516] text-white shadow-sm'
+                    : 'bg-[#F7F9F9] text-[#5F556A] hover:bg-slate-200/70 hover:text-[#071516]'
+                }`}
+              >
+                All Shows
+              </button>
+              {CATEGORY_CARDS.map((cat) => {
+                const active = filters.category === cat.value;
+                return (
+                  <button
+                    key={cat.value}
+                    type="button"
+                    aria-label={`Filter schedule by ${cat.label}`}
+                    onClick={() => handleCategoryPick(active ? '' : cat.value)}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? 'bg-[#FD4621] text-white shadow-sm'
+                        : 'bg-[#F7F9F9] text-[#5F556A] hover:bg-[#FD4621]/10 hover:text-[#FD4621]'
+                    }`}
+                  >
+                    <cat.Icon className="h-3.5 w-3.5" />
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <form
+              onSubmit={handleSearch}
+              className="flex w-full items-center gap-2 lg:w-auto"
+            >
+              <div className="relative flex-1 lg:w-64">
+                <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <input
+                  type="text"
+                  aria-label="Quick search events by name"
+                  value={filters.name ?? ''}
+                  onChange={(e) => setFilters({ ...filters, name: e.target.value })}
+                  placeholder="Search shows or artists..."
+                  className="w-full rounded-full border border-slate-200 bg-[#F7F9F9] py-2 pl-9 pr-4 text-xs font-medium text-[#071516] focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="turie-btn-primary cursor-pointer rounded-full bg-[#FD4621] px-4 py-2 text-xs font-bold text-white hover:bg-[#E52700]"
+              >
+                Find
+              </button>
+              {activeFilterChips.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="cursor-pointer rounded-full border border-slate-200 px-3.5 py-2 text-xs font-bold text-[#5F556A] transition hover:bg-slate-100 hover:text-[#071516]"
+                >
+                  Clear
+                </button>
+              )}
+            </form>
           </div>
 
           {error && (

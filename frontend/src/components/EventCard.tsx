@@ -106,6 +106,18 @@ export function EventCard({ event, onBookClick, onDetailsClick }: EventCardProps
                 </dd>
               </div>
             </div>
+            <div className="pt-1">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    soldOut ? 'bg-rose-400' : fillingFast ? 'bg-[#FD4621]' : 'bg-emerald-500'
+                  }`}
+                  style={{
+                    width: `${soldOut ? 0 : Math.min(100, Math.max(10, Math.round((event.seats_available / 120) * 100)))}%`,
+                  }}
+                />
+              </div>
+            </div>
           </dl>
         </div>
       </div>
