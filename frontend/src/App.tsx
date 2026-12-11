@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react';
+import { authApi } from './api/client';
+import { AdminPanel } from './components/AdminPanel';
+import { AuthView } from './components/AuthView';
+import { EventsDashboard } from './components/EventsDashboard';
+import { MyBookingsPage } from './components/MyBookingsPage';
+import { ActiveTab, Navbar } from './components/Navbar';
+import type { User } from './types';
+
+export function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('events');
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    authApi
+      .me()
+      .then((profile) => {
+        if (active) setUser(profile);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleLogout() {
+    try {
+      await authApi.logout();
+    } finally {
+      setUser(null);
+      setActiveTab('events');
+      window.history.replaceState(null, '', '/');
+    }
+  }
+
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <p className="text-sm font-medium text-slate-500">Loading EventPulse...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthView onAuthenticated={(u) => setUser(u)} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Navbar
+        user={user}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onLogout={() => void handleLogout()}
+      />
+
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {activeTab === 'events' && (
+          <EventsDashboard
+            key={`events-${refreshKey}`}
+            onBooked={() => setRefreshKey((k) => k + 1)}
+          />
+        )}
+        {activeTab === 'bookings' && <MyBookingsPage key={`bookings-${refreshKey}`} />}
+        {activeTab === 'admin' && user.role === 'admin' && (
+          <AdminPanel onEventsChanged={() => setRefreshKey((k) => k + 1)} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default App;
