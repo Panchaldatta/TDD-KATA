@@ -1,8 +1,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Music,
   RotateCcw,
   SlidersHorizontal,
@@ -17,6 +15,7 @@ import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '
 import { BookModal } from './BookModal';
 import { EventCard } from './EventCard';
 import { EventDetailModal } from './EventDetailModal';
+import { SmearCarousel, type SmearItem } from './SmearCarousel';
 import { TicketPassModal } from './TicketPassModal';
 
 interface EventsDashboardProps {
@@ -196,13 +195,36 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
 
   const activeSpotlight = heroEvents.length > 0 ? heroEvents[heroIndex % heroEvents.length] : null;
 
-  useEffect(() => {
-    if (heroEvents.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % heroEvents.length);
-    }, 5500);
-    return () => window.clearInterval(timer);
-  }, [heroEvents.length]);
+  const smearItems: SmearItem[] = useMemo(() => {
+    if (heroEvents.length > 0) {
+      return heroEvents.map((ev) => ({
+        src: getEventCoverImage(ev.category),
+        alt: ev.name,
+        title: ev.name,
+        caption: `${ev.venue} · ${formatDateTime(ev.date_time)} · ${formatCurrency(ev.ticket_price)} onwards`,
+      }));
+    }
+    return [
+      {
+        src: '/images/concert.jpg',
+        alt: 'Live Music & Arena Concerts',
+        title: 'Live Concerts & Music Festivals',
+        caption: 'Atomic seat lock · Instant EventPulse Digital Pass',
+      },
+      {
+        src: '/images/sports.jpg',
+        alt: 'Stadium Sports Clashes',
+        title: 'Championship Stadium Matches',
+        caption: 'Floodlit arenas · Zero platform fees',
+      },
+      {
+        src: '/images/theatre.jpg',
+        alt: 'Stage Theatre & Plays',
+        title: 'Evening Theatre & Stage Arts',
+        caption: 'Curated cultural performances across cities',
+      },
+    ];
+  }, [heroEvents]);
 
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -264,141 +286,72 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
 
   return (
     <div className="w-full bg-white text-[#131316]">
-      {/* 1. District Signature Spotlight Banner (matching district.in/events/ 1:1) */}
-      <section className="relative overflow-hidden bg-white pb-8 pt-6 sm:pb-10 sm:pt-8">
+      {/* 1. District WebGL2 SmearCarousel Spotlight Hero */}
+      <section className="relative overflow-hidden border-b border-[#EFEFF4] bg-[#F7F7FA]">
         {/* Soft Blurred Poster Atmospheric Backdrop Fading to Pure White */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[430px] overflow-hidden"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           <img
             src={getEventCoverImage(activeSpotlight?.category ?? 'concert')}
             alt=""
-            className="h-full w-full scale-110 object-cover opacity-30 blur-3xl saturate-150"
+            className="h-full w-full scale-110 object-cover opacity-25 blur-3xl saturate-150 transition-all duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-white/35 via-white/75 to-white" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/75 to-white" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="relative flex items-center">
-            {/* Left Carousel Arrow */}
-            {heroEvents.length > 1 && (
-              <button
-                type="button"
-                aria-label="Previous spotlight event"
-                onClick={() =>
-                  setHeroIndex((prev) => (prev - 1 + heroEvents.length) % heroEvents.length)
-                }
-                className="mr-3 hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/80 text-[#131316] shadow-sm transition hover:bg-white lg:inline-flex"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-            )}
+        {/* Subtle Top Eyebrow Pill */}
+        <div className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 pt-5 sm:px-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-white/90 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#6445F5] shadow-xs backdrop-blur-sm">
+            <Sparkles className="h-3.5 w-3.5" />
+            District Spotlight
+          </span>
+          <span className="hidden text-xs font-medium text-[#6E6E77] sm:inline">
+            Drag, scroll, or click any show poster to bring it into focus
+          </span>
+        </div>
 
-            <div className="grid flex-1 items-center gap-8 md:grid-cols-12">
-              {/* Left Editorial Details matching District */}
-              <div key={activeSpotlight?.id ?? 'fallback'} className="turie-slide-text space-y-3 md:col-span-7">
-                {activeSpotlight ? (
-                  <>
-                    <p className="text-sm font-semibold text-[#131316]">
-                      {formatDateTime(activeSpotlight.date_time)}
-                    </p>
-                    <p className="max-w-xl text-3xl font-extrabold leading-[1.12] tracking-tight text-[#131316] sm:text-[40px]">
-                      {activeSpotlight.name}
-                    </p>
-                    <p className="text-base font-medium text-[#131316]">
-                      {activeSpotlight.venue}
-                    </p>
-                    <p className="text-sm font-bold text-[#131316]">
-                      {formatCurrency(activeSpotlight.ticket_price)} onwards
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedEvent(activeSpotlight)}
-                        className="turie-btn-primary cursor-pointer rounded-2xl bg-[#131316] px-8 py-3.5 text-sm font-bold text-white hover:bg-[#27272E]"
-                      >
-                        Book tickets
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDetailEvent(activeSpotlight)}
-                        className="cursor-pointer rounded-2xl border border-[#D4D4DD] bg-white/90 px-5 py-3.5 text-sm font-bold text-[#131316] transition hover:border-[#131316]"
-                      >
-                        View details
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#6445F5]">
-                      Live Experiences
-                    </p>
-                    <h1 className="max-w-xl text-3xl font-extrabold leading-[1.12] tracking-tight text-[#131316] sm:text-[42px]">
-                      Discover upcoming concerts, stadium sports &amp; plays
-                    </h1>
-                    <p className="text-base text-[#545459]">
-                      Instant seat confirmation and scannable digital entry passes.
-                    </p>
-                  </>
-                )}
-              </div>
-
-              {/* Right Tall Vertical Portrait Poster Card (3:4 matching district.in) */}
-              <div className="flex justify-center md:col-span-5 md:justify-end">
-                <div
-                  onClick={() => activeSpotlight && setDetailEvent(activeSpotlight)}
-                  className="group relative aspect-[3/3.8] w-64 cursor-pointer overflow-hidden rounded-2xl border border-black/10 bg-[#131316] shadow-2xl sm:w-72"
-                >
-                  <img
-                    src={getEventCoverImage(activeSpotlight?.category ?? 'concert')}
-                    alt={activeSpotlight?.name ?? 'Featured live event'}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
-                  <div className="absolute inset-x-4 bottom-4 text-white">
-                    <span className="inline-block rounded-md bg-white/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md">
-                      {activeSpotlight?.category ?? 'Live'}
-                    </span>
-                    <p className="mt-1.5 line-clamp-2 text-lg font-extrabold leading-tight">
-                      {activeSpotlight?.name ?? 'Upcoming Live Events'}
-                    </p>
-                  </div>
+        {/* Interactive WebGL2 SmearCarousel */}
+        <div className="relative z-10">
+          <SmearCarousel
+            items={smearItems}
+            smear={0.35}
+            flare={0.4}
+            depth={0.12}
+            spacing={1.1}
+            radius={16}
+            autoplay={5}
+            yOffsetNdc={0.22}
+            onActiveChange={(idx) => setHeroIndex(idx)}
+            onSelectCenter={(idx) => {
+              const target = heroEvents[idx % heroEvents.length];
+              if (target) setDetailEvent(target);
+            }}
+            renderFooter={(idx) => {
+              const target = heroEvents.length > 0 ? heroEvents[idx % heroEvents.length] : null;
+              if (!target) return null;
+              return (
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEvent(target)}
+                    className="turie-btn-primary cursor-pointer rounded-2xl bg-[#131316] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#6445F5]"
+                  >
+                    Book tickets
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDetailEvent(target)}
+                    className="cursor-pointer rounded-2xl border border-[#D4D4DD] bg-white/95 px-5 py-2.5 text-xs font-bold text-[#131316] transition hover:border-[#131316]"
+                  >
+                    View details
+                  </button>
                 </div>
-              </div>
-            </div>
-
-            {/* Right Carousel Arrow */}
-            {heroEvents.length > 1 && (
-              <button
-                type="button"
-                aria-label="Next spotlight event"
-                onClick={() => setHeroIndex((prev) => (prev + 1) % heroEvents.length)}
-                className="ml-3 hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/80 text-[#131316] shadow-sm transition hover:bg-white lg:inline-flex"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          {/* District Pill Pagination Dots */}
-          {heroEvents.length > 1 && (
-            <div className="mt-7 flex items-center justify-center gap-1.5">
-              {heroEvents.map((ev, idx) => (
-                <button
-                  key={ev.id}
-                  type="button"
-                  aria-label={`View featured event ${idx + 1}`}
-                  onClick={() => setHeroIndex(idx)}
-                  className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
-                    idx === heroIndex % heroEvents.length
-                      ? 'w-6 bg-[#131316]'
-                      : 'w-1.5 bg-[#D4D4DD] hover:bg-[#8E8E98]'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
+              );
+            }}
+            className="h-[490px] w-full sm:h-[530px]"
+          />
         </div>
       </section>
 
