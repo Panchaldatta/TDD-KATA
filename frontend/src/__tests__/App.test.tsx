@@ -1,11 +1,29 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { AdminPanel } from '../components/AdminPanel';
+import { BookModal } from '../components/BookModal';
 import { EventCard } from '../components/EventCard';
+import { EventsDashboard } from '../components/EventsDashboard';
 import { MyBookingsPage } from '../components/MyBookingsPage';
 import type { EventItem } from '../types';
 
-describe('EventPulse Frontend', () => {
+function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
+  return {
+    id: 1,
+    event_code: 'EVT-01',
+    name: 'Sample Event',
+    venue: 'Mumbai Arena',
+    category: 'concert',
+    date_time: new Date(Date.now() + 86_400_000 * 5).toISOString(),
+    ticket_price: 1000,
+    seats_available: 50,
+    created_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+describe('EventPulse Upgraded Frontend', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -29,51 +47,81 @@ describe('EventPulse Frontend', () => {
     expect(screen.getByRole('button', { name: 'Create Account' })).toBeInTheDocument();
   });
 
-  it('disables Book button when event is sold out or already started', () => {
-    const soldOutEvent: EventItem = {
-      id: 1,
-      event_code: 'SOLD-01',
-      name: 'Sold Out Concert',
-      venue: 'Mumbai',
-      category: 'concert',
-      date_time: new Date(Date.now() + 86_400_000).toISOString(),
-      ticket_price: 1000,
-      seats_available: 0,
-      created_at: new Date().toISOString(),
-    };
-
-    const pastEvent: EventItem = {
-      ...soldOutEvent,
+  it('disables Book button on sold-out or past events and shows Filling Fast badge', () => {
+    const soldOut = makeEvent({ id: 1, name: 'Sold Out Concert', seats_available: 0 });
+    const past = makeEvent({
       id: 2,
-      event_code: 'PAST-01',
       name: 'Past Conference',
-      seats_available: 20,
+      seats_available: 25,
       date_time: new Date(Date.now() - 86_400_000).toISOString(),
-    };
-
-    const availableEvent: EventItem = {
-      ...soldOutEvent,
-      id: 3,
-      event_code: 'OPEN-01',
-      name: 'Open Event',
-      seats_available: 12,
-    };
+    });
+    const fillingFast = makeEvent({ id: 3, name: 'Intimate Show', seats_available: 12 });
 
     const onBook = vi.fn();
     render(
       <>
-        <EventCard event={soldOutEvent} onBookClick={onBook} />
-        <EventCard event={pastEvent} onBookClick={onBook} />
-        <EventCard event={availableEvent} onBookClick={onBook} />
+        <EventCard event={soldOut} onBookClick={onBook} />
+        <EventCard event={past} onBookClick={onBook} />
+        <EventCard event={fillingFast} onBookClick={onBook} />
       </>
     );
 
     expect(screen.getByRole('button', { name: 'Sold Out' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Event Started' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Book' })).toBeEnabled();
+    expect(screen.getByText('Filling Fast')).toBeInTheDocument();
   });
 
-  it('shows Cancel button only on confirmed upcoming bookings', async () => {
+  it('filters EventsDashboard when category pill is clicked', async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([makeEvent({ name: 'Tech Summit', category: 'conference' })]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([makeEvent({ name: 'Live Rock Night', category: 'concert' })]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+
+    render(<EventsDashboard onBooked={vi.fn()} onNotify={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Tech Summit')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Concerts' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Live Rock Night')).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/events/search?category=concert',
+      expect.any(Object)
+    );
+  });
+
+  it('updates live total in BookModal and confirms booking', async () => {
+    const event = makeEvent({ ticket_price: 750, seats_available: 10 });
+    const onConfirm = vi.fn().mockResolvedValue(undefined);
+    const onClose = vi.fn();
+
+    render(<BookModal event={event} onClose={onClose} onConfirm={onConfirm} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase tickets' }));
+    expect(screen.getByDisplayValue('2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Booking' }));
+    await waitFor(() => {
+      expect(onConfirm).toHaveBeenCalledWith(event.id, 2);
+    });
+  });
+
+  it('shows Cancel only on confirmed upcoming bookings and opens Digital Ticket Pass', async () => {
     const futureDate = new Date(Date.now() + 86_400_000 * 5).toISOString();
     vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(
@@ -125,7 +173,28 @@ describe('EventPulse Frontend', () => {
       expect(screen.getByText('Upcoming Play')).toBeInTheDocument();
     });
 
-    const cancelButtons = screen.getAllByRole('button', { name: 'Cancel' });
-    expect(cancelButtons).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Cancel' })).toHaveLength(1);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'View Pass' })[0]);
+    expect(screen.getByText('EventPulse Digital Pass')).toBeInTheDocument();
+    expect(screen.getByText('EP-00010')).toBeInTheDocument();
+  });
+
+  it('opens Create Event modal from AdminPanel', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([makeEvent({ name: 'Admin Event' })]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    render(<AdminPanel onEventsChanged={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Admin Event')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Event' }));
+    expect(screen.getByRole('heading', { name: 'Create New Event' })).toBeInTheDocument();
   });
 });

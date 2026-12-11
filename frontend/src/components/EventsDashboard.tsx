@@ -1,12 +1,14 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { RotateCcw, Search } from 'lucide-react';
+import { Calendar, RotateCcw, Search, SlidersHorizontal, Sparkles, Ticket } from 'lucide-react';
 import { bookingsApi, eventsApi } from '../api/client';
-import type { EventItem, EventSearchFilters } from '../types';
+import type { BookingItem, EventItem, EventSearchFilters } from '../types';
 import { BookModal } from './BookModal';
 import { EventCard } from './EventCard';
+import { TicketPassModal } from './TicketPassModal';
 
 interface EventsDashboardProps {
   onBooked: () => void;
+  onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
 }
 
 const INITIAL_FILTERS: EventSearchFilters = {
@@ -19,13 +21,22 @@ const INITIAL_FILTERS: EventSearchFilters = {
   max_price: '',
 };
 
-export function EventsDashboard({ onBooked }: EventsDashboardProps) {
+const CATEGORIES = [
+  { value: '', label: 'All Events' },
+  { value: 'concert', label: 'Concerts' },
+  { value: 'conference', label: 'Conferences' },
+  { value: 'sports', label: 'Sports' },
+  { value: 'theatre', label: 'Theatre' },
+];
+
+export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [banner, setBanner] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [issuedPass, setIssuedPass] = useState<BookingItem | null>(null);
 
   const loadEvents = useCallback(async (activeFilters: EventSearchFilters) => {
     setLoading(true);
@@ -52,133 +63,196 @@ export function EventsDashboard({ onBooked }: EventsDashboardProps) {
     void loadEvents(filters);
   }
 
+  function handleCategoryPick(category: string) {
+    const next = { ...filters, category };
+    setFilters(next);
+    void loadEvents(next);
+  }
+
   function handleReset() {
     setFilters(INITIAL_FILTERS);
     void loadEvents(INITIAL_FILTERS);
   }
 
   async function handleConfirmBooking(eventId: number, tickets: number) {
-    await bookingsApi.book(eventId, tickets);
-    setBanner(`Successfully booked ${tickets} ticket(s)!`);
+    const booking = await bookingsApi.book(eventId, tickets);
+    onNotify('success', `Confirmed ${tickets} ticket(s)! Digital pass issued.`);
+    setIssuedPass(booking);
     await loadEvents(filters);
     onBooked();
   }
 
+  const totalSeatsAvailable = events.reduce((acc, item) => acc + item.seats_available, 0);
+
   return (
     <section className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 p-6 text-white shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight">Upcoming Events</h1>
-        <p className="mt-1 text-sm text-indigo-100">
-          Browse live concerts, tech conferences, sports, and theatre shows near you.
-        </p>
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-800 p-7 text-white shadow-lg">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-amber-400/20 blur-2xl" />
+        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-sm">
+              <Sparkles className="h-3.5 w-3.5" />
+              Live Event Discovery
+            </span>
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Discover Upcoming Experiences
+            </h1>
+            <p className="mt-1 max-w-xl text-sm text-indigo-100/90">
+              Filter by category, venue, date range, or budget and lock your seats instantly.
+            </p>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+              <p className="text-[11px] font-medium uppercase text-indigo-200">Events</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-xl font-extrabold">
+                <Calendar className="h-4 w-4 text-amber-300" />
+                {events.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+              <p className="text-[11px] font-medium uppercase text-indigo-200">Open Seats</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-xl font-extrabold">
+                <Ticket className="h-4 w-4 text-emerald-300" />
+                {totalSeatsAvailable}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
+      {/* Quick Category Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Category filters">
+          {CATEGORIES.map((cat) => {
+            const active = (filters.category ?? '') === cat.value;
+            return (
+              <button
+                key={cat.label}
+                type="button"
+                onClick={() => handleCategoryPick(cat.value)}
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:text-indigo-700'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAdvanced((v) => !v)}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+        >
+          <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
+          {showAdvanced ? 'Hide Date & Price Filters' : 'Date & Price Filters'}
+        </button>
+      </div>
+
+      {/* Search Bar */}
       <form
         onSubmit={handleSearch}
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <input
-            type="text"
-            aria-label="Search by event name"
-            placeholder="Search event name..."
-            value={filters.name ?? ''}
-            onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-          />
-          <input
-            type="text"
-            aria-label="Filter by venue"
-            placeholder="Filter by venue..."
-            value={filters.venue ?? ''}
-            onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-          />
-          <select
-            aria-label="Filter by category"
-            value={filters.category ?? ''}
-            onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-          >
-            <option value="">All Categories</option>
-            <option value="concert">Concert</option>
-            <option value="conference">Conference</option>
-            <option value="sports">Sports</option>
-            <option value="theatre">Theatre</option>
-          </select>
-          <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-3 sm:grid-cols-12">
+          <div className="sm:col-span-5">
             <input
-              type="number"
-              min={0}
-              aria-label="Minimum price"
-              placeholder="Min ₹"
-              value={filters.min_price ?? ''}
-              onChange={(e) => setFilters({ ...filters, min_price: e.target.value })}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-            <input
-              type="number"
-              min={0}
-              aria-label="Maximum price"
-              placeholder="Max ₹"
-              value={filters.max_price ?? ''}
-              onChange={(e) => setFilters({ ...filters, max_price: e.target.value })}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              type="text"
+              aria-label="Search by event name"
+              placeholder="Search event name (e.g. Summit, Symphony)..."
+              value={filters.name ?? ''}
+              onChange={(e) => setFilters({ ...filters, name: e.target.value })}
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             />
           </div>
-          <div>
-            <label className="mb-1 block text-xs text-slate-500">From date</label>
+          <div className="sm:col-span-4">
             <input
-              type="datetime-local"
-              aria-label="Start date"
-              value={filters.start_date ?? ''}
-              onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              type="text"
+              aria-label="Filter by venue"
+              placeholder="Filter by city or venue..."
+              value={filters.venue ?? ''}
+              onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             />
           </div>
-          <div>
-            <label className="mb-1 block text-xs text-slate-500">To date</label>
-            <input
-              type="datetime-local"
-              aria-label="End date"
-              value={filters.end_date ?? ''}
-              onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-          </div>
-          <div className="flex items-end gap-2 lg:col-span-2">
+          <div className="flex gap-2 sm:col-span-3">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
             >
               <Search className="h-4 w-4" />
-              Search & Filter
+              Search
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              aria-label="Reset filters"
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
               <RotateCcw className="h-4 w-4" />
-              Reset
             </button>
           </div>
         </div>
-      </form>
 
-      {banner && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
-        >
-          {banner}
-        </div>
-      )}
+        {showAdvanced && (
+          <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-500">Min Price (₹)</label>
+              <input
+                type="number"
+                min={0}
+                aria-label="Minimum price"
+                placeholder="0"
+                value={filters.min_price ?? ''}
+                onChange={(e) => setFilters({ ...filters, min_price: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-500">Max Price (₹)</label>
+              <input
+                type="number"
+                min={0}
+                aria-label="Maximum price"
+                placeholder="5000"
+                value={filters.max_price ?? ''}
+                onChange={(e) => setFilters({ ...filters, max_price: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-500">From Date</label>
+              <input
+                type="datetime-local"
+                aria-label="Start date"
+                value={filters.start_date ?? ''}
+                onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-500">To Date</label>
+              <input
+                type="datetime-local"
+                aria-label="End date"
+                value={filters.end_date ?? ''}
+                onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+            </div>
+          </div>
+        )}
+      </form>
 
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
         >
           {error}
         </div>
@@ -189,16 +263,25 @@ export function EventsDashboard({ onBooked }: EventsDashboardProps) {
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-60 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
+              className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white"
             />
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-medium text-slate-700">No upcoming events match your search.</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Try clearing your filters or check back soon.
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <p className="text-base font-semibold text-slate-800">
+            No upcoming events match your search.
           </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Try clearing your filters or picking another category.
+          </p>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="mt-4 cursor-pointer rounded-xl bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
+          >
+            Show All Upcoming Events
+          </button>
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -206,10 +289,7 @@ export function EventsDashboard({ onBooked }: EventsDashboardProps) {
             <EventCard
               key={event.id}
               event={event}
-              onBookClick={(item) => {
-                setBanner(null);
-                setSelectedEvent(item);
-              }}
+              onBookClick={(item) => setSelectedEvent(item)}
             />
           ))}
         </div>
@@ -220,6 +300,13 @@ export function EventsDashboard({ onBooked }: EventsDashboardProps) {
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
           onConfirm={handleConfirmBooking}
+        />
+      )}
+
+      {issuedPass && (
+        <TicketPassModal
+          booking={issuedPass}
+          onClose={() => setIssuedPass(null)}
         />
       )}
     </section>

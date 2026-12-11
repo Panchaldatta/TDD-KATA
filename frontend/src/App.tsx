@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { authApi } from './api/client';
 import { AdminPanel } from './components/AdminPanel';
 import { AuthView } from './components/AuthView';
 import { EventsDashboard } from './components/EventsDashboard';
 import { MyBookingsPage } from './components/MyBookingsPage';
 import { ActiveTab, Navbar } from './components/Navbar';
+import { ToastContainer, ToastMessage } from './components/Toast';
 import type { User } from './types';
 
 export function App() {
@@ -12,6 +13,22 @@ export function App() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [activeTab, setActiveTab] = useState<ActiveTab>('events');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const notify = useCallback(
+    (type: ToastMessage['type'], text: string) => {
+      const id = Date.now() + Math.floor(Math.random() * 1000);
+      setToasts((prev) => [...prev, { id, type, text }]);
+      window.setTimeout(() => {
+        dismissToast(id);
+      }, 4500);
+    },
+    [dismissToast]
+  );
 
   useEffect(() => {
     let active = true;
@@ -51,7 +68,17 @@ export function App() {
   }
 
   if (!user) {
-    return <AuthView onAuthenticated={(u) => setUser(u)} />;
+    return (
+      <>
+        <AuthView
+          onAuthenticated={(u) => {
+            setUser(u);
+            notify('success', `Welcome, ${u.name}!`);
+          }}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
   }
 
   return (
@@ -68,13 +95,21 @@ export function App() {
           <EventsDashboard
             key={`events-${refreshKey}`}
             onBooked={() => setRefreshKey((k) => k + 1)}
+            onNotify={notify}
           />
         )}
-        {activeTab === 'bookings' && <MyBookingsPage key={`bookings-${refreshKey}`} />}
+        {activeTab === 'bookings' && (
+          <MyBookingsPage key={`bookings-${refreshKey}`} onNotify={notify} />
+        )}
         {activeTab === 'admin' && user.role === 'admin' && (
-          <AdminPanel onEventsChanged={() => setRefreshKey((k) => k + 1)} />
+          <AdminPanel
+            onEventsChanged={() => setRefreshKey((k) => k + 1)}
+            onNotify={notify}
+          />
         )}
       </main>
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }
