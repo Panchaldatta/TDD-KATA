@@ -1,5 +1,7 @@
-import { ChevronLeft, Printer, QrCode, ScanLine, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { Check, ChevronLeft, Copy, Printer, ScanLine, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { TicketQrCode } from './TicketQrCode';
 import type { BookingItem } from '../types';
 import { formatCurrency, formatDateTime, getEventCoverImage } from '../utils/format';
 
@@ -11,8 +13,21 @@ interface TicketPassModalProps {
 const BAR_WIDTHS = [2, 4, 1, 3, 1, 2, 4, 2, 1, 3, 2, 1, 4, 2, 3, 1, 2, 4, 1, 3, 2, 4, 1, 2];
 
 export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
+  const [copied, setCopied] = useState(false);
   const isConfirmed = booking.status === 'confirmed';
   const refCode = `EP-${String(booking.id).padStart(5, '0')}`;
+  const eventCode = booking.event?.event_code ?? `EV-${booking.event_id}`;
+  const qrPayload = `EVENTPULSE|${refCode}|${eventCode}|ADMIT:${booking.tickets}|${booking.status.toUpperCase()}`;
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard?.writeText(refCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   const eventDateObj = booking.event ? new Date(booking.event.date_time) : null;
   const dateLabel = eventDateObj
@@ -36,9 +51,9 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
       aria-modal="true"
       aria-labelledby="ticket-pass-title"
     >
-      <div className="turie-modal-pop max-h-[94vh] w-full max-w-[430px] overflow-y-auto rounded-[32px] border border-[#E6E6EB] bg-white p-5 text-[#131316] shadow-2xl">
+      <div className="turie-modal-pop max-h-[95vh] w-full max-w-[420px] overflow-y-auto rounded-[32px] border border-[#E6E6EB] bg-white p-4 text-[#131316] shadow-2xl">
         {/* Top Modal Header */}
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
@@ -72,7 +87,7 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
           </div>
 
           {/* Stage Image Window */}
-          <div className="relative h-32 overflow-hidden rounded-2xl border border-white/20 bg-[#131316]">
+          <div className="relative h-24 overflow-hidden rounded-2xl border border-white/20 bg-[#131316]">
             <img
               src={getEventCoverImage(booking.event?.category ?? 'concert')}
               alt={booking.event?.name ?? 'Event Ticket'}
@@ -97,7 +112,7 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
           </div>
 
           {/* Perforated Pass Stub */}
-          <div className="relative mt-3.5 rounded-3xl bg-white p-5 text-[#131316] shadow-inner">
+          <div className="relative mt-3 rounded-3xl bg-white p-4 text-[#131316] shadow-inner">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#6445F5]">
@@ -146,38 +161,101 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
             </div>
 
             {/* Ticket Perforation Cutout */}
-            <div className="relative my-4 flex items-center justify-between">
+            <div className="relative my-3 flex items-center justify-between">
               <div
-                className={`-ml-8 h-6 w-6 rounded-full ${
+                className={`-ml-7 h-6 w-6 rounded-full ${
                   isConfirmed ? 'bg-[#1F1D2B]' : 'bg-slate-600'
                 }`}
               />
               <div className="w-full border-t-2 border-dashed border-[#E2E2EA]" />
               <div
-                className={`-mr-8 h-6 w-6 rounded-full ${
+                className={`-mr-7 h-6 w-6 rounded-full ${
                   isConfirmed ? 'bg-[#3B2B72]' : 'bg-slate-600'
                 }`}
               />
             </div>
 
-            {/* Scannable Gate Strip */}
-            <div className="flex items-center justify-between gap-4 rounded-2xl bg-[#FAFAFC] p-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#131316] text-white">
-                <QrCode className="h-6 w-6" />
-              </div>
-              <div className="flex flex-1 flex-col items-center">
-                <div className="flex h-10 items-center gap-[2px]" aria-hidden="true">
-                  {BAR_WIDTHS.map((w, idx) => (
-                    <span
-                      key={idx}
-                      style={{ width: `${w * 1.8}px` }}
-                      className="h-full rounded-[1px] bg-[#131316]"
+            {/* Scannable Gate QR Pass */}
+            <div className="flex flex-col items-center rounded-2xl border border-[#ECECF3] bg-[#FAFAFC] px-3.5 py-3">
+              <div className="relative flex items-center justify-center rounded-2xl bg-white p-3 shadow-sm ring-1 ring-[#EAEAF2]">
+                {/* Viewfinder corner brackets */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -left-1 -top-1 h-4 w-4 rounded-tl-lg border-l-2 border-t-2 ${
+                    isConfirmed ? 'border-[#6445F5]' : 'border-slate-400'
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -right-1 -top-1 h-4 w-4 rounded-tr-lg border-r-2 border-t-2 ${
+                    isConfirmed ? 'border-[#6445F5]' : 'border-slate-400'
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -bottom-1 -left-1 h-4 w-4 rounded-bl-lg border-b-2 border-l-2 ${
+                    isConfirmed ? 'border-[#6445F5]' : 'border-slate-400'
+                  }`}
+                />
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -bottom-1 -right-1 h-4 w-4 rounded-br-lg border-b-2 border-r-2 ${
+                    isConfirmed ? 'border-[#6445F5]' : 'border-slate-400'
+                  }`}
+                />
+
+                <div className="relative overflow-hidden rounded-xl">
+                  <TicketQrCode
+                    value={qrPayload}
+                    size={148}
+                    accent={isConfirmed ? 'purple' : 'muted'}
+                    label={`QR code for pass ${refCode}`}
+                    className={isConfirmed ? '' : 'opacity-45 grayscale'}
+                  />
+                  {isConfirmed && (
+                    <div
+                      aria-hidden="true"
+                      className="ticket-qr-scan pointer-events-none absolute inset-x-1 top-0 h-[2px] rounded-full bg-[#6445F5]/65 shadow-[0_0_8px_rgba(100,69,245,0.55)]"
                     />
-                  ))}
+                  )}
                 </div>
-                <span className="mt-1 font-mono text-[10px] font-bold tracking-[0.2em] text-[#545459]">
-                  {refCode}
-                </span>
+
+                {!isConfirmed && (
+                  <span className="pointer-events-none absolute rotate-[-10deg] rounded-lg border border-rose-300 bg-rose-600/95 px-3 py-1 font-mono text-[11px] font-extrabold tracking-widest text-white shadow-md">
+                    PASS VOIDED
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-[#EAEAF2]">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6E6E77]">
+                    {isConfirmed ? 'Scan at venue gate' : 'Booking cancelled'}
+                  </p>
+                  <p className="font-mono text-xs font-extrabold tracking-[0.14em] text-[#131316]">
+                    {refCode}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="hidden h-5 items-center gap-[1.5px] opacity-65 sm:flex" aria-hidden="true">
+                    {BAR_WIDTHS.slice(0, 14).map((w, idx) => (
+                      <span
+                        key={idx}
+                        style={{ width: `${Math.max(1, w * 0.7)}px` }}
+                        className="h-full rounded-[0.5px] bg-[#131316]"
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyCode}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#E2E2EA] bg-[#FAFAFC] px-2 py-1 text-[10px] font-bold text-[#131316] transition hover:border-[#6445F5] hover:text-[#6445F5]"
+                  >
+                    {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

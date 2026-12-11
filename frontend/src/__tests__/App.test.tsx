@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { AdminPanel } from '../components/AdminPanel';
+import { generateQrMatrix } from '../utils/qrcode';
 import { BookModal } from '../components/BookModal';
 import { EventCard } from '../components/EventCard';
 import { EventDetailModal } from '../components/EventDetailModal';
@@ -179,6 +180,7 @@ describe('EventPulse Upgraded Frontend', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'View Pass' })[0]);
     expect(screen.getByText('EventPulse Digital Pass')).toBeInTheDocument();
     expect(screen.getByText('EP-00010')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'QR code for pass EP-00010' })).toBeInTheDocument();
   });
 
   it('opens Create Event modal from AdminPanel', async () => {
@@ -232,5 +234,15 @@ describe('EventPulse Upgraded Frontend', () => {
     fireEvent.click(screen.getByRole('button', { name: /Sold Out Only/i }));
     expect(screen.queryByText('Open Show')).not.toBeInTheDocument();
     expect(screen.getByText('Full House Show')).toBeInTheDocument();
+  });
+
+  it('generates a standard QR matrix with intact finder patterns', () => {
+    const qr = generateQrMatrix('EVENTPULSE|EP-00010|CONFIRMED');
+    expect(qr.size).toBeGreaterThanOrEqual(21);
+    expect(qr.modules).toHaveLength(qr.size);
+    // Top-left 7x7 finder outer corners & center must be active
+    expect(qr.modules[0][0]).toBe(true);
+    expect(qr.modules[3][3]).toBe(true);
+    expect(qr.modules[1][1]).toBe(false);
   });
 });

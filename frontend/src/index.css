@@ -96,3 +96,28 @@
 .turie-btn-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.97);
 }
+
+@keyframes ticketQrScan {
+  0%,
+  100% {
+    transform: translateY(10px);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(134px);
+    opacity: 0.85;
+  }
+}
+
+.ticket-qr-scan {
+  animation: ticketQrScan 2.8s ease-in-out infinite;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

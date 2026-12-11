@@ -4,6 +4,7 @@ import { bookingsApi } from '../api/client';
 import type { BookingItem } from '../types';
 import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '../utils/format';
 import { TicketPassModal } from './TicketPassModal';
+import { TicketQrCode } from './TicketQrCode';
 
 interface MyBookingsPageProps {
   onNotify?: (type: 'success' | 'error' | 'info', text: string) => void;
@@ -273,13 +274,30 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
                     <span className="absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full border border-[#ECECF2] bg-white" />
                   </div>
 
-                  <div className="md:text-center">
-                    <span className="inline-block rounded-full bg-[#131316] px-3 py-0.5 text-[11px] font-bold text-white">
-                      {booking.tickets} {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
-                    </span>
-                    <p className="mt-1.5 text-2xl font-extrabold text-[#131316]">
-                      {formatCurrency(booking.total_price)}
-                    </p>
+                  <div className="flex items-center justify-between gap-3 md:flex-col md:justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setPassTarget(booking)}
+                      title="Open scannable digital pass"
+                      className="hidden cursor-pointer rounded-xl border border-[#E6E6EB] bg-white p-1.5 shadow-sm transition hover:border-[#6445F5] md:inline-flex"
+                    >
+                      <TicketQrCode
+                        value={`EVENTPULSE|EP-${String(booking.id).padStart(5, '0')}|${booking.event?.event_code ?? `EV-${booking.event_id}`}|ADMIT:${booking.tickets}|${booking.status.toUpperCase()}`}
+                        size={56}
+                        accent={booking.status === 'confirmed' ? 'purple' : 'muted'}
+                        label={`Mini QR preview for booking ${booking.id}`}
+                        className={booking.status === 'confirmed' ? '' : 'opacity-45 grayscale'}
+                      />
+                    </button>
+
+                    <div className="md:text-center">
+                      <span className="inline-block rounded-full bg-[#131316] px-3 py-0.5 text-[11px] font-bold text-white">
+                        {booking.tickets} {booking.tickets === 1 ? 'Ticket' : 'Tickets'}
+                      </span>
+                      <p className="mt-1.5 text-2xl font-extrabold text-[#131316]">
+                        {formatCurrency(booking.total_price)}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 md:flex-col">
