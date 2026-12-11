@@ -303,12 +303,8 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
 
         {/* Subtle Top Eyebrow Pill */}
         <div className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-4 pt-5 sm:px-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-white/90 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#6445F5] shadow-xs backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5" />
-            District Spotlight
-          </span>
+
           <span className="hidden text-xs font-medium text-[#6E6E77] sm:inline">
-            Drag, scroll, or click any show poster to bring it into focus
           </span>
         </div>
 
@@ -381,11 +377,10 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
                 type="button"
                 aria-label={cat.label}
                 onClick={() => handleCategoryPick(active ? '' : cat.value)}
-                className={`group flex cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border bg-gradient-to-b p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${cat.pastelBg} ${
-                  active
-                    ? 'border-[#6445F5] ring-2 ring-[#6445F5]/25'
-                    : 'border-[#ECECF2]'
-                }`}
+                className={`group flex cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border bg-gradient-to-b p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${cat.pastelBg} ${active
+                  ? 'border-[#6445F5] ring-2 ring-[#6445F5]/25'
+                  : 'border-[#ECECF2]'
+                  }`}
               >
                 <div className="mb-3">
                   <p className="text-base font-extrabold text-[#131316]">{cat.label}</p>
@@ -499,11 +494,10 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
           <button
             type="button"
             onClick={() => setShowFiltersPanel((s) => !s)}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-              showFiltersPanel
-                ? 'border-[#131316] bg-[#131316] text-white'
-                : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
-            }`}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${showFiltersPanel
+              ? 'border-[#131316] bg-[#131316] text-white'
+              : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
+              }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             Filters
@@ -514,11 +508,10 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
             type="button"
             aria-label="Filter schedule by All Events"
             onClick={() => handleReset()}
-            className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-              !filters.category && !filters.max_price && !filters.venue && !filters.name
-                ? 'border-[#131316] bg-[#131316] text-white'
-                : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
-            }`}
+            className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${!filters.category && !filters.max_price && !filters.venue && !filters.name
+              ? 'border-[#131316] bg-[#131316] text-white'
+              : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
+              }`}
           >
             All
           </button>
@@ -526,11 +519,10 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
           <button
             type="button"
             onClick={() => handlePriceCap('1500')}
-            className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-              filters.max_price === '1500'
-                ? 'border-[#6445F5] bg-[#F3F0FF] text-[#6445F5]'
-                : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
-            }`}
+            className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${filters.max_price === '1500'
+              ? 'border-[#6445F5] bg-[#F3F0FF] text-[#6445F5]'
+              : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
+              }`}
           >
             Under ₹1,500
           </button>
@@ -543,11 +535,10 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
                 type="button"
                 aria-label={`Filter schedule by ${cat.label}`}
                 onClick={() => handleCategoryPick(active ? '' : cat.value)}
-                className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                  active
-                    ? 'border-[#6445F5] bg-[#F3F0FF] text-[#6445F5]'
-                    : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
-                }`}
+                className={`cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${active
+                  ? 'border-[#6445F5] bg-[#F3F0FF] text-[#6445F5]'
+                  : 'border-[#E2E2EA] bg-white text-[#131316] hover:border-[#131316]'
+                  }`}
               >
                 {cat.label}
               </button>
@@ -734,9 +725,8 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
                 >
                   <span className="text-sm font-bold text-[#131316] sm:text-[15px]">{faq.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[#545459] transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
+                    className={`h-4 w-4 shrink-0 text-[#545459] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
+                      }`}
                   />
                 </button>
                 {isOpen && (
