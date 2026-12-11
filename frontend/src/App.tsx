@@ -114,24 +114,9 @@ export function App() {
         )}
       </main>
 
-      {/* Turie 5-Column Editorial Footer (tp-footer-two + contained skyline shape + Payment Channels) */}
-      <footer className="bg-white text-[#071516]">
-        {/* Contained Turie City/Venue Skyline Shape (.tp-footer-two-shape) */}
-        {activeTab === 'events' && (
-          <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 1280 210"
-              preserveAspectRatio="xMidYMax meet"
-              className="block h-32 w-full text-[#0B0B0D] sm:h-48"
-              fill="currentColor"
-            >
-              <path d="M16,204 Q8,204 8,194 L8,176 C34,158 58,154 88,162 L88,136 L114,136 L114,158 L128,158 L128,108 L144,122 L152,122 L152,134 L178,134 L184,116 L202,116 L202,148 L224,148 L224,120 L256,120 L256,154 L276,154 L276,118 L292,102 L304,102 L304,76 L312,56 L305,40 L316,22 L322,40 L328,26 L334,42 L336,64 L344,78 L344,108 L360,126 L360,148 L384,148 L384,112 L416,112 L416,96 L434,82 L452,96 L452,134 L468,134 L468,86 L498,86 L498,128 L516,128 L516,66 L542,66 L542,108 L568,108 L568,54 L596,54 L604,24 L612,54 L636,54 L636,114 L658,114 L658,76 L690,76 L690,122 L714,122 L714,68 L748,68 L748,118 L774,118 L774,84 C774,64 804,56 824,56 C844,56 874,64 874,84 L874,118 L904,118 L904,72 L932,52 L960,72 L960,124 L986,124 L986,58 L1018,40 L1018,118 L1042,118 L1042,88 L1082,88 L1082,128 L1110,128 L1110,96 L1144,96 L1144,132 L1168,132 L1168,108 L1206,108 L1206,142 C1232,136 1254,148 1272,172 L1272,194 Q1272,204 1262,204 Z" />
-            </svg>
-          </div>
-        )}
-
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:pt-20">
+      {/* Turie 5-Column Editorial Footer */}
+      <footer className="border-t border-[#071516]/[0.08] bg-white text-[#071516]">
+        <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:pt-16">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {/* Col 1: Brand, Bio & Minimal Social Icons */}
             <div className="space-y-5 lg:col-span-3">
