@@ -31,3 +31,14 @@ export function toLocalDateTimeInputValue(isoString: string): string {
   const offsetMs = date.getTimezoneOffset() * 60_000;
   return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 }
+
+const CATEGORY_COVERS: Record<string, string> = {
+  concert: '/images/concert.jpg',
+  conference: '/images/conference.jpg',
+  sports: '/images/sports.jpg',
+  theatre: '/images/theatre.jpg',
+};
+
+export function getEventCoverImage(category: string): string {
+  return CATEGORY_COVERS[category.toLowerCase()] ?? '/images/concert.jpg';
+}

@@ -90,7 +90,7 @@ export function App() {
         onLogout={() => void handleLogout()}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6">
         {activeTab === 'events' && (
           <EventsDashboard
             key={`events-${refreshKey}`}
