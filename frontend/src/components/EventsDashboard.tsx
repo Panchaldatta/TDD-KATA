@@ -3,6 +3,8 @@ import {
   ArrowRight,
   ArrowUpDown,
   CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Lock,
   MapPin,
@@ -117,6 +119,51 @@ const TESTIMONIALS = [
   },
 ];
 
+const HERO_SLIDES = [
+  {
+    id: 'concerts',
+    category: 'concert',
+    badge: 'Concerts & Festivals',
+    subtitle: 'Welcome to EventPulse',
+    titleLine1: 'The live event',
+    titleLine2: 'destinations',
+    tagline: 'Exotic Live Experiences Crafted by Organisers.',
+    cutout: '/images/hero-cutout.png',
+    cutoutAlt: 'EventPulse festival attendee holding mobile ticket and VIP pass',
+    stageCard: '/images/hero-stage.jpg',
+    sideCard1: '/images/sports.jpg',
+    sideCard2: '/images/concert.jpg',
+  },
+  {
+    id: 'conferences',
+    category: 'conference',
+    badge: 'Tech & Design Summits',
+    subtitle: 'Keynotes & networking',
+    titleLine1: 'Global tech &',
+    titleLine2: 'design summits',
+    tagline: 'Curated Keynotes, Workshops & Instant Badge Access.',
+    cutout: '/images/hero-cutout-2.png',
+    cutoutAlt: 'Conference attendee holding lanyard VIP pass and smartphone',
+    stageCard: '/images/conference.jpg',
+    sideCard1: '/images/theatre.jpg',
+    sideCard2: '/images/hero-stage.jpg',
+  },
+  {
+    id: 'sports',
+    category: 'sports',
+    badge: 'Stadium & Stage Arts',
+    subtitle: 'Feel every roar live',
+    titleLine1: 'Stadium sports &',
+    titleLine2: 'grand theatre',
+    tagline: 'Front-Row Arena Seats with Instant Digital Entry.',
+    cutout: '/images/hero-cutout-3.png',
+    cutoutAlt: 'Live stadium fan holding event tickets and smartphone',
+    stageCard: '/images/sports.jpg',
+    sideCard1: '/images/concert.jpg',
+    sideCard2: '/images/theatre.jpg',
+  },
+];
+
 function ArrowCircle({ active = false, size = 'md' }: { active?: boolean; size?: 'sm' | 'md' | 'lg' }) {
   const sizeClass = size === 'lg' ? 'h-11 w-11' : size === 'sm' ? 'h-9 w-9' : 'h-10 w-10';
   const iconClass = size === 'lg' ? 'h-5 w-5' : 'h-4 w-4';
@@ -145,6 +192,8 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [detailEvent, setDetailEvent] = useState<EventItem | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [issuedPass, setIssuedPass] = useState<BookingItem | null>(null);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
 
   const gridRef = useRef<HTMLElement | null>(null);
   const categoriesReveal = useReveal();
@@ -153,6 +202,16 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const eventsReveal = useReveal();
   const testimonialsReveal = useReveal();
   const citiesReveal = useReveal();
+
+  useEffect(() => {
+    if (heroPaused) return;
+    const timer = window.setInterval(() => {
+      setHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [heroPaused, heroSlide]);
+
+  const activeSlide = HERO_SLIDES[heroSlide];
 
   const loadEvents = useCallback(async (activeFilters: EventSearchFilters) => {
     setLoading(true);
@@ -318,20 +377,26 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
           <span>{totalSeatsAvailable} Live Seats</span>
         </div>
 
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-12">
-          {/* Left Content (Turie col-xl-5: Ultra-Clean Typography + Single 60px Search Pill) */}
+        <div
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+          className="relative z-10 mx-auto grid max-w-7xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-12"
+        >
+          {/* Left Content (Turie col-xl-5: Ultra-Clean Typography + Single 60px Search Pill + Slider Pager) */}
           <div className="space-y-4 pb-10 pt-4 lg:col-span-5 lg:pb-16 lg:pt-8">
-            <span className="turie-script turie-hero-stagger-1 inline-block text-[32px] font-bold leading-none text-white">
-              Welcome to EventPulse
-            </span>
-            <h1 className="turie-hero-stagger-2 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-[74px]">
-              The live event
-              <br />
-              destinations
-            </h1>
-            <p className="turie-hero-stagger-3 max-w-md text-lg font-normal text-white/95 sm:text-[20px]">
-              Exotic Live Experiences Crafted by Organisers.
-            </p>
+            <div key={activeSlide.id} className="turie-slide-text space-y-4">
+              <span className="turie-script inline-block text-[32px] font-bold leading-none text-white">
+                {activeSlide.subtitle}
+              </span>
+              <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-[74px]">
+                {activeSlide.titleLine1}
+                <br />
+                {activeSlide.titleLine2}
+              </h1>
+              <p className="max-w-md text-lg font-normal text-white/95 sm:text-[20px]">
+                {activeSlide.tagline}
+              </p>
+            </div>
 
             {/* Turie Exact Single 60px Search Pill (.tp-hero-4-form) */}
             <form onSubmit={handleSearch} className="turie-hero-stagger-4 max-w-[468px] pt-3">
@@ -367,45 +432,128 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 </button>
               </div>
             </form>
+
+            {/* Sleek Auto-Progress Carousel Dots + Interactive Category Label */}
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
+                {HERO_SLIDES.map((slide, idx) => {
+                  const active = idx === heroSlide;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-label={`Show slide ${idx + 1}: ${slide.badge}`}
+                      onClick={() => setHeroSlide(idx)}
+                      className={`relative h-1.5 cursor-pointer overflow-hidden rounded-full transition-all duration-300 ${
+                        active ? 'w-10 bg-white/30' : 'w-2.5 bg-white/40 hover:bg-white/75'
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          key={`progress-${heroSlide}`}
+                          style={{ animationPlayState: heroPaused ? 'paused' : 'running' }}
+                          className="turie-carousel-progress absolute inset-0 rounded-full bg-white"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  handleCategoryPick(activeSlide.category);
+                  gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="group inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold tracking-wide text-white/90 transition hover:text-white"
+              >
+                <span className="underline decoration-white/40 underline-offset-4 group-hover:decoration-white">
+                  {activeSlide.badge}
+                </span>
+                <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </button>
+            </div>
           </div>
 
-          {/* Right Layered Collage (Turie col-xl-7: Smiling Cutout Centered Over Arch, -14deg Stage Card + 2 Tilted Cards Right!) */}
-          <div className="turie-cutout-in relative hidden min-h-[470px] items-end justify-end lg:col-span-7 lg:flex">
-            {/* Back-Right -14deg Tall White-Bordered Card (Peeking Clearly Out Right of Cutout!) */}
-            <div className="group absolute right-6 top-14 z-10 w-[265px] -rotate-[14deg] overflow-hidden rounded-[14px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition-all duration-500 ease-out hover:-translate-y-2 hover:-rotate-6 xl:right-8 xl:w-[300px]">
-              <img
-                src="/images/hero-stage.jpg"
-                alt="Live Stage Show"
-                className="h-[340px] w-full object-cover transition duration-500 group-hover:scale-105 xl:h-[380px]"
-              />
-            </div>
+          {/* Right True Horizontal Sliding Carousel Track (lg:col-span-7) */}
+          <div className="relative hidden overflow-hidden lg:col-span-7 lg:block">
+            <button
+              type="button"
+              aria-label="Previous hero slide"
+              onClick={() =>
+                setHeroSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+              }
+              className="absolute left-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-white hover:text-[#071516] active:scale-90"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
 
-            {/* Far-Right Edge Slightly Tilted Venue Card (Turie .tp-hero-4-thumb-2) */}
-            <div className="absolute -right-4 top-52 z-10 w-36 rotate-[7deg] overflow-hidden rounded-[20px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:rotate-2 xl:-right-6 xl:w-44">
-              <img
-                src="/images/sports.jpg"
-                alt="Stadium Sports"
-                className="h-28 w-full object-cover xl:h-32"
-              />
-            </div>
+            <button
+              type="button"
+              aria-label="Next hero slide"
+              onClick={() => setHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+              className="absolute right-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-white hover:text-[#071516] active:scale-90"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
 
-            {/* Bottom-Right Tilted Venue Tile Tucked Behind Stage Card (Turie .tp-hero-4-thumb-3) */}
-            <div className="absolute bottom-5 right-12 z-10 w-36 -rotate-[12deg] overflow-hidden rounded-[22px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:-rotate-3 xl:right-16 xl:w-44">
-              <img
-                src={
-                  spotlightEvent ? getEventCoverImage(spotlightEvent.category) : '/images/concert.jpg'
-                }
-                alt="Featured Live Concert"
-                className="h-28 w-full object-cover xl:h-32"
-              />
-            </div>
+            <div
+              className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: `translateX(-${heroSlide * 100}%)` }}
+            >
+              {HERO_SLIDES.map((slide, idx) => {
+                const isCurrent = idx === heroSlide;
+                return (
+                  <div
+                    key={slide.id}
+                    className={`relative flex min-h-[485px] w-full shrink-0 items-end justify-end pr-6 transition-all duration-700 xl:pr-10 ${
+                      isCurrent ? 'opacity-100 scale-100' : 'opacity-35 scale-95'
+                    }`}
+                  >
+                    {/* Back-Right -14deg Tall White-Bordered Card */}
+                    <div className="group absolute right-10 top-14 z-10 w-[255px] -rotate-[14deg] overflow-hidden rounded-[14px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition-all duration-500 ease-out hover:-translate-y-2 hover:-rotate-6 xl:right-12 xl:w-[290px]">
+                      <img
+                        src={slide.stageCard}
+                        alt={slide.badge}
+                        className="h-[330px] w-full object-cover transition duration-500 group-hover:scale-105 xl:h-[370px]"
+                      />
+                    </div>
 
-            {/* Foreground Cutout Subject Resting Cleanly Above White Convex Arch */}
-            <img
-              src="/images/hero-cutout.png"
-              alt="EventPulse attendee holding mobile ticket and VIP concert pass"
-              className="pointer-events-none relative z-20 mr-28 h-[440px] w-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(7,21,22,0.25)] transition-transform duration-700 hover:scale-[1.02] xl:mr-36 xl:h-[490px]"
-            />
+                    {/* Far-Right Edge Tilted Venue Card */}
+                    <div className="absolute right-1 top-52 z-10 w-36 rotate-[7deg] overflow-hidden rounded-[20px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:rotate-2 xl:w-40">
+                      <img
+                        src={slide.sideCard1}
+                        alt="Featured Arena"
+                        className="h-28 w-full object-cover xl:h-32"
+                      />
+                    </div>
+
+                    {/* Bottom-Right Tilted Venue Tile */}
+                    <div className="absolute bottom-5 right-14 z-10 w-36 -rotate-[12deg] overflow-hidden rounded-[22px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:-rotate-3 xl:right-16 xl:w-44">
+                      <img
+                        src={
+                          idx === 0 && spotlightEvent
+                            ? getEventCoverImage(spotlightEvent.category)
+                            : slide.sideCard2
+                        }
+                        alt="Featured Live Event"
+                        className="h-28 w-full object-cover xl:h-32"
+                      />
+                    </div>
+
+                    {/* Foreground Cutout Subject Resting Cleanly Above White Convex Arch */}
+                    <img
+                      src={slide.cutout}
+                      alt={slide.cutoutAlt}
+                      className="pointer-events-none relative z-20 mr-32 h-[440px] w-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(7,21,22,0.25)] transition-transform duration-700 hover:scale-[1.02] xl:mr-40 xl:h-[485px]"
+                    />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
