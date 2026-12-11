@@ -7,11 +7,11 @@ import {
   Lock,
   Mail,
   ShieldCheck,
-  Ticket,
   User as UserIcon,
 } from 'lucide-react';
 import { ApiError, authApi } from '../api/client';
 import type { User } from '../types';
+import { BrandLogo } from './BrandLogo';
 
 interface AuthViewProps {
   onAuthenticated: (user: User) => void;
@@ -81,13 +81,10 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#071516]/20 blur-3xl" />
 
         <div className="relative flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#FD4621] shadow-lg">
-            <Ticket className="h-5 w-5" />
-          </div>
-          <div>
-            <span className="text-xl font-bold tracking-tight">EventPulse</span>
-            <p className="text-xs text-white/80">Live Experiences Crafted Simply</p>
-          </div>
+          <BrandLogo variant="on-coral" />
+          <span className="hidden rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-medium text-white/90 sm:inline-block">
+            Live Experiences Crafted Simply
+          </span>
         </div>
 
         <div className="relative my-auto max-w-lg space-y-6">
@@ -148,14 +145,8 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
       {/* Right Clean Auth Card */}
       <main className="flex items-center justify-center px-4 py-12 sm:px-8 lg:col-span-6">
         <div className="w-full max-w-md rounded-3xl border border-[#071516]/5 bg-white p-8 turie-card-shadow">
-          <div className="mb-6 flex items-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FD4621] text-white shadow">
-              <Ticket className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-[#071516]">EventPulse</h2>
-              <p className="text-xs text-[#5F556A]">Live Events & Passes</p>
-            </div>
+          <div className="mb-6 flex items-center lg:hidden">
+            <BrandLogo variant="on-light" size="sm" />
           </div>
 
           <div className="mb-6">

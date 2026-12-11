@@ -1231,8 +1231,8 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
         </div>
       </section>
 
-      {/* 9. Turie Our Journal + Signature Black Skyline Silhouette Above Footer */}
-      <section className="bg-white pt-16">
+      {/* 9. Turie Our Journal Guides */}
+      <section className="bg-white pb-12 pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div>
             <span className="turie-script text-2xl text-[#FD4621]">Our Guides</span>
@@ -1290,17 +1290,6 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             ))}
           </div>
         </div>
-
-        {/* Signature Turie Black Architectural City Skyline Silhouette Flush Above Footer */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 165"
-          preserveAspectRatio="none"
-          className="mt-14 block h-24 w-full text-[#071516] sm:h-36"
-          fill="currentColor"
-        >
-          <path d="M0,165 L0,132 L36,120 L58,120 L58,92 L78,76 L98,92 L98,125 L138,125 L138,85 L155,70 L172,85 L172,118 L205,118 L205,60 L225,22 L245,60 L245,118 L272,118 L272,82 L310,82 L310,122 L348,122 L348,48 L368,16 L388,48 L388,120 L422,120 L422,74 L462,74 L462,125 L505,125 L505,54 L535,54 L535,105 L568,105 L568,42 L582,12 L596,42 L596,110 L638,110 L638,80 L672,62 L706,80 L706,124 L742,124 L742,76 L768,76 L768,118 L805,118 L805,88 C805,70 832,62 848,62 C864,62 890,70 890,88 L890,118 L924,118 L924,52 L948,26 L972,52 L972,122 L1010,122 L1010,72 L1045,72 L1045,118 L1085,118 L1085,38 L1106,18 L1127,38 L1127,118 L1162,118 L1162,64 L1195,64 L1195,120 L1235,120 L1235,84 L1270,66 L1305,84 L1305,124 L1342,124 L1342,96 L1375,96 L1375,128 L1405,115 L1440,130 L1440,165 Z" />
-        </svg>
       </section>
 
       {detailEvent && (

@@ -1,6 +1,7 @@
 import { Calendar, LogOut, Mail, Phone, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import type { User } from '../types';
 import { maskEmail } from '../utils/format';
+import { BrandLogo } from './BrandLogo';
 
 export type ActiveTab = 'events' | 'bookings' | 'admin';
 
@@ -93,20 +94,9 @@ export function Navbar({ user, activeTab, onSelectTab, onLogout }: NavbarProps) 
         <button
           type="button"
           onClick={() => onSelectTab('events')}
-          className="flex cursor-pointer items-center gap-2.5 text-left"
+          className="flex cursor-pointer items-center text-left"
         >
-          <div
-            className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-              isHeroHeader
-                ? 'bg-white/15 text-white'
-                : 'bg-[#FD4621] text-white shadow-md shadow-[#FD4621]/30'
-            }`}
-          >
-            <Ticket className="h-5 w-5" />
-          </div>
-          <span className="text-2xl font-extrabold tracking-tight text-white">
-            EventPulse
-          </span>
+          <BrandLogo variant={isHeroHeader ? 'on-coral' : 'on-dark'} />
         </button>
 
         <nav className="flex flex-wrap items-center gap-4 sm:gap-7" aria-label="Main navigation">
