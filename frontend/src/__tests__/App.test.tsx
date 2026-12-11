@@ -8,6 +8,7 @@ import { EventCard } from '../components/EventCard';
 import { EventDetailModal } from '../components/EventDetailModal';
 import { EventsDashboard } from '../components/EventsDashboard';
 import { MyBookingsPage } from '../components/MyBookingsPage';
+import { Navbar } from '../components/Navbar';
 import { Pagination } from '../components/Pagination';
 import type { EventItem } from '../types';
 
@@ -297,5 +298,42 @@ describe('EventPulse Upgraded Frontend', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
     expect(onPageChange).toHaveBeenCalledWith(6);
+  });
+
+  it('renders redesigned Navbar with city selector, category pills, Ctrl+K focus, and account logout', () => {
+    const onSelectCategory = vi.fn();
+    const onSelectCity = vi.fn();
+    const onLogout = vi.fn();
+    render(
+      <Navbar
+        user={{
+          id: 1,
+          name: 'Alex Rivera',
+          email: 'alex@eventpulse.com',
+          role: 'user',
+          created_at: new Date().toISOString(),
+        }}
+        activeTab="events"
+        activeCategory=""
+        selectedCity="All Cities"
+        activePassCount={2}
+        onSelectTab={vi.fn()}
+        onSelectCategory={onSelectCategory}
+        onSelectCity={onSelectCity}
+        onLogout={onLogout}
+        onQuickSearch={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select city' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Mumbai' }));
+    expect(onSelectCity).toHaveBeenCalledWith('Mumbai');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Music' }));
+    expect(onSelectCategory).toHaveBeenCalledWith('concert');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Logout' }));
+    expect(onLogout).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { authApi } from './api/client';
+import { authApi, bookingsApi } from './api/client';
 import { AdminPanel } from './components/AdminPanel';
 import { AuthView } from './components/AuthView';
 import { EventsDashboard } from './components/EventsDashboard';
@@ -15,6 +15,11 @@ export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('events');
   const [refreshKey, setRefreshKey] = useState(0);
   const [quickSearchQuery, setQuickSearchQuery] = useState('');
+  const [navCategory, setNavCategory] = useState('');
+  const [navCity, setNavCity] = useState('All Cities');
+  const [activePassCount, setActivePassCount] = useState(0);
+  const [activeSpend, setActiveSpend] = useState(0);
+  const [refundedTotal, setRefundedTotal] = useState(0);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const dismissToast = useCallback((id: number) => {
@@ -51,6 +56,37 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!user) {
+      setActivePassCount(0);
+      setActiveSpend(0);
+      setRefundedTotal(0);
+      return;
+    }
+    let active = true;
+    bookingsApi
+      .myBookings()
+      .then((list) => {
+        if (active) {
+          const confirmed = list.filter((b) => b.status === 'confirmed');
+          const cancelled = list.filter((b) => b.status === 'cancelled');
+          setActivePassCount(confirmed.length);
+          setActiveSpend(confirmed.reduce((sum, b) => sum + b.total_price, 0));
+          setRefundedTotal(cancelled.reduce((sum, b) => sum + b.total_price, 0));
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setActivePassCount(0);
+          setActiveSpend(0);
+          setRefundedTotal(0);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, refreshKey]);
+
   function handleSelectTab(tab: ActiveTab) {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -58,6 +94,16 @@ export function App() {
 
   function handleQuickSearch(query: string) {
     setQuickSearchQuery(query);
+    setActiveTab('events');
+  }
+
+  function handleSelectCategory(category: string) {
+    setNavCategory(category);
+    setActiveTab('events');
+  }
+
+  function handleSelectCity(city: string) {
+    setNavCity(city);
     setActiveTab('events');
   }
 
@@ -98,7 +144,14 @@ export function App() {
       <Navbar
         user={user}
         activeTab={activeTab}
+        activeCategory={navCategory}
+        selectedCity={navCity}
+        activePassCount={activePassCount}
+        activeSpend={activeSpend}
+        refundedTotal={refundedTotal}
         onSelectTab={handleSelectTab}
+        onSelectCategory={handleSelectCategory}
+        onSelectCity={handleSelectCity}
         onLogout={() => void handleLogout()}
         onQuickSearch={handleQuickSearch}
       />
@@ -107,13 +160,21 @@ export function App() {
         {activeTab === 'events' && (
           <EventsDashboard
             externalSearchQuery={quickSearchQuery}
+            externalCategory={navCategory}
+            externalCity={navCity}
+            onCategorySync={setNavCategory}
+            onCitySync={setNavCity}
             onBooked={() => setRefreshKey((k) => k + 1)}
             onNotify={notify}
           />
         )}
         {activeTab === 'bookings' && (
           <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6">
-            <MyBookingsPage key={`bookings-${refreshKey}`} onNotify={notify} />
+            <MyBookingsPage
+              key={`bookings-${refreshKey}`}
+              onNotify={notify}
+              onBookingsChanged={() => setRefreshKey((k) => k + 1)}
+            />
           </div>
         )}
         {activeTab === 'admin' && user.role === 'admin' && (

@@ -24,6 +24,10 @@ interface EventsDashboardProps {
   onBooked: () => void;
   onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
   externalSearchQuery?: string;
+  externalCategory?: string;
+  externalCity?: string;
+  onCategorySync?: (category: string) => void;
+  onCitySync?: (city: string) => void;
 }
 
 type SortOption = 'date_asc' | 'price_asc' | 'price_desc' | 'seats_desc';
@@ -135,7 +139,15 @@ const DISTRICT_FAQS = [
   },
 ];
 
-export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: EventsDashboardProps) {
+export function EventsDashboard({
+  onBooked,
+  onNotify,
+  externalSearchQuery,
+  externalCategory,
+  externalCity,
+  onCategorySync,
+  onCitySync,
+}: EventsDashboardProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
   const [sortBy, setSortBy] = useState<SortOption>('date_asc');
@@ -191,6 +203,29 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
     gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedExternalSearch]);
+
+  useEffect(() => {
+    if (externalCategory === undefined) return;
+    if ((filters.category ?? '') === externalCategory) return;
+    const next = { ...filters, category: externalCategory };
+    setFilters(next);
+    setPage(1);
+    void loadEvents(next);
+    gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalCategory]);
+
+  useEffect(() => {
+    if (externalCity === undefined) return;
+    const normalizedCity = externalCity === 'All Cities' ? '' : externalCity;
+    if ((filters.venue ?? '') === normalizedCity) return;
+    const next = { ...filters, venue: normalizedCity };
+    setFilters(next);
+    setPage(1);
+    void loadEvents(next);
+    gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalCity]);
 
   const sortedEvents = useMemo(() => {
     const copy = [...events];
@@ -261,6 +296,7 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
   function handleCategoryPick(category: string) {
     const next = { ...filters, category };
     setFilters(next);
+    onCategorySync?.(category);
     setPage(1);
     void loadEvents(next);
   }
@@ -268,6 +304,7 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
   function handleVenuePick(city: string) {
     const next = { ...filters, venue: city };
     setFilters(next);
+    onCitySync?.(city || 'All Cities');
     setPage(1);
     void loadEvents(next);
     gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -283,12 +320,16 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
   function clearSingleFilter(key: keyof EventSearchFilters) {
     const next = { ...filters, [key]: '' };
     setFilters(next);
+    if (key === 'category') onCategorySync?.('');
+    if (key === 'venue') onCitySync?.('All Cities');
     setPage(1);
     void loadEvents(next);
   }
 
   function handleReset() {
     setFilters(INITIAL_FILTERS);
+    onCategorySync?.('');
+    onCitySync?.('All Cities');
     setSortBy('date_asc');
     setPage(1);
     void loadEvents(INITIAL_FILTERS);

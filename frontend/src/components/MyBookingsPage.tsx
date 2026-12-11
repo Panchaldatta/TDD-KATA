@@ -9,6 +9,7 @@ import { TicketQrCode } from './TicketQrCode';
 
 interface MyBookingsPageProps {
   onNotify?: (type: 'success' | 'error' | 'info', text: string) => void;
+  onBookingsChanged?: () => void;
 }
 
 function getTimeBadge(isoString: string): string {
@@ -20,7 +21,7 @@ function getTimeBadge(isoString: string): string {
   return `In ${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
-export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
+export function MyBookingsPage({ onNotify, onBookingsChanged }: MyBookingsPageProps) {
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<'all' | 'confirmed' | 'cancelled'>('all');
   const [loading, setLoading] = useState(true);
@@ -58,6 +59,7 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
       onNotify?.('info', 'Booking cancelled and seats returned to event inventory.');
       setConfirmTarget(null);
       await loadBookings();
+      onBookingsChanged?.();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to cancel booking.';
       setError(message);
