@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { QrCode } from 'lucide-react';
 import { authApi } from './api/client';
 import { AdminPanel } from './components/AdminPanel';
 import { AuthView } from './components/AuthView';
@@ -14,6 +15,7 @@ export function App() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [activeTab, setActiveTab] = useState<ActiveTab>('events');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [quickSearchQuery, setQuickSearchQuery] = useState('');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const dismissToast = useCallback((id: number) => {
@@ -55,6 +57,11 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }
 
+  function handleQuickSearch(query: string) {
+    setQuickSearchQuery(query);
+    setActiveTab('events');
+  }
+
   async function handleLogout() {
     try {
       await authApi.logout();
@@ -67,8 +74,8 @@ export function App() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090D]">
-        <p className="text-sm font-semibold text-slate-400">Loading EventPulse...</p>
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <p className="text-sm font-semibold text-[#6E6E77]">Loading EventPulse...</p>
       </div>
     );
   }
@@ -88,17 +95,19 @@ export function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090D] text-white">
+    <div className="flex min-h-screen flex-col bg-white text-[#131316]">
       <Navbar
         user={user}
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         onLogout={() => void handleLogout()}
+        onQuickSearch={handleQuickSearch}
       />
 
       <main className="w-full flex-1">
         {activeTab === 'events' && (
           <EventsDashboard
+            externalSearchQuery={quickSearchQuery}
             onBooked={() => setRefreshKey((k) => k + 1)}
             onNotify={notify}
           />
@@ -118,11 +127,11 @@ export function App() {
         )}
       </main>
 
-      {/* District Dark Midnight Footer */}
-      <footer className="border-t border-white/[0.08] bg-[#07070A] text-white">
-        <div className="mx-auto max-w-7xl px-4 pb-14 pt-14 sm:px-6">
+      {/* District Exact Dark Footer (#19191E) matching district.in/events/ */}
+      <footer className="bg-[#19191E] text-white">
+        <div className="mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
-            {/* Col 1: Brand, Bio & Minimal Social Icons */}
+            {/* Col 1: White District-style Wordmark + Social Icons */}
             <div className="space-y-5 lg:col-span-3">
               <button
                 type="button"
@@ -132,180 +141,46 @@ export function App() {
                 <BrandLogo variant="on-dark" />
               </button>
 
-              <p className="text-[14px] leading-relaxed text-slate-400">
-                Curated live concerts, stadium clashes, tech summits &amp; theatre — reserve seats atomically with instant digital passes.
+              <p className="text-xs leading-relaxed text-[#9A9AA3]">
+                Your destination for live concerts, stadium matches, conferences, and digital entry passes.
               </p>
 
-              <div className="flex items-center gap-4 pt-1 text-slate-400">
-                <a
-                  href="#events-grid"
-                  aria-label="Facebook"
-                  className="transition-colors duration-200 hover:text-[#A78BFA]"
-                >
-                  <svg width="11" height="16" viewBox="0 0 12 18" fill="none">
-                    <path
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M1.628 7.777C.911 7.777.762 7.918.762 8.592v1.222c0 .674.15.815.866.815h1.734v4.889c0 .674.15.815.866.815h1.734c.717 0 .866-.141.866-.815v-4.889h1.947c.543 0 .684-.1.833-.591l.371-1.222c.256-.842.099-1.039-.833-1.039H6.828V5.74c0-.45.388-.815.867-.815h2.467c.717 0 .866-.14.866-.815V2.481c0-.674-.15-.815-.866-.815H7.695c-2.393 0-4.333 1.824-4.333 4.074v2.037H1.628Z"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
+              <div className="flex items-center gap-3.5 text-[#D1D1D6]">
+                <a href="#events-grid" aria-label="Facebook" className="transition hover:text-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12Z" />
                   </svg>
                 </a>
-                <a
-                  href="#events-grid"
-                  aria-label="X"
-                  className="transition-colors duration-200 hover:text-[#A78BFA]"
-                >
-                  <svg width="15" height="13" viewBox="0 0 16 14" fill="none">
-                    <path
-                      fillRule="evenodd"
-                      clipRule="evenodd"
-                      d="M5.289.715H.667l5.48 7.2L1.018 13.956h2.37l3.88-4.569 3.444 4.527h4.622L9.695 6.504l.01.013L14.56.799H12.19L8.584 5.045 5.289.715Zm-2.07 1.26h1.438l8.125 10.677h-1.439L3.218 1.976Z"
-                      fill="currentColor"
-                    />
+                <a href="#events-grid" aria-label="Instagram" className="transition hover:text-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="2" width="20" height="20" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
                   </svg>
                 </a>
-                <a
-                  href="#events-grid"
-                  aria-label="Global Showcase"
-                  className="transition-colors duration-200 hover:text-[#A78BFA]"
-                >
-                  <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
-                    <circle cx="10" cy="10" r="8.38" stroke="currentColor" strokeWidth="1.5" />
-                    <path
-                      d="M18.38 11.06c-.78-.15-1.58-.22-2.39-.22-4.49 0-8.48 2.3-11.02 5.87M15.87 4.13C13.24 7.21 9.3 9.16 4.9 9.16c-1.13 0-2.23-.13-3.28-.37M12.19 18.38c.21-1.02.32-2.07.32-3.15 0-5.29-2.65-9.97-6.7-12.77"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
+                <a href="#events-grid" aria-label="X" className="transition hover:text-white">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
                   </svg>
                 </a>
-                <a
-                  href="#events-grid"
-                  aria-label="Instagram"
-                  className="transition-colors duration-200 hover:text-[#A78BFA]"
-                >
-                  <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
-                    <path
-                      d="M1.666 9c0-3.457 0-5.186 1.074-6.26C3.814 1.666 5.542 1.666 9 1.666s5.185 0 6.259 1.074c1.074 1.074 1.074 2.803 1.074 6.26s0 5.185-1.074 6.259c-1.074 1.074-2.803 1.074-6.26 1.074s-5.185 0-6.259-1.074C1.666 14.185 1.666 12.456 1.666 9Z"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M12.475 9a3.474 3.474 0 1 1-6.948 0 3.474 3.474 0 0 1 6.948 0Z"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <path
-                      d="M13.251 4.754h-.009"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
+                <a href="#events-grid" aria-label="YouTube" className="transition hover:text-white">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
                   </svg>
                 </a>
               </div>
             </div>
 
-            {/* Col 2: Explore */}
-            <div className="space-y-4 lg:col-span-2 lg:pl-6">
-              <h3 className="text-[16px] font-bold text-white">Explore</h3>
-              <ul className="space-y-3 text-[14px] text-slate-400">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('events')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    Spotlight Shows
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('events')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    Upcoming Events
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('bookings')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    My Bookings
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab(user.role === 'admin' ? 'admin' : 'events')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    {user.role === 'admin' ? 'Admin Studio' : 'Partner Venues'}
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 3: Ticketing */}
-            <div className="space-y-4 lg:col-span-2 lg:pl-4">
-              <h3 className="text-[16px] font-bold text-white">Ticketing</h3>
-              <ul className="space-y-3 text-[14px] text-slate-400">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('events')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    Atomic Seat Lock
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('bookings')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    Instant Cancellation
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('bookings')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    Digital Passes
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('events')}
-                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
-                  >
-                    City Venues
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            {/* Col 4: Categories */}
-            <div className="space-y-4 lg:col-span-2 lg:pl-4">
-              <h3 className="text-[16px] font-bold text-white">Categories</h3>
-              <ul className="space-y-3 text-[14px] text-slate-400">
-                {['Live Concerts', 'Tech Summits', 'Stadium Sports', 'Stage Theatre'].map((label) => (
+            {/* Col 2: Our Products */}
+            <div className="space-y-3 lg:col-span-2">
+              <h3 className="text-sm font-bold text-white">Our Products</h3>
+              <ul className="space-y-2.5 text-xs text-[#A1A1AA]">
+                {['Concerts', 'Conferences', 'Sports', 'Theatre', 'Digital Passes'].map((label) => (
                   <li key={label}>
                     <button
                       type="button"
                       onClick={() => handleSelectTab('events')}
-                      className="cursor-pointer transition-colors hover:text-[#A78BFA]"
+                      className="cursor-pointer transition hover:text-white"
                     >
                       {label}
                     </button>
@@ -314,110 +189,86 @@ export function App() {
               </ul>
             </div>
 
-            {/* Col 5: Contact */}
-            <div className="space-y-3 lg:col-span-3 lg:pl-4">
-              <h3 className="text-[16px] font-bold text-white">Support</h3>
-              <p className="text-[15px] font-medium leading-snug text-slate-200">
-                4100 Connaught Place, Box Office Hub, New Delhi 110001
-              </p>
-              <div className="pt-2">
-                <span className="block text-[13px] text-slate-400">Concierge Desk :</span>
-                <a
-                  href="tel:+911141007857"
-                  className="mt-1 inline-block text-[19px] font-bold tracking-tight text-[#A78BFA] transition-colors hover:text-white"
-                >
-                  +91 (011) 4100-7857
-                </a>
-                <p className="mt-1 text-xs text-slate-500">concierge@eventpulse.com</p>
+            {/* Col 3: Help */}
+            <div className="space-y-3 lg:col-span-2">
+              <h3 className="text-sm font-bold text-white">Help</h3>
+              <ul className="space-y-2.5 text-xs text-[#A1A1AA]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('bookings')}
+                    className="cursor-pointer transition hover:text-white"
+                  >
+                    Manage Bookings
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('bookings')}
+                    className="cursor-pointer transition hover:text-white"
+                  >
+                    Cancellation Policy
+                  </button>
+                </li>
+                <li>
+                  <a href="mailto:concierge@eventpulse.com" className="transition hover:text-white">
+                    Contact Us
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Quick Links */}
+            <div className="space-y-3 lg:col-span-2">
+              <h3 className="text-sm font-bold text-white">Quick Links</h3>
+              <ul className="space-y-2.5 text-xs text-[#A1A1AA]">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('events')}
+                    className="cursor-pointer transition hover:text-white"
+                  >
+                    Upcoming Events
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab(user.role === 'admin' ? 'admin' : 'events')}
+                    className="cursor-pointer transition hover:text-white"
+                  >
+                    {user.role === 'admin' ? 'Admin Studio' : 'List your events'}
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 5: Download App QR Box (matching district.in footer card) */}
+            <div className="space-y-3 lg:col-span-3">
+              <h3 className="text-sm font-bold text-white">Instant Digital Pass</h3>
+              <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#232329] p-4">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white text-[#131316]">
+                  <QrCode className="h-11 w-11" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-white">Scan at Venue Gate</p>
+                  <p className="mt-1 text-[11px] leading-snug text-[#A1A1AA]">
+                    Instant barcode &amp; QR entry pass after booking
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright + Dark Payment Channels Bar */}
-        <div className="border-t border-white/[0.08] bg-[#07070A] py-5">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-400 sm:flex-row sm:px-6">
-            <p>
-              2026 <span className="font-semibold text-[#A78BFA]">EventPulse</span> © All rights reserved
-            </p>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-semibold text-slate-300">Payment Channels :</span>
-
-              <span
-                aria-label="Visa"
-                className="inline-flex h-8 items-center rounded border border-white/10 bg-white px-2.5 shadow-2xs"
-              >
-                <svg viewBox="0 0 48 16" className="h-3.5 w-auto" aria-hidden="true">
-                  <text
-                    x="2"
-                    y="13"
-                    fill="#1A1F71"
-                    fontFamily="Arial, sans-serif"
-                    fontWeight="900"
-                    fontStyle="italic"
-                    fontSize="14"
-                    letterSpacing="-0.5"
-                  >
-                    VISA
-                  </text>
-                </svg>
-              </span>
-
-              <span
-                aria-label="UPI"
-                className="inline-flex h-8 items-center gap-1 rounded border border-white/10 bg-white px-2.5 shadow-2xs"
-              >
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
-                  <path d="M2 2l6 6-6 6V2Z" fill="#097939" />
-                  <path d="M7 2l6 6-6 6V2Z" fill="#ED752E" />
-                </svg>
-                <span className="text-[11px] font-extrabold tracking-tight text-[#071516]">UPI</span>
-              </span>
-
-              <span
-                aria-label="Discover"
-                className="inline-flex h-8 items-center gap-0.5 rounded border border-white/10 bg-white px-2.5 shadow-2xs"
-              >
-                <span className="text-[10px] font-extrabold tracking-tight text-[#071516]">DISC</span>
-                <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#FF6000]" />
-                <span className="text-[10px] font-extrabold tracking-tight text-[#071516]">VER</span>
-              </span>
-
-              <span
-                aria-label="Mastercard"
-                className="inline-flex h-8 items-center rounded border border-white/10 bg-white px-2.5 shadow-2xs"
-              >
-                <svg viewBox="0 0 36 22" className="h-4 w-auto" aria-hidden="true">
-                  <circle cx="13" cy="11" r="8" fill="#EB001B" />
-                  <circle cx="23" cy="11" r="8" fill="#F79E1B" fillOpacity="0.9" />
-                </svg>
-              </span>
-
-              <span
-                aria-label="Google Pay"
-                className="inline-flex h-8 items-center gap-1 rounded border border-white/10 bg-white px-2.5 shadow-2xs"
-              >
-                <svg viewBox="0 0 18 18" className="h-3.5 w-3.5" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M16.9 9.2c0-.6-.1-1.2-.2-1.7H9v3.3h4.4a3.8 3.8 0 0 1-1.6 2.5v2.1h2.6c1.5-1.4 2.5-3.5 2.5-6.2Z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M9 17.2c2.2 0 4.1-.7 5.4-2l-2.6-2.1a4.8 4.8 0 0 1-7.2-2.5H1.9v2.2A8.1 8.1 0 0 0 9 17.2Z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M4.6 10.6a4.8 4.8 0 0 1 0-3.2V5.2H1.9a8.1 8.1 0 0 0 0 7.6l2.7-2.2Z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M9 4.2c1.2 0 2.3.4 3.1 1.2l2.3-2.3A8 8 0 0 0 1.9 5.2l2.7 2.2A4.8 4.8 0 0 1 9 4.2Z"
-                  />
-                </svg>
-                <span className="text-[11px] font-bold text-[#5F556A]">Pay</span>
-              </span>
+        {/* Bottom Copyright + Legal Row */}
+        <div className="border-t border-white/10 py-5">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-[#8E8E98] sm:flex-row sm:px-6">
+            <p>© 2026 EventPulse. All rights reserved.</p>
+            <div className="flex items-center gap-5">
+              <span>Terms &amp; Conditions</span>
+              <span>Privacy Policy</span>
             </div>
           </div>
         </div>

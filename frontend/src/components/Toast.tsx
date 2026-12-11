@@ -22,17 +22,17 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
       {toasts.map((toast) => {
         const styles =
           toast.type === 'success'
-            ? 'border-emerald-500/40 bg-[#121D1A]/95 text-emerald-100'
+            ? 'border-emerald-200 bg-white text-[#131316]'
             : toast.type === 'error'
-              ? 'border-rose-500/40 bg-[#1F1218]/95 text-rose-100'
-              : 'border-[#8B5CF6]/40 bg-[#171426]/95 text-violet-100';
+              ? 'border-rose-200 bg-white text-rose-900'
+              : 'border-[#DDD6FE] bg-white text-[#131316]';
 
         const iconColor =
           toast.type === 'success'
-            ? 'text-emerald-400'
+            ? 'text-emerald-600'
             : toast.type === 'error'
-              ? 'text-rose-400'
-              : 'text-[#A78BFA]';
+              ? 'text-rose-600'
+              : 'text-[#6445F5]';
 
         const Icon =
           toast.type === 'success'
@@ -45,7 +45,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
           <div
             key={toast.id}
             role="status"
-            className={`flex items-start gap-3 rounded-2xl border p-4 shadow-2xl backdrop-blur-xl transition-all ${styles}`}
+            className={`flex items-start gap-3 rounded-2xl border p-4 shadow-xl transition-all ${styles}`}
           >
             <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
             <p className="flex-1 text-sm font-medium">{toast.text}</p>
@@ -53,7 +53,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
               type="button"
               onClick={() => onDismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded-lg p-1 opacity-70 transition hover:bg-white/10 hover:opacity-100"
+              className="rounded-lg p-1 text-[#6E6E77] transition hover:bg-slate-100 hover:text-[#131316]"
             >
               <X className="h-4 w-4" />
             </button>

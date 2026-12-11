@@ -50,38 +50,38 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#131316]/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-modal-title"
     >
-      <div className="turie-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-white/15 bg-[#14131D] text-white shadow-2xl">
-        {/* Top Checkout Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] bg-[#0B0A12] px-6 py-5">
+      <div className="turie-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-[#E6E6EB] bg-white text-[#131316] shadow-2xl">
+        {/* Clean District Modal Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-[#ECECF2] bg-[#FAFAFC] px-6 py-5">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white shadow-lg shadow-[#7C3AED]/35">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#131316] text-white">
               <Ticket className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#7C3AED]/20 px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#C4B5FD]">
+                <span className="rounded-md bg-[#F3F0FF] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#6445F5]">
                   {event.event_code}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
-                  <Sparkles className="h-3 w-3 text-[#A78BFA]" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6E6E77]">
+                  <Sparkles className="h-3 w-3 text-[#6445F5]" />
                   Step 1 of 2 · Seat Selection
                 </span>
               </div>
-              <h2 id="book-modal-title" className="mt-1 text-xl font-extrabold tracking-tight text-white">
+              <h2 id="book-modal-title" className="mt-1 text-xl font-extrabold tracking-tight text-[#131316]">
                 {event.name}
               </h2>
-              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6E6E77]">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-[#A78BFA]" />
+                  <MapPin className="h-3.5 w-3.5 text-[#6445F5]" />
                   {event.venue}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5 text-[#A78BFA]" />
+                  <Calendar className="h-3.5 w-3.5 text-[#6445F5]" />
                   {formatDateTime(event.date_time)}
                 </span>
               </div>
@@ -91,7 +91,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close booking dialog"
-            className="cursor-pointer rounded-full border border-white/10 bg-white/[0.05] p-2 text-slate-300 transition hover:border-[#8B5CF6] hover:bg-[#7C3AED] hover:text-white"
+            className="cursor-pointer rounded-full border border-[#E2E2EA] bg-white p-2 text-[#6E6E77] transition hover:border-[#131316] hover:text-[#131316]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -101,19 +101,19 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
           {error && (
             <div
               role="alert"
-              className="mb-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300"
+              className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
             >
               {error}
             </div>
           )}
 
           <div className="grid gap-6 md:grid-cols-12">
-            {/* Left Column: District Theatre Stage & Interactive Seat Map */}
+            {/* Left Column: Stage & Live Seat Visualizer + Controls */}
             <div className="space-y-4 md:col-span-7">
-              <div className="rounded-2xl border border-white/[0.08] bg-[#0B0A12] p-4">
-                <div className="mb-3.5 flex flex-col items-center">
-                  <div className="h-1.5 w-3/4 rounded-full bg-gradient-to-r from-transparent via-[#8B5CF6] to-transparent shadow-[0_4px_16px_rgba(139,92,246,0.7)]" />
-                  <span className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-slate-400">
+              <div className="rounded-2xl border border-[#ECECF2] bg-[#FAFAFC] p-4">
+                <div className="mb-3 flex flex-col items-center">
+                  <div className="h-1.5 w-3/4 rounded-full bg-gradient-to-r from-transparent via-[#6445F5] to-transparent" />
+                  <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-[#6E6E77]">
                     Stage · Main Arena
                   </span>
                 </div>
@@ -121,7 +121,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                 <div className="space-y-2">
                   {SEAT_ROWS.map((rowLetter, rowIdx) => (
                     <div key={rowLetter} className="flex items-center justify-center gap-1.5">
-                      <span className="w-4 text-[10px] font-bold text-slate-500">{rowLetter}</span>
+                      <span className="w-4 text-[10px] font-bold text-[#6E6E77]">{rowLetter}</span>
                       <div className="grid grid-cols-8 gap-1.5">
                         {Array.from({ length: SEATS_PER_ROW }, (_, colIdx) => {
                           const seatIndex = rowIdx * SEATS_PER_ROW + colIdx + 1;
@@ -136,10 +136,10 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                               title={`Select ${seatIndex} ${seatIndex === 1 ? 'ticket' : 'tickets'} (${rowLetter}${colIdx + 1})`}
                               className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-[9px] font-bold transition-all duration-150 ${
                                 isUnavailable
-                                  ? 'cursor-not-allowed bg-white/[0.04] text-slate-600'
+                                  ? 'cursor-not-allowed bg-[#EAEAEF] text-[#A1A1AA]'
                                   : isSelected
-                                    ? 'scale-105 bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/50'
-                                    : 'border border-white/15 bg-[#1B1927] text-slate-300 hover:border-[#8B5CF6] hover:text-white'
+                                    ? 'scale-105 bg-[#6445F5] text-white shadow-sm'
+                                    : 'border border-[#DCDCE4] bg-white text-[#545459] hover:border-[#6445F5] hover:text-[#6445F5]'
                               }`}
                             >
                               {colIdx + 1}
@@ -151,32 +151,31 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                   ))}
                 </div>
 
-                <div className="mt-3.5 flex items-center justify-center gap-4 border-t border-white/[0.07] pt-2.5 text-[10px] font-semibold text-slate-400">
+                <div className="mt-3.5 flex items-center justify-center gap-4 border-t border-[#ECECF2] pt-2.5 text-[10px] font-semibold text-[#6E6E77]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-[#7C3AED]" />
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#6445F5]" />
                     Selected ({Math.min(safeTickets, event.seats_available)})
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm border border-white/20 bg-[#1B1927]" />
+                    <span className="h-2.5 w-2.5 rounded-sm border border-[#DCDCE4] bg-white" />
                     Available
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-white/[0.06]" />
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#EAEAEF]" />
                     Reserved
                   </span>
                 </div>
               </div>
 
-              {/* Ticket Count Presets & Stepper */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <label
                     htmlFor="ticket-count-input"
-                    className="block text-sm font-bold text-white"
+                    className="block text-sm font-bold text-[#131316]"
                   >
                     Number of Tickets
                   </label>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                     {event.seats_available} available
                   </span>
                 </div>
@@ -191,11 +190,11 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                         type="button"
                         disabled={unavailable}
                         onClick={() => setTickets(preset)}
-                        className={`cursor-pointer rounded-full py-2 text-xs font-bold transition-all duration-200 active:scale-95 ${
+                        className={`cursor-pointer rounded-xl py-2 text-xs font-bold transition-all duration-150 active:scale-95 ${
                           active
-                            ? 'bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/35'
-                            : 'border border-white/10 bg-[#0B0A12] text-slate-200 hover:border-[#8B5CF6]/60 hover:text-white'
-                        } disabled:cursor-not-allowed disabled:opacity-35`}
+                            ? 'bg-[#131316] text-white shadow-sm'
+                            : 'border border-[#E2E2EA] bg-white text-[#131316] hover:border-[#6445F5]'
+                        } disabled:cursor-not-allowed disabled:opacity-40`}
                       >
                         {preset} {preset === 1 ? 'Seat' : 'Seats'}
                       </button>
@@ -203,12 +202,12 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                   })}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 rounded-full border border-white/15 bg-[#0B0A12] p-1.5">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E2E2EA] bg-white p-1.5">
                   <button
                     type="button"
                     aria-label="Decrease tickets"
                     onClick={() => setTickets((t) => Math.max(1, t - 1))}
-                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#1B1927] text-[#C4B5FD] transition-all duration-200 hover:scale-105 hover:bg-[#7C3AED] hover:text-white active:scale-90"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-[#F4F4F8] text-[#131316] transition hover:bg-[#131316] hover:text-white active:scale-90"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
@@ -220,13 +219,13 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                     step={1}
                     value={tickets}
                     onChange={(e) => setTickets(Number(e.target.value))}
-                    className="w-full bg-transparent text-center text-lg font-extrabold text-white focus:outline-none"
+                    className="w-full text-center text-lg font-extrabold text-[#131316] focus:outline-none"
                   />
                   <button
                     type="button"
                     aria-label="Increase tickets"
                     onClick={() => setTickets((t) => Math.min(event.seats_available, t + 1))}
-                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#1B1927] text-[#C4B5FD] transition-all duration-200 hover:scale-105 hover:bg-[#7C3AED] hover:text-white active:scale-90"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-[#F4F4F8] text-[#131316] transition hover:bg-[#131316] hover:text-white active:scale-90"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -235,53 +234,53 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
             </div>
 
             {/* Right Column: Checkout Summary */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#1B1927] p-5 md:col-span-5">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#ECECF2] bg-[#FAFAFC] p-5 md:col-span-5">
               <div className="space-y-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
                     Selected Preview
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {allocatedLabels.map((label) => (
                       <span
                         key={label}
-                        className="rounded-md border border-white/10 bg-[#0B0A12] px-2 py-1 font-mono text-xs font-bold text-[#C4B5FD]"
+                        className="rounded-md border border-[#E2E2EA] bg-white px-2 py-1 font-mono text-xs font-bold text-[#131316]"
                       >
                         {label}
                       </span>
                     ))}
                     {safeTickets > 6 && (
-                      <span className="rounded-md bg-[#7C3AED]/20 px-2 py-1 text-xs font-bold text-[#C4B5FD]">
+                      <span className="rounded-md bg-[#F3F0FF] px-2 py-1 text-xs font-bold text-[#6445F5]">
                         +{safeTickets - 6} more
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-white/[0.08] pt-3.5 text-sm">
-                  <div className="flex justify-between text-slate-400">
+                <div className="space-y-2 border-t border-[#E6E6EB] pt-3.5 text-sm">
+                  <div className="flex justify-between text-[#545459]">
                     <span>Ticket Price × {safeTickets}</span>
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-[#131316]">
                       {formatCurrency(event.ticket_price)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-[#545459]">
                     <span>Platform Fee</span>
-                    <span className="font-bold text-emerald-400">FREE</span>
+                    <span className="font-bold text-emerald-700">FREE</span>
                   </div>
-                  <div className="mt-2 flex justify-between border-t border-white/[0.08] pt-3 text-base font-extrabold text-white">
+                  <div className="mt-2 flex justify-between border-t border-[#E6E6EB] pt-3 text-base font-extrabold text-[#131316]">
                     <span>Total Price</span>
-                    <span className="text-xl text-[#C4B5FD]">{formatCurrency(total)}</span>
+                    <span className="text-xl text-[#6445F5]">{formatCurrency(total)}</span>
                   </div>
                 </div>
 
                 <div className="space-y-2 pt-1">
-                  <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-200">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-900">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
                     Instant digital pass · Free cancellation anytime before showtime
                   </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#0B0A12] px-3 py-2 text-[11px] font-semibold text-slate-300">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#A78BFA]" />
+                  <div className="flex items-center gap-2 rounded-xl border border-[#E6E6EB] bg-white px-3 py-2 text-[11px] font-semibold text-[#545459]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#6445F5]" />
                     Atomic seat reservation lock active
                   </div>
                 </div>
@@ -291,14 +290,14 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="turie-btn-primary w-full cursor-pointer rounded-full bg-[#7C3AED] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#6D28D9] disabled:opacity-60"
+                  className="turie-btn-primary w-full cursor-pointer rounded-2xl bg-[#131316] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#6445F5] disabled:opacity-60"
                 >
                   {submitting ? 'Confirming...' : 'Confirm Booking'}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
+                  className="w-full cursor-pointer rounded-2xl border border-[#E2E2EA] bg-white px-5 py-2.5 text-xs font-bold text-[#131316] transition hover:border-[#131316]"
                 >
                   Cancel
                 </button>
