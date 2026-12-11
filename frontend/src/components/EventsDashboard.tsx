@@ -772,11 +772,27 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
         </div>
       </section>
 
-      {/* 3. Turie tp-about-5: 2+1 Bento Left + Unboxed Editorial Stack Right */}
+      {/* 3. Turie tp-about-5: 2+1 Bento Left + Unboxed Editorial Stack & Accents Right */}
       <section
         ref={aboutReveal.ref}
-        className={`turie-reveal bg-white pb-16 pt-4 ${aboutReveal.visible ? 'is-visible' : ''}`}
+        className={`turie-reveal relative overflow-hidden bg-white pb-16 pt-4 ${aboutReveal.visible ? 'is-visible' : ''}`}
       >
+        {/* Subtle Turie Dotted Trail Accent Top Right */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 220 110"
+          fill="none"
+          className="pointer-events-none absolute right-6 top-6 hidden h-24 w-48 text-[#FD4621]/25 lg:block"
+        >
+          <path
+            d="M12,24 C65,78 118,96 144,68 C170,40 138,14 112,32 C86,50 115,98 205,88"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeDasharray="5 5"
+          />
+          <path d="M6,20 L24,14 L15,32 Z" fill="currentColor" />
+        </svg>
+
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
           {/* Left 2+1 Turie Bento Grid */}
           <div className="space-y-4 lg:col-span-6">
@@ -791,10 +807,29 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 </p>
               </div>
 
-              {/* Top-Right Coral 100% LOCKED Graphic Card */}
+              {/* Top-Right Coral 100% LOCKED Graphic Card with Landmarks Watermark & Dedicated Cutout */}
               <div className="relative flex h-64 flex-col justify-between overflow-hidden rounded-2xl bg-[#FD4621] p-6 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1">
+                {/* Subtle Coral Skyline + Dotted Curve Watermark */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 240 160"
+                  fill="none"
+                  className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+                >
+                  <path
+                    d="M18,75 C70,40 110,95 160,48"
+                    stroke="white"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
+                  <path
+                    d="M110,160 L110,115 L125,95 L140,115 L140,160 Z M155,160 L155,80 L166,45 L177,80 L177,160 Z M190,160 L190,102 L208,102 L208,160 Z"
+                    fill="#071516"
+                  />
+                </svg>
+
                 <div className="relative z-10 flex items-start gap-2">
-                  <span className="inline-block [writing-mode:vertical-rl] rotate-180 text-[10px] font-bold uppercase tracking-widest text-white/90">
+                  <span className="inline-block [writing-mode:vertical-rl] rotate-180 text-[10px] font-bold uppercase tracking-widest text-white/95">
                     GUARANTEED
                   </span>
                   <div>
@@ -806,30 +841,31 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                     </span>
                   </div>
                 </div>
-                <p className="relative z-10 max-w-[138px] text-[11px] font-medium leading-relaxed text-white/95">
+
+                <p className="relative z-10 max-w-[132px] text-[11px] font-medium leading-relaxed text-white/95">
                   Single-transaction lock eliminates overselling.
                 </p>
+
                 <img
-                  src="/images/hero-cutout.png"
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-2 -right-5 h-44 w-auto object-contain opacity-95 drop-shadow-lg"
+                  src="/images/about-coral-cutout.png"
+                  alt="Smiling attendee holding smartphone and VIP concert pass"
+                  className="pointer-events-none absolute -bottom-1 right-0 z-10 h-48 w-auto object-contain drop-shadow-lg"
                 />
               </div>
             </div>
 
-            {/* Bottom Wide Audience Lifestyle Photo */}
+            {/* Bottom Wide Festival Friends Selfie Lifestyle Photo */}
             <div className="group overflow-hidden rounded-2xl shadow-md">
               <img
-                src="/images/conference.jpg"
-                alt="Live Event Audience Experience"
-                className="h-64 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                src="/images/about-festival-friends.jpg"
+                alt="Smiling friends at an outdoor live concert festival"
+                className="h-64 w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
               />
             </div>
           </div>
 
           {/* Right Unboxed Editorial Copy + 3 Icon Rows */}
-          <div className="space-y-6 lg:col-span-6 lg:pl-4">
+          <div className="relative space-y-6 lg:col-span-6 lg:pl-4">
             <div>
               <span className="turie-script text-2xl text-[#FD4621]">
                 Wonderful experiences for you
