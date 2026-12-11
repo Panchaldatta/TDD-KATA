@@ -27,3 +27,42 @@
 .turie-card-shadow {
   box-shadow: 0 9px 24px 0 rgba(7, 21, 22, 0.06);
 }
+
+@keyframes turieSwing {
+  0% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes turieTranslateX {
+  0% {
+    transform: translateX(-20px);
+  }
+  100% {
+    transform: translateX(16px);
+  }
+}
+
+@keyframes turieTranslateY {
+  0% {
+    transform: translateY(-18px);
+  }
+  100% {
+    transform: translateY(14px);
+  }
+}
+
+.turie-swing {
+  animation: turieSwing 2.6s ease-in-out infinite alternate;
+}
+
+.turie-float-x {
+  animation: turieTranslateX 4.2s ease-in-out infinite alternate;
+}
+
+.turie-float-y {
+  animation: turieTranslateY 3.8s ease-in-out infinite alternate;
+}

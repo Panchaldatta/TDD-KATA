@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { bookingsApi, eventsApi } from '../api/client';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
-import { formatCurrency, getEventCoverImage, isPastDate } from '../utils/format';
+import { getEventCoverImage, isPastDate } from '../utils/format';
 import { BookModal } from './BookModal';
 import { EventCard } from './EventCard';
 import { EventDetailModal } from './EventDetailModal';
@@ -223,158 +223,221 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
 
   return (
     <div className="w-full">
-      {/* 1. Turie tp-hero-4 Coral Hero (#FD4621) + Dashed Route Curve + Tilted Collage + White Wave */}
-      <section className="relative overflow-hidden bg-[#FD4621] pb-24 pt-10 text-white lg:pb-28 lg:pt-14">
-        {/* Ambient Coral Glows & Subtle Dotted Path */}
-        <div className="pointer-events-none absolute -left-24 top-8 h-80 w-80 rounded-full bg-white/15 blur-3xl" />
-        <div className="pointer-events-none absolute -right-16 top-4 h-96 w-96 rounded-full bg-[#071516]/20 blur-3xl" />
+      {/* 1. Turie tp-hero-4 Coral Hero (#FD4621 + #AE59EB / #CE5A8F glows + 5/7 collage + bottom curve) */}
+      <section className="relative overflow-hidden bg-[#FD4621] pb-28 pt-10 text-white lg:pb-32 lg:pt-16">
+        {/* Turie .tp-hero-4-shadow (#AE59EB) & .tp-hero-4-shadow.two (#CE5A8F) */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-[26%] h-96 w-96 rounded-full bg-[#AE59EB] opacity-70 blur-[150px]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 left-0 h-96 w-96 rounded-full bg-[#CE5A8F] opacity-65 blur-[150px]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-white/15 blur-3xl"
+        />
+
+        {/* Turie Decorative Floating Shapes (shape-2 swing, shape-3 dashed route, shape-4/5 float) */}
+        <div
+          aria-hidden="true"
+          className="turie-swing pointer-events-none absolute left-[45%] top-12 hidden h-12 w-12 items-center justify-center rounded-2xl border border-white/25 bg-white/10 text-white/90 backdrop-blur-sm lg:flex"
+        >
+          <Sparkles className="h-5 w-5 text-[#FFA33B]" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="turie-float-x pointer-events-none absolute right-[8%] top-8 hidden items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-md lg:flex"
+        >
+          <span className="h-2 w-2 rounded-full bg-[#FFA33B]" />
+          Instant Pass
+        </div>
+        <div
+          aria-hidden="true"
+          className="turie-float-y pointer-events-none absolute right-[20%] top-14 hidden h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/90 backdrop-blur-sm xl:flex"
+        >
+          <Music className="h-4 w-4" />
+        </div>
         <svg
           aria-hidden="true"
-          viewBox="0 0 600 220"
+          viewBox="0 0 640 240"
           fill="none"
-          className="pointer-events-none absolute right-12 top-16 hidden h-44 w-96 opacity-35 lg:block"
+          className="pointer-events-none absolute left-[34%] top-40 hidden h-52 w-[420px] opacity-40 lg:block"
         >
           <path
-            d="M10,180 C120,20 260,210 380,60 C460,-10 530,80 590,30"
+            d="M12,190 C110,195 190,40 310,95 C430,150 510,30 625,25"
             stroke="white"
             strokeWidth="2"
             strokeDasharray="6 8"
           />
+          <circle cx="625" cy="25" r="5" fill="white" />
         </svg>
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-          {/* Hero Left */}
-          <div className="space-y-6 lg:col-span-6">
-            <span className="turie-script inline-block text-3xl text-white sm:text-[34px]">
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8">
+          {/* Left Content (Turie col-xl-5 proportions) */}
+          <div className="space-y-5 lg:col-span-5">
+            <span className="turie-script inline-block text-[30px] font-bold leading-tight text-white sm:text-[34px]">
               Welcome to EventPulse
             </span>
-            <h1 className="text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-[62px]">
-              The live event destinations
+            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-[68px]">
+              The live event
+              <br />
+              destinations
             </h1>
-            <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">
+            <p className="max-w-md text-base font-normal leading-relaxed text-white/95 sm:text-[19px]">
               Unforgettable Live Experiences Crafted by Top Organisers.
             </p>
 
-            {/* Turie h-[60px] Glass Pill Search Form */}
-            <form onSubmit={handleSearch} className="max-w-xl space-y-3 pt-1">
-              <div className="flex flex-col gap-2.5 sm:h-[60px] sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-white/30 sm:bg-white/12 sm:p-1.5 sm:backdrop-blur-md">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-white/85" />
-                  <input
-                    type="text"
-                    aria-label="Search by event name"
-                    placeholder="Search events or activities..."
-                    value={filters.name ?? ''}
-                    onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-                    className="w-full rounded-full border border-white/30 bg-white/15 py-3 pl-11 pr-4 text-sm font-medium text-white placeholder-white/85 focus:outline-none sm:border-0 sm:bg-transparent"
-                  />
-                </div>
-                <div className="sm:w-40 sm:border-l sm:border-white/25 sm:pl-2">
+            {/* Turie .tp-hero-4-form Search Pill + Inline Quick Venue & Spotlight Chips */}
+            <form onSubmit={handleSearch} className="max-w-[480px] space-y-3 pt-2">
+              <div className="relative flex h-[60px] items-center rounded-full border border-white/25 bg-white/10 pl-5 pr-[7px] backdrop-blur-md transition focus-within:border-white/50 focus-within:bg-white/15">
+                <Search className="mr-3 h-[18px] w-[18px] shrink-0 text-white" />
+                <input
+                  type="text"
+                  aria-label="Search by event name"
+                  placeholder="Search events or activities"
+                  value={filters.name ?? ''}
+                  onChange={(e) => setFilters({ ...filters, name: e.target.value })}
+                  className="h-full w-full bg-transparent text-sm font-medium text-white placeholder-white/90 focus:outline-none sm:text-base"
+                />
+                <button
+                  type="submit"
+                  className="h-[46px] shrink-0 cursor-pointer rounded-full bg-white px-6 text-sm font-extrabold text-[#071516] shadow-sm transition hover:bg-[#071516] hover:text-white"
+                >
+                  Search
+                </button>
+              </div>
+
+              {/* Compact Secondary Bar: Venue Input + Filter Drawer Toggle + Next-Up Spotlight */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 backdrop-blur-sm">
+                  <MapPin className="mr-1.5 h-3.5 w-3.5 text-white/85" />
                   <input
                     type="text"
                     aria-label="Filter by venue"
                     placeholder="City / venue"
                     value={filters.venue ?? ''}
                     onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
-                    className="w-full rounded-full border border-white/30 bg-white/15 px-4 py-3 text-sm font-medium text-white placeholder-white/85 focus:outline-none sm:border-0 sm:bg-transparent sm:px-2"
+                    className="w-28 bg-transparent text-xs font-semibold text-white placeholder-white/85 focus:outline-none sm:w-32"
                   />
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowAdvanced((v) => !v)}
-                    aria-label="Toggle date and price filters"
-                    className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${
-                      showAdvanced
-                        ? 'bg-[#071516] text-white'
-                        : 'bg-white/20 text-white hover:bg-white/30'
-                    }`}
-                  >
-                    <SlidersHorizontal className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="submit"
-                    className="h-11 flex-1 cursor-pointer rounded-full bg-white px-7 text-sm font-extrabold text-[#071516] shadow-md transition hover:bg-[#071516] hover:text-white sm:flex-none"
-                  >
-                    Search
-                  </button>
-                </div>
-              </div>
 
-              {spotlightEvent && (
-                <div className="inline-flex flex-wrap items-center gap-3 rounded-full bg-[#071516]/20 px-4 py-2 text-xs backdrop-blur-sm">
-                  <span className="text-white/95">
-                    Spotlight: <strong className="font-bold text-white">{spotlightEvent.name}</strong> ·{' '}
-                    {formatCurrency(spotlightEvent.ticket_price)}
-                  </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  aria-label="Toggle date and price filters"
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                    showAdvanced
+                      ? 'border-[#071516] bg-[#071516] text-white'
+                      : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Date & Price
+                </button>
+
+                {spotlightEvent && (
                   <button
                     type="button"
                     onClick={() => setSelectedEvent(spotlightEvent)}
-                    className="cursor-pointer rounded-full bg-white px-3.5 py-1 text-[11px] font-extrabold text-[#FD4621] transition hover:bg-[#071516] hover:text-white"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#071516]/25 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-[#071516]"
                   >
-                    Quick Book
+                    <span className="text-[#FFA33B]">Next:</span>
+                    <span className="max-w-[120px] truncate">{spotlightEvent.name}</span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#FD4621]">
+                      Quick Book
+                    </span>
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </form>
           </div>
 
-          {/* Hero Right: Authentic Turie -rotate-6 Framed Vertical Card + Layered Collage */}
-          <div className="relative hidden items-center justify-center lg:col-span-6 lg:flex">
-            <div className="relative flex items-center gap-6">
-              <div className="w-64 -rotate-6 overflow-hidden rounded-[26px] border-[7px] border-white bg-white text-[#071516] shadow-2xl transition duration-500 hover:rotate-0">
-                <img
-                  src="/images/concert.jpg"
-                  alt="Concerts"
-                  className="h-72 w-full object-cover"
-                />
-                <div className="flex items-center justify-between px-4 py-3.5">
-                  <div>
-                    <p className="text-sm font-extrabold">{events.length} Live Events</p>
-                    <p className="text-[11px] font-medium text-[#5F556A]">Verified Organisers</p>
-                  </div>
-                  <span className="rounded-full bg-[#FD4621] px-3 py-1 text-[11px] font-bold text-white">
-                    Live
-                  </span>
-                </div>
+          {/* Right Layered Collage (Turie col-xl-7 proportions matching video -14deg + foreground + 2 polaroids) */}
+          <div className="relative hidden min-h-[455px] items-center justify-center lg:col-span-7 lg:flex">
+            {/* Back-Right Rotated -14deg Featured Stage Card (Turie .tp-hero-4-video) */}
+            <div className="group absolute right-6 top-6 z-10 w-[290px] -rotate-[12deg] overflow-hidden rounded-[18px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition duration-500 hover:-rotate-6 xl:right-12 xl:w-[310px]">
+              <img
+                src="/images/hero-stage.jpg"
+                alt="Live Stage Performance"
+                className="h-[360px] w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071516]/80 via-transparent to-transparent" />
+              <div className="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl bg-white/95 px-3 py-2 text-[#071516] shadow">
+                <span className="flex items-center gap-1.5 text-[11px] font-extrabold">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#FD4621]" />
+                  Live Stage Access
+                </span>
+                <span className="text-[11px] font-bold text-[#FD4621]">
+                  {totalSeatsAvailable} seats
+                </span>
               </div>
+            </div>
 
-              <div className="flex flex-col gap-5">
-                <div className="w-56 rotate-3 overflow-hidden rounded-[22px] border-[6px] border-white bg-white text-[#071516] shadow-2xl transition duration-500 hover:rotate-0">
-                  <img
-                    src="/images/sports.jpg"
-                    alt="Sports Arena"
-                    className="h-40 w-full object-cover"
-                  />
-                  <div className="flex items-center justify-between px-3.5 py-2.5">
-                    <p className="text-xs font-extrabold">{totalSeatsAvailable} Open Seats</p>
-                    <span className="text-[11px] font-bold text-[#FD4621]">Instant Pass</span>
-                  </div>
+            {/* Foreground Main Editorial Showcase Card (Turie .tp-hero-4-thumb-left) */}
+            <div className="group relative z-20 -ml-28 mt-4 w-[285px] rotate-2 overflow-hidden rounded-[26px] border-[7px] border-white bg-white text-[#071516] shadow-[0_30px_65px_rgba(7,21,22,0.38)] transition duration-500 hover:rotate-0 xl:w-[310px]">
+              <img
+                src="/images/hero-main.jpg"
+                alt="EventPulse Live Ticket Experience"
+                className="h-[365px] w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div className="flex items-center justify-between bg-white px-4 py-3.5">
+                <div>
+                  <p className="text-sm font-extrabold text-[#071516]">
+                    {events.length} Live Events
+                  </p>
+                  <p className="text-[11px] font-medium text-[#5F556A]">
+                    Verified Box Office
+                  </p>
                 </div>
-                <div className="w-52 -translate-x-4 -rotate-2 overflow-hidden rounded-[22px] border-[6px] border-white bg-white text-[#071516] shadow-xl transition duration-500 hover:rotate-0">
-                  <img
-                    src={
-                      spotlightEvent ? getEventCoverImage(spotlightEvent.category) : '/images/theatre.jpg'
-                    }
-                    alt="Stage Spotlight"
-                    className="h-32 w-full object-cover"
-                  />
-                </div>
+                <span className="rounded-full bg-[#FD4621] px-3 py-1 text-[11px] font-bold text-white shadow-sm">
+                  Book Now
+                </span>
+              </div>
+            </div>
+
+            {/* Right Floating Polaroid Card #2 (Turie .tp-hero-4-thumb-2) */}
+            <div className="absolute -right-2 top-36 z-30 w-40 rotate-[10deg] overflow-hidden rounded-2xl border-[5px] border-white bg-white shadow-2xl transition duration-500 hover:rotate-3 xl:right-0">
+              <img
+                src="/images/sports.jpg"
+                alt="Stadium Sports"
+                className="h-28 w-full object-cover"
+              />
+              <div className="px-2.5 py-2 text-center">
+                <p className="text-[11px] font-extrabold text-[#071516]">Stadium Series</p>
+              </div>
+            </div>
+
+            {/* Bottom-Right Floating Polaroid Card #3 (Turie .tp-hero-4-thumb-3) */}
+            <div className="absolute bottom-2 right-16 z-30 w-44 -rotate-3 overflow-hidden rounded-2xl border-[5px] border-white bg-white shadow-2xl transition duration-500 hover:rotate-0 xl:right-24">
+              <img
+                src={
+                  spotlightEvent ? getEventCoverImage(spotlightEvent.category) : '/images/theatre.jpg'
+                }
+                alt="Featured Venue Spotlight"
+                className="h-24 w-full object-cover"
+              />
+              <div className="flex items-center justify-between px-3 py-1.5">
+                <span className="truncate text-[10px] font-extrabold text-[#071516]">
+                  {spotlightEvent ? spotlightEvent.name : 'Theatre Nights'}
+                </span>
+                <span className="text-[10px] font-bold text-[#FD4621]">VIP</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Turie Smooth Curved White Wave */}
+        {/* Bottom Turie Smooth Curved White Wave (.tp-hero-4-bottom-shape) */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 1440 80"
+          viewBox="0 0 1440 84"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute -bottom-px left-0 h-12 w-full text-[#F7F9F9] sm:h-16"
+          className="pointer-events-none absolute -bottom-px left-0 h-14 w-full text-[#F7F9F9] sm:h-20"
         >
           <path
             fill="currentColor"
-            d="M0,56 C380,4 1060,92 1440,26 L1440,80 L0,80 Z"
+            d="M0,58 C340,4 1080,96 1440,22 L1440,84 L0,84 Z"
           />
         </svg>
       </section>
