@@ -82,8 +82,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 Seeded development accounts (from `app/seed.py`):
-- **Admin:** `admin@eventpulse.local` / `AdminPass!2026`
-- **Standard User:** `alex@eventpulse.local` / `UserPass!2026`
+- **Admin:** `admin@eventpulse.com` / `AdminPass!2026`
+- **Standard User:** `alex@eventpulse.com` / `UserPass!2026`
 
 ### 3. Frontend Setup & Run
 ```bash

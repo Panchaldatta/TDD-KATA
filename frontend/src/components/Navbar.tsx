@@ -61,7 +61,7 @@ export function Navbar({ user, activeTab, onSelectTab, onLogout }: NavbarProps) 
             <span className="h-3.5 w-px bg-current opacity-20" />
             <span className="inline-flex items-center gap-1.5 truncate">
               <Mail className="h-3.5 w-3.5 text-[#FD4621]" />
-              concierge@eventpulse.local
+              concierge@eventpulse.com
             </span>
           </div>
 

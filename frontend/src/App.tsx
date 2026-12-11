@@ -234,7 +234,7 @@ export function App() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Mail className="h-4 w-4 shrink-0 text-[#FD4621]" />
-                  <span>concierge@eventpulse.local</span>
+                  <span>concierge@eventpulse.com</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 shrink-0 text-[#FD4621]" />

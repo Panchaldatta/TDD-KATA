@@ -21,7 +21,7 @@ def seed_database(db: Session) -> None:
     user_repo = UserRepository(db)
     event_repo = EventRepository(db)
 
-    admin_email = os.getenv("SEED_ADMIN_EMAIL", "admin@eventpulse.local")
+    admin_email = os.getenv("SEED_ADMIN_EMAIL", "admin@eventpulse.com")
     admin_password = os.getenv("SEED_ADMIN_PASSWORD", "AdminPass!2026")
     if user_repo.get_by_email(admin_email) is None:
         user_repo.create(
@@ -31,7 +31,7 @@ def seed_database(db: Session) -> None:
             role=UserRole.ADMIN,
         )
 
-    demo_email = os.getenv("SEED_USER_EMAIL", "alex@eventpulse.local")
+    demo_email = os.getenv("SEED_USER_EMAIL", "alex@eventpulse.com")
     demo_password = os.getenv("SEED_USER_PASSWORD", "UserPass!2026")
     if user_repo.get_by_email(demo_email) is None:
         user_repo.create(

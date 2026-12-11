@@ -363,12 +363,12 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
           className="pointer-events-none absolute -bottom-28 left-0 h-96 w-96 rounded-full bg-[#CE5A8F] opacity-55 blur-[160px]"
         />
 
-        {/* Turie .tp-hero-4-shape Crisp Dark Bottom-Left Amphitheatre & Skyline Silhouette */}
+        {/* Turie .tp-hero-4-shape Crisp Dark Bottom-Left Amphitheatre & Skyline Silhouette (tucked cleanly below controls) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 720 260"
           fill="currentColor"
-          className="pointer-events-none absolute bottom-0 left-0 h-44 w-[420px] text-[#1A1025] opacity-90 sm:h-60 sm:w-[560px]"
+          className="pointer-events-none absolute bottom-0 left-0 h-28 w-[340px] text-[#1A1025] opacity-85 sm:h-40 sm:w-[460px]"
         >
           <path d="M0,260 L0,192 L24,178 L42,192 L42,148 L56,122 L70,148 L70,192 L95,180 L95,105 L118,52 L141,105 L141,175 L168,162 L168,90 C168,66 205,54 232,54 C259,54 296,66 296,90 L296,158 L322,150 L322,64 L344,18 L366,64 L366,144 L394,142 L416,105 L438,142 L472,146 L488,118 L504,146 L535,165 C555,152 572,155 585,172 L620,192 L720,260 Z" />
           {/* Festival Palm Trees at Arch Edge */}
@@ -535,8 +535,8 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
 
           {/* Right Layered Collage (3-Slide Animated Cutout + -14deg Stage Card + Tilted Venue Cards!) */}
           <div className="relative hidden min-h-[480px] items-end justify-end lg:col-span-7 lg:flex">
-            {/* Back-Right -14deg Tall White-Bordered Card */}
-            <div className="group absolute right-6 top-14 z-10 w-[265px] -rotate-[14deg] overflow-hidden rounded-[14px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition-all duration-500 ease-out hover:-translate-y-2 hover:-rotate-6 xl:right-8 xl:w-[300px]">
+            {/* Back-Right -14deg Tall White-Bordered Card (Peeking Clearly Out Right of Cutout) */}
+            <div className="group absolute right-2 top-14 z-10 w-[265px] -rotate-[14deg] overflow-hidden rounded-[14px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition-all duration-500 ease-out hover:-translate-y-2 hover:-rotate-6 xl:right-3 xl:w-[300px]">
               <img
                 key={activeSlide.stageCard}
                 src={activeSlide.stageCard}
@@ -546,7 +546,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             </div>
 
             {/* Far-Right Edge Slightly Tilted Venue Card */}
-            <div className="absolute -right-4 top-52 z-10 w-36 rotate-[7deg] overflow-hidden rounded-[20px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:rotate-2 xl:-right-6 xl:w-44">
+            <div className="absolute -right-6 top-52 z-10 w-36 rotate-[7deg] overflow-hidden rounded-[20px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:rotate-2 xl:-right-8 xl:w-44">
               <img
                 key={activeSlide.sideCard1}
                 src={activeSlide.sideCard1}
@@ -556,7 +556,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             </div>
 
             {/* Bottom-Right Tilted Venue Tile Tucked Behind Stage Card */}
-            <div className="absolute bottom-5 right-12 z-10 w-36 -rotate-[12deg] overflow-hidden rounded-[22px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:-rotate-3 xl:right-16 xl:w-44">
+            <div className="absolute bottom-5 right-8 z-10 w-36 -rotate-[12deg] overflow-hidden rounded-[22px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:-rotate-3 xl:right-10 xl:w-44">
               <img
                 key={`${activeSlide.id}-side2`}
                 src={
@@ -574,7 +574,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               key={activeSlide.cutout}
               src={activeSlide.cutout}
               alt={activeSlide.cutoutAlt}
-              className="turie-cutout-in pointer-events-none relative z-20 mr-28 h-[440px] w-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(7,21,22,0.25)] transition-transform duration-700 hover:scale-[1.02] xl:mr-36 xl:h-[490px]"
+              className="turie-cutout-in pointer-events-none relative z-20 mr-36 h-[440px] w-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(7,21,22,0.25)] transition-transform duration-700 hover:scale-[1.02] xl:mr-48 xl:h-[490px]"
             />
           </div>
         </div>
@@ -793,11 +793,11 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
 
               {/* Top-Right Coral 100% LOCKED Graphic Card */}
               <div className="relative flex h-64 flex-col justify-between overflow-hidden rounded-2xl bg-[#FD4621] p-6 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1">
-                <div className="relative z-10 flex items-start gap-1">
-                  <span className="mt-2 inline-block origin-top-left -rotate-90 text-[10px] font-bold uppercase tracking-widest text-white/90">
+                <div className="relative z-10 flex items-start gap-2">
+                  <span className="inline-block [writing-mode:vertical-rl] rotate-180 text-[10px] font-bold uppercase tracking-widest text-white/90">
                     GUARANTEED
                   </span>
-                  <div className="-ml-3">
+                  <div>
                     <span className="text-5xl font-extrabold leading-none tracking-tight">
                       100<span className="text-2xl">%</span>
                     </span>
@@ -806,14 +806,14 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                     </span>
                   </div>
                 </div>
-                <p className="relative z-10 max-w-[165px] text-xs font-medium leading-relaxed text-white/90">
-                  Single-transaction inventory lock eliminates overselling.
+                <p className="relative z-10 max-w-[138px] text-[11px] font-medium leading-relaxed text-white/95">
+                  Single-transaction lock eliminates overselling.
                 </p>
                 <img
                   src="/images/hero-cutout.png"
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-2 -right-3 h-48 w-auto object-contain opacity-95 drop-shadow-lg"
+                  className="pointer-events-none absolute -bottom-2 -right-5 h-44 w-auto object-contain opacity-95 drop-shadow-lg"
                 />
               </div>
             </div>
@@ -970,8 +970,8 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
           )}
 
           {loading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {[1, 2, 3, 4].map((n) => (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((n) => (
                 <div
                   key={n}
                   className="h-80 animate-pulse rounded-2xl bg-white turie-card-shadow"
@@ -996,7 +996,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             </div>
           ) : (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {sortedEvents.map((event) => (
                   <EventCard
                     key={event.id}
@@ -1184,7 +1184,9 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
                 <p className="text-xl font-extrabold">Bengaluru — Summits</p>
-                <ArrowCircle size="sm" />
+                <span className="translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <ArrowCircle size="sm" />
+                </span>
               </div>
             </button>
 
@@ -1201,7 +1203,9 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
                 <p className="text-xl font-extrabold">New Delhi — Stadiums</p>
-                <ArrowCircle size="sm" />
+                <span className="translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <ArrowCircle size="sm" />
+                </span>
               </div>
             </button>
 
@@ -1218,7 +1222,9 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
                 <p className="text-xl font-extrabold">Grand Symphony &amp; Theatre Halls</p>
-                <ArrowCircle size="sm" />
+                <span className="translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <ArrowCircle size="sm" />
+                </span>
               </div>
             </button>
           </div>

@@ -32,6 +32,7 @@
   0% {
     transform: rotate(6deg);
   }
+
   100% {
     transform: rotate(-6deg);
   }
@@ -41,6 +42,7 @@
   0% {
     transform: translateX(-20px);
   }
+
   100% {
     transform: translateX(16px);
   }
@@ -50,6 +52,7 @@
   0% {
     transform: translateY(-18px);
   }
+
   100% {
     transform: translateY(14px);
   }
@@ -72,6 +75,7 @@
     opacity: 0;
     transform: translateY(26px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -83,6 +87,7 @@
     opacity: 0;
     transform: translateY(34px) scale(0.97);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -94,6 +99,7 @@
     opacity: 0;
     transform: scale(0.94) translateY(14px);
   }
+
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -103,18 +109,39 @@
 .turie-hero-stagger-1 {
   animation: turieFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
 .turie-hero-stagger-2 {
   animation: turieFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
+
 .turie-hero-stagger-3 {
   animation: turieFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
+
 .turie-hero-stagger-4 {
   animation: turieFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
 }
+
 .turie-cutout-in {
-  animation: turieCutoutIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  animation: turieCutoutIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+@keyframes turieSlideText {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.turie-slide-text {
+  animation: turieSlideText 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .turie-modal-pop {
   animation: turieModalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -126,6 +153,7 @@
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .turie-reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
@@ -138,6 +166,7 @@
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s ease, background-color 0.25s ease;
 }
+
 .turie-btn-primary::before {
   content: '';
   position: absolute;
@@ -145,23 +174,24 @@
   left: -110%;
   width: 65%;
   height: 100%;
-  background: linear-gradient(
-    120deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.32) 50%,
-    transparent 100%
-  );
+  background: linear-gradient(120deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.32) 50%,
+      transparent 100%);
   transform: skewX(-20deg);
   transition: left 0.55s ease;
   pointer-events: none;
 }
+
 .turie-btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 12px 24px -6px rgba(253, 70, 33, 0.45);
 }
+
 .turie-btn-primary:hover:not(:disabled)::before {
   left: 140%;
 }
+
 .turie-btn-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.96);
 }
@@ -172,10 +202,12 @@
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s ease, background-color 0.25s ease, color 0.25s ease;
 }
+
 .turie-btn-white:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 10px 22px -6px rgba(7, 21, 22, 0.3);
 }
+
 .turie-btn-white:active:not(:disabled) {
   transform: translateY(0) scale(0.96);
 }
@@ -188,6 +220,7 @@
   transition: color 0.3s ease, border-color 0.3s ease,
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
 }
+
 .turie-btn-outline::before {
   content: '';
   position: absolute;
@@ -198,15 +231,18 @@
   transform-origin: left center;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .turie-btn-outline:hover:not(:disabled) {
   color: #ffffff;
   border-color: #fd4621;
   transform: translateY(-1px);
   box-shadow: 0 8px 18px -5px rgba(253, 70, 33, 0.35);
 }
+
 .turie-btn-outline:hover:not(:disabled)::before {
   transform: scaleX(1);
 }
+
 .turie-btn-outline:active:not(:disabled) {
   transform: scale(0.96);
 }
@@ -218,25 +254,31 @@
   transition: background-color 0.3s ease, color 0.3s ease,
     transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .turie-arrow-primary {
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .turie-arrow-secondary {
   position: absolute;
   transform: translateX(-140%);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .group:hover .turie-arrow-circle {
   transform: scale(1.08);
 }
+
 .group:hover .turie-arrow-primary {
   transform: translateX(140%);
 }
+
 .group:hover .turie-arrow-secondary {
   transform: translateX(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .turie-swing,
   .turie-float-x,
   .turie-float-y,
@@ -248,6 +290,7 @@
   .turie-modal-pop {
     animation: none !important;
   }
+
   .turie-reveal {
     opacity: 1 !important;
     transform: none !important;
