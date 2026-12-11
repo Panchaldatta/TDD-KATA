@@ -1,5 +1,15 @@
 import { FormEvent, useState } from 'react';
-import { Eye, EyeOff, Lock, Mail, Ticket, User as UserIcon } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Ticket,
+  User as UserIcon,
+} from 'lucide-react';
 import { ApiError, authApi } from '../api/client';
 import type { User } from '../types';
 
@@ -20,7 +30,7 @@ function getPasswordStrength(password: string): {
   if (/[\d\W]/.test(password)) score += 1;
 
   if (score <= 1) return { score: 1, label: 'Weak', barClass: 'bg-rose-500' };
-  if (score === 2) return { score: 2, label: 'Fair', barClass: 'bg-amber-500' };
+  if (score === 2) return { score: 2, label: 'Fair', barClass: 'bg-[#FFA33B]' };
   if (score === 3) return { score: 3, label: 'Good', barClass: 'bg-blue-500' };
   return { score: 4, label: 'Strong', barClass: 'bg-emerald-500' };
 }
@@ -30,7 +40,6 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -65,215 +74,261 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB] px-4 py-10">
-      <div className="w-full max-w-[420px] rounded-[32px] bg-white p-8 shadow-[0_20px_50px_rgba(17,24,39,0.07)]">
-        {/* Top Brand + Title (Evenro 06_Sign in) */}
-        <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF6B00] text-white shadow-md shadow-orange-500/25">
-            <Ticket className="h-6 w-6" />
+    <div className="grid min-h-screen bg-[#F7F9F9] lg:grid-cols-12">
+      {/* Left Turie Coral Hero Showcase (#FD4621) */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#FD4621] p-12 text-white lg:col-span-6 lg:flex xl:p-16">
+        <div className="pointer-events-none absolute -right-28 -top-28 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#071516]/20 blur-3xl" />
+
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#FD4621] shadow-lg">
+            <Ticket className="h-5 w-5" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#1E202A]">
-            {mode === 'login' ? 'Sign in' : 'Sign up'}
+          <div>
+            <span className="text-xl font-bold tracking-tight">EventPulse</span>
+            <p className="text-xs text-white/80">Live Experiences Crafted Simply</p>
+          </div>
+        </div>
+
+        <div className="relative my-auto max-w-lg space-y-6">
+          <span className="turie-script inline-block text-2xl text-white/95">
+            Welcome to EventPulse
+          </span>
+          <h1 className="text-5xl font-bold leading-[1.08] tracking-tight">
+            The live event destinations
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            {mode === 'login'
-              ? 'Enter your credentials to sign in to your account'
-              : 'Create your EventPulse account to book live events'}
+          <p className="text-base text-white/90">
+            Exotic concerts, tech summits, sports finals & theatre shows — book seats with
+            atomic precision.
           </p>
-        </div>
 
-        {/* Hidden/accessible mode tabs preserving Login/Register test buttons */}
-        <div className="mb-6 grid grid-cols-2 rounded-2xl bg-[#F3F4F6] p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setError(null);
-            }}
-            className={`cursor-pointer rounded-xl py-2 text-xs font-extrabold uppercase tracking-wide transition ${
-              mode === 'login'
-                ? 'bg-white text-[#FF6B00] shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('register');
-              setError(null);
-            }}
-            className={`cursor-pointer rounded-xl py-2 text-xs font-extrabold uppercase tracking-wide transition ${
-              mode === 'register'
-                ? 'bg-white text-[#FF6B00] shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            Register
-          </button>
-        </div>
-
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
-          >
-            {error}
+          {/* Turie Rotated Layered Photo Collage */}
+          <div className="relative flex items-center gap-4 pt-3">
+            <div className="w-52 -rotate-3 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-2xl">
+              <img
+                src="/images/concert.jpg"
+                alt="Live music concert"
+                className="h-36 w-full object-cover"
+              />
+              <div className="p-2.5 text-[#071516]">
+                <p className="text-xs font-bold">Symphony Under Stars</p>
+                <p className="text-[11px] font-semibold text-[#FD4621]">From ₹2,499 / seat</p>
+              </div>
+            </div>
+            <div className="w-48 translate-y-4 rotate-3 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-2xl">
+              <img
+                src="/images/conference.jpg"
+                alt="Tech summit"
+                className="h-32 w-full object-cover"
+              />
+              <div className="p-2.5 text-[#071516]">
+                <p className="text-xs font-bold">FastAPI & AI Summit</p>
+                <p className="text-[11px] font-semibold text-[#FD4621]">85 seats open</p>
+              </div>
+            </div>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'register' && (
+          <div className="grid grid-cols-2 gap-3 pt-4">
+            <div className="flex items-center gap-2.5 rounded-2xl bg-black/15 px-4 py-3 backdrop-blur-sm">
+              <CalendarCheck className="h-4 w-4 shrink-0 text-white" />
+              <span className="text-xs font-semibold">Zero-Overbooking Lock</span>
+            </div>
+            <div className="flex items-center gap-2.5 rounded-2xl bg-black/15 px-4 py-3 backdrop-blur-sm">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-white" />
+              <span className="text-xs font-semibold">Free Pre-Event Cancel</span>
+            </div>
+          </div>
+        </div>
+
+        <p className="relative text-xs text-white/75">
+          Secured with Argon2id · HS256 JWT · HttpOnly Cookie + CSRF
+        </p>
+      </aside>
+
+      {/* Right Clean Auth Card */}
+      <main className="flex items-center justify-center px-4 py-12 sm:px-8 lg:col-span-6">
+        <div className="w-full max-w-md rounded-3xl border border-[#071516]/5 bg-white p-8 turie-card-shadow">
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FD4621] text-white shadow">
+              <Ticket className="h-5 w-5" />
+            </div>
             <div>
-              <label htmlFor="auth-name" className="sr-only">
-                Full Name
+              <h2 className="text-lg font-bold text-[#071516]">EventPulse</h2>
+              <p className="text-xs text-[#5F556A]">Live Events & Passes</p>
+            </div>
+          </div>
+
+          <div className="mb-6">
+            <span className="turie-script text-lg text-[#FD4621]">
+              {mode === 'login' ? 'Welcome back' : 'Start your journey'}
+            </span>
+            <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-[#071516]">
+              {mode === 'login' ? 'Sign in to EventPulse' : 'Create your account'}
+            </h2>
+            <p className="mt-1 text-sm text-[#5F556A]">
+              {mode === 'login'
+                ? 'Enter your credentials to explore and book upcoming events.'
+                : 'Register once to reserve seats and access instant digital passes.'}
+            </p>
+          </div>
+
+          <div className="mb-6 grid grid-cols-2 rounded-full bg-[#F2F5F5] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError(null);
+              }}
+              className={`cursor-pointer rounded-full py-2 text-xs font-bold uppercase tracking-wide transition ${
+                mode === 'login'
+                  ? 'bg-[#071516] text-white shadow-sm'
+                  : 'text-[#5F556A] hover:text-[#071516]'
+              }`}
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError(null);
+              }}
+              className={`cursor-pointer rounded-full py-2 text-xs font-bold uppercase tracking-wide transition ${
+                mode === 'register'
+                  ? 'bg-[#071516] text-white shadow-sm'
+                  : 'text-[#5F556A] hover:text-[#071516]'
+              }`}
+            >
+              Register
+            </button>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'register' && (
+              <div>
+                <label
+                  htmlFor="auth-name"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#071516]"
+                >
+                  Full Name
+                </label>
+                <div className="relative">
+                  <UserIcon className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
+                  <input
+                    id="auth-name"
+                    type="text"
+                    required
+                    minLength={2}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex Rivera"
+                    className="w-full rounded-full border border-slate-200 bg-[#F7F9F9] py-3 pl-11 pr-4 text-sm text-[#071516] transition focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="auth-email"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#071516]"
+              >
+                Email Address
               </label>
               <div className="relative">
-                <UserIcon className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
                 <input
-                  id="auth-name"
-                  type="text"
+                  id="auth-email"
+                  type="email"
                   required
-                  minLength={2}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Type your full name"
-                  className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-[#1E202A] placeholder-slate-400 transition focus:border-[#FF6B00] focus:outline-none focus:ring-2 focus:ring-orange-100"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-full border border-slate-200 bg-[#F7F9F9] py-3 pl-11 pr-4 text-sm text-[#071516] transition focus:border-[#FD4621] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
-          )}
 
-          <div>
-            <label htmlFor="auth-email" className="sr-only">
-              Email Address
-            </label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
-              <input
-                id="auth-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Type your email"
-                className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-[#1E202A] placeholder-slate-400 transition focus:border-[#FF6B00] focus:outline-none focus:ring-2 focus:ring-orange-100"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="auth-password" className="sr-only">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
-              <input
-                id="auth-password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={mode === 'register' ? 8 : 1}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'register' ? 'Create password (8+ chars)' : 'Type your password'}
-                className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-11 pr-11 text-sm text-[#1E202A] placeholder-slate-400 transition focus:border-[#FF6B00] focus:outline-none focus:ring-2 focus:ring-orange-100"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3.5 top-3 cursor-pointer rounded-lg p-1 text-slate-400 hover:text-[#FF6B00]"
+            <div>
+              <label
+                htmlFor="auth-password"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#071516]"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-
-            {mode === 'register' && (
-              <div className="mt-2.5 space-y-1.5">
-                <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
-                  {[1, 2, 3, 4].map((step) => (
-                    <div
-                      key={step}
-                      className={`h-1.5 rounded-full transition-colors ${
-                        strength.score >= step ? strength.barClass : 'bg-slate-200'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <p className="text-xs text-slate-500">
-                  {strength.label ? (
-                    <>
-                      Strength: <span className="font-semibold text-[#1E202A]">{strength.label}</span> ·{' '}
-                    </>
-                  ) : null}
-                  Minimum 8 characters required.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {mode === 'login' && (
-            <div className="flex items-center justify-between pt-0.5 text-sm">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={rememberMe}
-                onClick={() => setRememberMe((v) => !v)}
-                className="inline-flex cursor-pointer items-center gap-2.5 text-slate-700"
-              >
-                <span
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                    rememberMe ? 'bg-[#FF6B00]' : 'bg-slate-300'
-                  }`}
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-slate-400" />
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={mode === 'register' ? 8 : 1}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter your password'}
+                  className="w-full rounded-full border border-slate-200 bg-[#F7F9F9] py-3 pl-11 pr-11 text-sm text-[#071516] transition focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3.5 top-3 cursor-pointer rounded-full p-1 text-slate-400 hover:text-[#FD4621]"
                 >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
-                      rememberMe ? 'translate-x-4' : 'translate-x-1'
-                    }`}
-                  />
-                </span>
-                <span className="text-xs font-semibold text-[#1E202A]">Remember Me</span>
-              </button>
-              <span className="text-xs font-semibold text-[#FF6B00]">
-                Secure Cookie Session
-              </span>
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {mode === 'register' && (
+                <div className="mt-2 space-y-1.5 px-1">
+                  <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+                    {[1, 2, 3, 4].map((step) => (
+                      <div
+                        key={step}
+                        className={`h-1.5 rounded-full transition-colors ${
+                          strength.score >= step ? strength.barClass : 'bg-slate-200'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#5F556A]">
+                    {strength.label ? (
+                      <>
+                        Strength: <span className="font-semibold text-[#071516]">{strength.label}</span> ·{' '}
+                      </>
+                    ) : null}
+                    Minimum 8 characters required.
+                  </p>
+                </div>
+              )}
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-2 w-full cursor-pointer rounded-2xl bg-[#222531] py-3.5 text-sm font-extrabold uppercase tracking-wider text-white shadow-md transition hover:bg-[#14161E] focus:outline-none focus:ring-2 focus:ring-[#FF6B00] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting
-              ? 'Please wait...'
-              : mode === 'login'
-                ? 'Sign In'
-                : 'Create Account'}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FD4621] py-3.5 text-sm font-bold text-white shadow-md shadow-[#FD4621]/25 transition hover:bg-[#E52700] focus:outline-none focus:ring-2 focus:ring-[#FD4621] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting
+                ? 'Please wait...'
+                : mode === 'login'
+                  ? 'Sign In'
+                  : 'Create Account'}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
 
-        <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-200" />
-          <span className="text-xs font-medium text-slate-400">EventPulse</span>
-          <div className="h-px flex-1 bg-slate-200" />
+          <p className="mt-6 text-center text-xs text-[#5F556A]">
+            Seeded development accounts are documented in <span className="font-mono font-semibold">README.md</span>.
+          </p>
         </div>
-
-        <p className="text-center text-xs text-slate-500">
-          {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === 'login' ? 'register' : 'login');
-              setError(null);
-            }}
-            className="cursor-pointer font-bold text-[#FF6B00] hover:underline"
-          >
-            {mode === 'login' ? 'Sign Up' : 'Sign In'}
-          </button>
-        </p>
-      </div>
+      </main>
     </div>
   );
 }

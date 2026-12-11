@@ -30,46 +30,44 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#071516]/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ticket-pass-title"
     >
-      <div className="w-full max-w-[400px] rounded-[32px] bg-[#F8F9FB] p-5 shadow-2xl">
-        {/* Evenro 45_Ticket Top Bar */}
+      <div className="w-full max-w-[400px] rounded-[32px] bg-[#F7F9F9] p-5 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close digital ticket pass"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#1E202A] shadow-sm transition hover:bg-slate-100"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white text-[#071516] shadow-sm transition hover:bg-slate-100"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <span className="text-base font-extrabold text-[#1E202A]">
+          <span className="text-base font-bold text-[#071516]">
             EventPulse Digital Pass
           </span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF1E6] text-[#FF6B00]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FD4621]/10 text-[#FD4621]">
             <ScanLine className="h-4 w-4" />
           </span>
         </div>
 
-        {/* Evenro 45_Ticket Iconic Vibrant Orange Card */}
+        {/* Turie Coral Ticket Outer Card (#FD4621) */}
         <div
           className={`rounded-[28px] p-4 shadow-lg ${
-            isConfirmed ? 'bg-[#FF6B00]' : 'bg-slate-600'
+            isConfirmed ? 'bg-[#FD4621]' : 'bg-slate-600'
           }`}
         >
-          {/* Real Event Photograph Inside Orange Frame */}
-          <div className="relative h-36 overflow-hidden rounded-2xl border-2 border-white/85 bg-slate-900">
+          <div className="relative h-36 overflow-hidden rounded-2xl border-2 border-white/85 bg-[#071516]">
             <img
               src={getEventCoverImage(booking.event?.category ?? 'concert')}
               alt={booking.event?.name ?? 'Event Ticket'}
               className="h-full w-full object-cover"
             />
             <span
-              className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white backdrop-blur-sm ${
-                isConfirmed ? 'bg-emerald-500/85' : 'bg-rose-500/85'
+              className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white backdrop-blur-sm ${
+                isConfirmed ? 'bg-emerald-500/90' : 'bg-rose-500/90'
               }`}
             >
               {booking.status}
@@ -81,85 +79,80 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
             )}
           </div>
 
-          {/* White Inner Ticket Slip */}
-          <div className="relative mt-3.5 rounded-3xl bg-white p-5 text-[#1E202A]">
-            <h2 id="ticket-pass-title" className="text-base font-extrabold leading-snug">
+          <div className="relative mt-3.5 rounded-3xl bg-white p-5 text-[#071516]">
+            <h2 id="ticket-pass-title" className="text-base font-bold leading-snug">
               {booking.event?.name ?? `Event #${booking.event_id}`}
             </h2>
 
             <div className="my-3.5 border-t border-dashed border-slate-200" />
 
-            {/* Evenro 2x2 Grid */}
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
               <div>
-                <p className="font-medium text-slate-400">Date</p>
-                <p className="mt-0.5 font-bold text-[#1E202A]">{dateLabel}</p>
+                <p className="font-medium text-[#5F556A]">Date</p>
+                <p className="mt-0.5 font-bold text-[#071516]">{dateLabel}</p>
               </div>
               <div>
-                <p className="font-medium text-slate-400">Time</p>
-                <p className="mt-0.5 font-bold text-[#1E202A]">{timeLabel}</p>
+                <p className="font-medium text-[#5F556A]">Time</p>
+                <p className="mt-0.5 font-bold text-[#071516]">{timeLabel}</p>
               </div>
               <div>
-                <p className="font-medium text-slate-400">Venue</p>
-                <p className="mt-0.5 truncate font-bold text-[#1E202A]">
+                <p className="font-medium text-[#5F556A]">Venue</p>
+                <p className="mt-0.5 truncate font-bold text-[#071516]">
                   {booking.event?.venue ?? 'Main Arena'}
                 </p>
               </div>
               <div>
-                <p className="font-medium text-slate-400">Tickets · Total</p>
-                <p className="mt-0.5 font-bold text-[#FF6B00]">
+                <p className="font-medium text-[#5F556A]">Tickets · Total</p>
+                <p className="mt-0.5 font-bold text-[#FD4621]">
                   {booking.tickets} × {formatCurrency(booking.total_price)}
                 </p>
               </div>
             </div>
 
-            {/* Perforated Cutout Notches */}
             <div className="relative my-4 flex items-center justify-between">
               <div
                 className={`-ml-8 h-6 w-6 rounded-full ${
-                  isConfirmed ? 'bg-[#FF6B00]' : 'bg-slate-600'
+                  isConfirmed ? 'bg-[#FD4621]' : 'bg-slate-600'
                 }`}
               />
               <div className="w-full border-t-2 border-dashed border-slate-200" />
               <div
                 className={`-mr-8 h-6 w-6 rounded-full ${
-                  isConfirmed ? 'bg-[#FF6B00]' : 'bg-slate-600'
+                  isConfirmed ? 'bg-[#FD4621]' : 'bg-slate-600'
                 }`}
               />
             </div>
 
-            {/* Tall Barcode Strip */}
             <div className="flex flex-col items-center">
               <div className="flex h-12 items-center gap-[2.5px]" aria-hidden="true">
                 {BAR_WIDTHS.map((w, idx) => (
                   <span
                     key={idx}
                     style={{ width: `${w * 2}px` }}
-                    className="h-full rounded-[1px] bg-[#1E202A]"
+                    className="h-full rounded-[1px] bg-[#071516]"
                   />
                 ))}
               </div>
-              <span className="mt-1.5 font-mono text-[11px] font-semibold tracking-widest text-slate-400">
+              <span className="mt-1.5 font-mono text-[11px] font-semibold tracking-widest text-[#5F556A]">
                 {refCode}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Bottom Charcoal CTA */}
         <div className="mt-4 flex gap-2.5">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white py-3 text-xs font-extrabold uppercase tracking-wide text-[#222531] transition hover:bg-slate-50"
+            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white py-3 text-xs font-bold text-[#071516] transition hover:bg-slate-50"
           >
-            <Printer className="h-4 w-4 text-[#FF6B00]" />
+            <Printer className="h-4 w-4 text-[#FD4621]" />
             Print Pass
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 cursor-pointer rounded-2xl bg-[#222531] py-3 text-xs font-extrabold uppercase tracking-wide text-white shadow-sm transition hover:bg-[#14161E]"
+            className="flex-1 cursor-pointer rounded-full bg-[#071516] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#FD4621]"
           >
             Done
           </button>

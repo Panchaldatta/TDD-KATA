@@ -2,8 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --tp-theme-1: #fd4621;
+  --tp-theme-hover: #e52700;
+  --tp-common-black: #071516;
+  --tp-grey-1: #5f556a;
+  --tp-grey-3: #f7f9f9;
+  --tp-common-yellow: #ffa33b;
+}
+
 @layer base {
   body {
-    @apply bg-[#F8F9FB] text-[#1E202A];
+    font-family: 'Onest', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f7f9f9;
+    color: #071516;
+    -webkit-font-smoothing: antialiased;
   }
+}
+
+.turie-script {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+}
+
+.turie-card-shadow {
+  box-shadow: 0 9px 24px 0 rgba(7, 21, 22, 0.06);
 }

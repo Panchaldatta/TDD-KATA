@@ -1,4 +1,4 @@
-import { Calendar, Flame, Heart, Info, MapPin } from 'lucide-react';
+import { Calendar, Eye, Flame, Heart, MapPin, Star, Users } from 'lucide-react';
 import type { EventItem } from '../types';
 import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '../utils/format';
 
@@ -15,111 +15,119 @@ export function EventCard({ event, onBookClick, onDetailsClick }: EventCardProps
   const fillingFast = !soldOut && !started && event.seats_available <= 20;
 
   return (
-    <article className="group flex flex-col justify-between overflow-hidden rounded-[24px] bg-white p-3.5 shadow-[0_10px_28px_rgba(17,24,39,0.07)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(17,24,39,0.11)]">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#071516]/5 bg-white turie-card-shadow transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div>
-        {/* Real Event Photography Cover (Evenro 12_Home Style) */}
-        <div className="relative h-44 overflow-hidden rounded-2xl bg-slate-200">
+        {/* Turie Thumbnail with Hover Zoom & Floating Badges */}
+        <div className="relative h-52 overflow-hidden bg-slate-200">
           <img
             src={getEventCoverImage(event.category)}
             alt={event.name}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071516]/45 via-transparent to-black/15 opacity-80 transition-opacity group-hover:opacity-100" />
 
-          <div className="absolute left-3 top-3 flex items-center gap-1.5">
-            <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold capitalize text-white backdrop-blur-sm">
-              {event.category}
-            </span>
-            <span className="rounded-full bg-white/90 px-2 py-0.5 font-mono text-[10px] font-bold text-[#1E202A]">
-              {event.event_code}
-            </span>
+          {/* Top-left Status Badge */}
+          <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5">
+            {soldOut ? (
+              <span className="rounded-full bg-[#071516] px-3 py-1 text-[11px] font-bold text-white">
+                Sold Out
+              </span>
+            ) : fillingFast ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FD4621] px-3 py-1 text-[11px] font-bold text-white shadow">
+                <Flame className="h-3 w-3" />
+                Filling Fast
+              </span>
+            ) : (
+              <span className="rounded-full bg-[#FD4621] px-3 py-1 text-[11px] font-bold capitalize text-white shadow">
+                {event.category}
+              </span>
+            )}
           </div>
 
+          {/* Top-right Circular Wishlist / Details Button */}
           <button
             type="button"
             onClick={() => onDetailsClick?.(event)}
             aria-label={`View details for ${event.name}`}
-            className="absolute right-3 top-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-[#FF6B00]"
+            className="absolute right-3.5 top-3.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#071516] shadow-sm backdrop-blur-sm transition hover:bg-[#FD4621] hover:text-white"
           >
-            <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
+            <Heart className="h-4 w-4" />
           </button>
 
-          {fillingFast && (
-            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#FF6B00] px-2.5 py-0.5 text-[11px] font-bold text-white shadow">
-              <Flame className="h-3 w-3" />
-              Filling Fast
+          {/* Bottom-left Code + Hover Quick-View Pill */}
+          <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between">
+            <span className="rounded-lg bg-black/55 px-2.5 py-1 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
+              {event.event_code}
             </span>
-          )}
-
-          <span className="absolute bottom-3 right-3 rounded-xl bg-white/95 px-2.5 py-1 text-xs font-extrabold text-[#FF6B00] shadow">
-            {formatCurrency(event.ticket_price)}
-          </span>
+            {onDetailsClick && (
+              <button
+                type="button"
+                onClick={() => onDetailsClick(event)}
+                className="inline-flex translate-y-1 cursor-pointer items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#071516] opacity-90 shadow transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 hover:bg-[#FD4621] hover:text-white"
+              >
+                <Eye className="h-3 w-3" />
+                Details
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="px-1 pt-3.5">
-          <h3 className="line-clamp-1 text-base font-extrabold text-[#1E202A] transition-colors group-hover:text-[#FF6B00]">
+        {/* Turie Card Content */}
+        <div className="p-5 pb-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-0.5 text-[#FFA33B]" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star key={n} className="h-3.5 w-3.5 fill-current" />
+              ))}
+            </div>
+            <span className="text-xs font-medium capitalize text-[#5F556A]">
+              {event.category}
+            </span>
+          </div>
+
+          <h3 className="line-clamp-2 text-lg font-bold leading-snug text-[#071516] transition-colors group-hover:text-[#FD4621]">
             {event.name}
           </h3>
 
-          <dl className="mt-2 space-y-1.5 text-xs text-slate-500">
+          <dl className="mt-3 space-y-2 border-b border-[#071516]/10 pb-4 text-xs text-[#5F556A]">
             <div className="flex items-center gap-2">
-              <Calendar className="h-3.5 w-3.5 shrink-0 text-[#FF6B00]" />
-              <dd className="truncate font-medium text-slate-600">
-                {formatDateTime(event.date_time)}
-              </dd>
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FD4621]" />
+              <dd className="truncate font-medium">{event.venue}</dd>
             </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FF6B00]" />
-              <dd className="truncate font-medium text-slate-600">{event.venue}</dd>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <div className="flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 shrink-0 text-[#FD4621]" />
+                <dd>{formatDateTime(event.date_time)}</dd>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Users className="h-3.5 w-3.5 shrink-0 text-[#FD4621]" />
+                <dd className={soldOut ? 'font-bold text-rose-600' : 'font-semibold text-[#071516]'}>
+                  {soldOut ? 'Sold Out' : `${event.seats_available} seats`}
+                </dd>
+              </div>
             </div>
           </dl>
         </div>
       </div>
 
-      {/* Bottom Row: Overlapping Seat Badges + Details + Charcoal CTA */}
-      <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 px-1 pt-3">
-        <div className="flex items-center gap-2">
-          <div className="flex -space-x-2" aria-hidden="true">
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-indigo-500 text-[10px] font-bold text-white">
-              A
-            </span>
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-[10px] font-bold text-white">
-              R
-            </span>
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FF6B00] text-[9px] font-extrabold text-white">
-              {soldOut ? '0' : `${event.seats_available}`}
-            </span>
-          </div>
-          <span className="text-[11px] font-semibold text-slate-500">
-            {soldOut ? (
-              <span className="text-rose-600">Sold Out</span>
-            ) : (
-              `${event.seats_available} seats left`
-            )}
+      {/* Turie Footer: Price + Signature Pill Outline CTA */}
+      <div className="flex items-center justify-between gap-3 px-5 pb-5">
+        <div>
+          <span className="block text-[11px] font-medium text-[#5F556A]">From:</span>
+          <span className="text-lg font-extrabold text-[#071516]">
+            {formatCurrency(event.ticket_price)}
           </span>
+          <span className="ml-0.5 text-xs text-[#5F556A]">/seat</span>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {onDetailsClick && (
-            <button
-              type="button"
-              onClick={() => onDetailsClick(event)}
-              aria-label={`Details for ${event.name}`}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-bold text-[#222531] transition hover:bg-slate-50"
-            >
-              <Info className="h-3.5 w-3.5" />
-              Details
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => onBookClick(event)}
-            className="cursor-pointer rounded-xl bg-[#222531] px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wide text-white shadow-sm transition hover:bg-[#14161E] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
-          >
-            {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book'}
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => onBookClick(event)}
+          className="cursor-pointer rounded-full border border-[#FD4621]/30 bg-white px-5 py-2.5 text-xs font-bold text-[#FD4621] transition-all duration-200 hover:border-[#FD4621] hover:bg-[#FD4621] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#FD4621] focus:ring-offset-1 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+        >
+          {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book'}
+        </button>
       </div>
     </article>
   );
