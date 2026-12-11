@@ -1,4 +1,4 @@
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 
 export interface ToastMessage {
   id: number;
@@ -22,10 +22,17 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
       {toasts.map((toast) => {
         const styles =
           toast.type === 'success'
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+            ? 'border-emerald-500/40 bg-[#121D1A]/95 text-emerald-100'
             : toast.type === 'error'
-              ? 'border-rose-200 bg-rose-50 text-rose-900'
-              : 'border-indigo-200 bg-indigo-50 text-indigo-900';
+              ? 'border-rose-500/40 bg-[#1F1218]/95 text-rose-100'
+              : 'border-[#8B5CF6]/40 bg-[#171426]/95 text-violet-100';
+
+        const iconColor =
+          toast.type === 'success'
+            ? 'text-emerald-400'
+            : toast.type === 'error'
+              ? 'text-rose-400'
+              : 'text-[#A78BFA]';
 
         const Icon =
           toast.type === 'success'
@@ -38,15 +45,15 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
           <div
             key={toast.id}
             role="status"
-            className={`flex items-start gap-3 rounded-2xl border p-4 shadow-lg backdrop-blur-md transition-all ${styles}`}
+            className={`flex items-start gap-3 rounded-2xl border p-4 shadow-2xl backdrop-blur-xl transition-all ${styles}`}
           >
-            <Icon className="mt-0.5 h-5 w-5 shrink-0" />
+            <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
             <p className="flex-1 text-sm font-medium">{toast.text}</p>
             <button
               type="button"
               onClick={() => onDismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded-lg p-1 opacity-70 transition hover:bg-black/5 hover:opacity-100"
+              className="rounded-lg p-1 opacity-70 transition hover:bg-white/10 hover:opacity-100"
             >
               <X className="h-4 w-4" />
             </button>

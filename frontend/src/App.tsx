@@ -67,8 +67,8 @@ export function App() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F9F9]">
-        <p className="text-sm font-semibold text-[#5F556A]">Loading EventPulse...</p>
+      <div className="flex min-h-screen items-center justify-center bg-[#09090D]">
+        <p className="text-sm font-semibold text-slate-400">Loading EventPulse...</p>
       </div>
     );
   }
@@ -88,7 +88,7 @@ export function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F9F9]">
+    <div className="flex min-h-screen flex-col bg-[#09090D] text-white">
       <Navbar
         user={user}
         activeTab={activeTab}
@@ -118,33 +118,29 @@ export function App() {
         )}
       </main>
 
-      {/* Turie 5-Column Editorial Footer */}
-      <footer className="border-t border-[#071516]/[0.08] bg-white text-[#071516]">
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:pt-16">
+      {/* District Dark Midnight Footer */}
+      <footer className="border-t border-white/[0.08] bg-[#07070A] text-white">
+        <div className="mx-auto max-w-7xl px-4 pb-14 pt-14 sm:px-6">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {/* Col 1: Brand, Bio & Minimal Social Icons */}
             <div className="space-y-5 lg:col-span-3">
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab('events');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onClick={() => handleSelectTab('events')}
                 className="flex cursor-pointer items-center text-left"
               >
-                <BrandLogo variant="on-light" />
+                <BrandLogo variant="on-dark" />
               </button>
 
-              <p className="text-[14px] leading-relaxed text-[#5F556A]">
-                This ticketing platform takes live events to a whole new level. Fast discovery, atomic locking, and instant passes.
+              <p className="text-[14px] leading-relaxed text-slate-400">
+                Curated live concerts, stadium clashes, tech summits &amp; theatre — reserve seats atomically with instant digital passes.
               </p>
 
-              {/* Turie Monochrome Social Icons (hover -> #FD4621) */}
-              <div className="flex items-center gap-4 pt-1 text-[#5F556A]">
+              <div className="flex items-center gap-4 pt-1 text-slate-400">
                 <a
                   href="#events-grid"
                   aria-label="Facebook"
-                  className="transition-colors duration-200 hover:text-[#FD4621]"
+                  className="transition-colors duration-200 hover:text-[#A78BFA]"
                 >
                   <svg width="11" height="16" viewBox="0 0 12 18" fill="none">
                     <path
@@ -160,7 +156,7 @@ export function App() {
                 <a
                   href="#events-grid"
                   aria-label="X"
-                  className="transition-colors duration-200 hover:text-[#FD4621]"
+                  className="transition-colors duration-200 hover:text-[#A78BFA]"
                 >
                   <svg width="15" height="13" viewBox="0 0 16 14" fill="none">
                     <path
@@ -174,7 +170,7 @@ export function App() {
                 <a
                   href="#events-grid"
                   aria-label="Global Showcase"
-                  className="transition-colors duration-200 hover:text-[#FD4621]"
+                  className="transition-colors duration-200 hover:text-[#A78BFA]"
                 >
                   <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
                     <circle cx="10" cy="10" r="8.38" stroke="currentColor" strokeWidth="1.5" />
@@ -189,7 +185,7 @@ export function App() {
                 <a
                   href="#events-grid"
                   aria-label="Instagram"
-                  className="transition-colors duration-200 hover:text-[#FD4621]"
+                  className="transition-colors duration-200 hover:text-[#A78BFA]"
                 >
                   <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
                     <path
@@ -214,30 +210,24 @@ export function App() {
               </div>
             </div>
 
-            {/* Col 2: Company */}
+            {/* Col 2: Explore */}
             <div className="space-y-4 lg:col-span-2 lg:pl-6">
-              <h3 className="text-[18px] font-semibold text-[#071516]">Company</h3>
-              <ul className="space-y-3.5 text-[15px] text-[#071516]/80">
+              <h3 className="text-[16px] font-bold text-white">Explore</h3>
+              <ul className="space-y-3 text-[14px] text-slate-400">
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab('events');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab('events')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
-                    About us
+                    Spotlight Shows
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab('events');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab('events')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
                     Upcoming Events
                   </button>
@@ -245,11 +235,8 @@ export function App() {
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab('bookings');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab('bookings')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
                     My Bookings
                   </button>
@@ -257,11 +244,8 @@ export function App() {
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab(user.role === 'admin' ? 'admin' : 'events');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab(user.role === 'admin' ? 'admin' : 'events')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
                     {user.role === 'admin' ? 'Admin Studio' : 'Partner Venues'}
                   </button>
@@ -269,42 +253,33 @@ export function App() {
               </ul>
             </div>
 
-            {/* Col 3: Useful Links */}
+            {/* Col 3: Ticketing */}
             <div className="space-y-4 lg:col-span-2 lg:pl-4">
-              <h3 className="text-[18px] font-semibold text-[#071516]">Useful Links</h3>
-              <ul className="space-y-3.5 text-[15px] text-[#071516]/80">
+              <h3 className="text-[16px] font-bold text-white">Ticketing</h3>
+              <ul className="space-y-3 text-[14px] text-slate-400">
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab('events');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab('events')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
-                    Ticket Guarantees
+                    Atomic Seat Lock
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab('bookings');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab('bookings')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
-                    Cancellation Policy
+                    Instant Cancellation
                   </button>
                 </li>
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab('bookings');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab('bookings')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
                     Digital Passes
                   </button>
@@ -312,31 +287,25 @@ export function App() {
                 <li>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActiveTab('events');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                    onClick={() => handleSelectTab('events')}
+                    className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                   >
-                    Venue Guides
+                    City Venues
                   </button>
                 </li>
               </ul>
             </div>
 
-            {/* Col 4: Services */}
+            {/* Col 4: Categories */}
             <div className="space-y-4 lg:col-span-2 lg:pl-4">
-              <h3 className="text-[18px] font-semibold text-[#071516]">Services</h3>
-              <ul className="space-y-3.5 text-[15px] text-[#071516]/80">
+              <h3 className="text-[16px] font-bold text-white">Categories</h3>
+              <ul className="space-y-3 text-[14px] text-slate-400">
                 {['Live Concerts', 'Tech Summits', 'Stadium Sports', 'Stage Theatre'].map((label) => (
                   <li key={label}>
                     <button
                       type="button"
-                      onClick={() => {
-                        setActiveTab('events');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="cursor-pointer transition-colors hover:text-[#FD4621]"
+                      onClick={() => handleSelectTab('events')}
+                      className="cursor-pointer transition-colors hover:text-[#A78BFA]"
                     >
                       {label}
                     </button>
@@ -347,38 +316,37 @@ export function App() {
 
             {/* Col 5: Contact */}
             <div className="space-y-3 lg:col-span-3 lg:pl-4">
-              <h3 className="text-[18px] font-semibold text-[#071516]">Contact</h3>
-              <p className="text-[17px] font-medium leading-snug text-[#071516]">
+              <h3 className="text-[16px] font-bold text-white">Support</h3>
+              <p className="text-[15px] font-medium leading-snug text-slate-200">
                 4100 Connaught Place, Box Office Hub, New Delhi 110001
               </p>
               <div className="pt-2">
-                <span className="block text-[15px] text-[#071516]/75">Supporter :</span>
+                <span className="block text-[13px] text-slate-400">Concierge Desk :</span>
                 <a
                   href="tel:+911141007857"
-                  className="mt-1 inline-block text-[20px] font-semibold tracking-tight text-[#FD4621] transition-colors hover:text-[#071516]"
+                  className="mt-1 inline-block text-[19px] font-bold tracking-tight text-[#A78BFA] transition-colors hover:text-white"
                 >
                   +91 (011) 4100-7857
                 </a>
-                <p className="mt-1 text-xs text-[#5F556A]">concierge@eventpulse.com</p>
+                <p className="mt-1 text-xs text-slate-500">concierge@eventpulse.com</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Turie Bottom Copyright + Payment Channels Bar */}
-        <div className="border-t border-[#071516]/10 bg-white py-5">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-[#5F556A] sm:flex-row sm:px-6">
+        {/* Bottom Copyright + Dark Payment Channels Bar */}
+        <div className="border-t border-white/[0.08] bg-[#07070A] py-5">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-400 sm:flex-row sm:px-6">
             <p>
-              2026 <span className="font-semibold text-[#FD4621]">EventPulse</span> © All rights reserved
+              2026 <span className="font-semibold text-[#A78BFA]">EventPulse</span> © All rights reserved
             </p>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-semibold text-[#071516]">Payment Channels :</span>
+              <span className="mr-1 text-xs font-semibold text-slate-300">Payment Channels :</span>
 
-              {/* VISA SVG Badge */}
               <span
                 aria-label="Visa"
-                className="inline-flex h-8 items-center rounded border border-[#071516]/12 bg-white px-2.5 shadow-2xs"
+                className="inline-flex h-8 items-center rounded border border-white/10 bg-white px-2.5 shadow-2xs"
               >
                 <svg viewBox="0 0 48 16" className="h-3.5 w-auto" aria-hidden="true">
                   <text
@@ -396,10 +364,9 @@ export function App() {
                 </svg>
               </span>
 
-              {/* UPI Tricolour SVG Badge */}
               <span
                 aria-label="UPI"
-                className="inline-flex h-8 items-center gap-1 rounded border border-[#071516]/12 bg-white px-2.5 shadow-2xs"
+                className="inline-flex h-8 items-center gap-1 rounded border border-white/10 bg-white px-2.5 shadow-2xs"
               >
                 <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
                   <path d="M2 2l6 6-6 6V2Z" fill="#097939" />
@@ -408,24 +375,18 @@ export function App() {
                 <span className="text-[11px] font-extrabold tracking-tight text-[#071516]">UPI</span>
               </span>
 
-              {/* Discover Orange Arc SVG Badge */}
               <span
                 aria-label="Discover"
-                className="inline-flex h-8 items-center gap-0.5 rounded border border-[#071516]/12 bg-white px-2.5 shadow-2xs"
+                className="inline-flex h-8 items-center gap-0.5 rounded border border-white/10 bg-white px-2.5 shadow-2xs"
               >
-                <span className="text-[10px] font-extrabold tracking-tight text-[#071516]">
-                  DISC
-                </span>
+                <span className="text-[10px] font-extrabold tracking-tight text-[#071516]">DISC</span>
                 <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#FF6000]" />
-                <span className="text-[10px] font-extrabold tracking-tight text-[#071516]">
-                  VER
-                </span>
+                <span className="text-[10px] font-extrabold tracking-tight text-[#071516]">VER</span>
               </span>
 
-              {/* Mastercard Overlapping Circles SVG Badge */}
               <span
                 aria-label="Mastercard"
-                className="inline-flex h-8 items-center rounded border border-[#071516]/12 bg-white px-2.5 shadow-2xs"
+                className="inline-flex h-8 items-center rounded border border-white/10 bg-white px-2.5 shadow-2xs"
               >
                 <svg viewBox="0 0 36 22" className="h-4 w-auto" aria-hidden="true">
                   <circle cx="13" cy="11" r="8" fill="#EB001B" />
@@ -433,10 +394,9 @@ export function App() {
                 </svg>
               </span>
 
-              {/* Google Pay 4-Color G SVG Badge */}
               <span
                 aria-label="Google Pay"
-                className="inline-flex h-8 items-center gap-1 rounded border border-[#071516]/12 bg-white px-2.5 shadow-2xs"
+                className="inline-flex h-8 items-center gap-1 rounded border border-white/10 bg-white px-2.5 shadow-2xs"
               >
                 <svg viewBox="0 0 18 18" className="h-3.5 w-3.5" aria-hidden="true">
                   <path

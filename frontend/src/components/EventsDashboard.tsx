@@ -2,27 +2,27 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 're
 import {
   ArrowRight,
   ArrowUpDown,
+  Calendar,
   CalendarCheck,
-  Check,
   ChevronLeft,
   ChevronRight,
-  Compass,
+  Flame,
   Lock,
+  MapPin,
   Music,
-  Quote,
   RotateCcw,
   Search,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  Star,
   Theater,
+  Ticket,
   Trophy,
   X,
 } from 'lucide-react';
 import { bookingsApi, eventsApi } from '../api/client';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
-import { getEventCoverImage, isPastDate } from '../utils/format';
+import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '../utils/format';
 import { useReveal } from '../utils/useReveal';
 import { BookModal } from './BookModal';
 import { EventCard } from './EventCard';
@@ -77,154 +77,83 @@ const CATEGORY_CARDS = [
   },
 ];
 
-const NUMBERED_FEATURES = [
-  {
-    index: '001',
-    line1: 'INSTANT',
-    line2: 'BOOKING',
-    desc: 'Zero-lag atomic seat checkout guarantees every confirmed seat belongs solely to your booking.',
-  },
-  {
-    index: '002',
-    line1: 'ATOMIC',
-    line2: 'SEAT LOCK',
-    desc: 'Single-transaction database protection prevents double-booking and snapshots exact ticket pricing.',
-  },
-  {
-    index: '003',
-    line1: 'DIGITAL',
-    line2: 'GATE PASS',
-    desc: 'Every purchase issues a perforated EventPulse Pass with booking code, pricing, and venue details.',
-  },
-];
-
-const TESTIMONIALS = [
-  {
-    headline: 'Effortless concert checkout',
-    name: 'Aarav Mehta',
-    role: 'Concert Enthusiast · Mumbai',
-    initials: 'AM',
-    quote:
-      'Booked four front-row festival tickets in under ten seconds. The instant digital pass made stadium entry effortless.',
-  },
-  {
-    headline: 'Instant digital gate pass',
-    name: 'Priya Nair',
-    role: 'Tech Summit Attendee · Bengaluru',
-    initials: 'PN',
-    quote:
-      'Clear seat counts, honest pricing with zero hidden steps, and instant cancellation when my flight changed.',
-  },
-  {
-    headline: 'Zero-stress cancellations',
-    name: 'Rohan Kapoor',
-    role: 'Live Sports Fan · New Delhi',
-    initials: 'RK',
-    quote:
-      'Cleanest event discovery workflow I have used. Filtering by venue and price range takes a single click.',
-  },
-];
-
-const TICKET_TIERS = [
-  {
-    name: 'Single Entry',
-    price: '₹0 Fee',
-    popular: false,
-    note: 'Direct box-office ticket pricing with zero hidden platform surcharge.',
-    perks: [
-      'Instant digital QR & barcode pass',
-      'Live seat availability transparency',
-      'Free pre-showtime cancellation',
-      'Email confirmation & pass archive',
-    ],
-  },
-  {
-    name: 'Group Reserve',
-    price: '1–8 Seats',
-    popular: true,
-    note: 'Reserve multiple contiguous seats in one atomic checkout transaction.',
-    perks: [
-      'Lock up to your group size at once',
-      'Single consolidated digital gate pass',
-      'Price locked cleanly at booking time',
-      'Instant full-group seat release on cancel',
-    ],
-  },
-  {
-    name: 'Organiser Ready',
-    price: 'Real-Time',
-    popular: false,
-    note: 'Seamless inventory updates across Concerts, Summits, Sports & Theatre.',
-    perks: [
-      'Unique verified event codes per show',
-      'Live category & city venue discovery',
-      'Date range & budget filtering',
-      '24/7 digital pass verification',
-    ],
-  },
-];
-
 const HERO_SLIDES = [
   {
-    id: 'concerts',
+    badge: '01 / 03 · Concerts & Festivals',
+    eyebrow: 'District Spotlight',
+    headline: 'Live nights built for the front row.',
+    description:
+      'Headlining concerts, open-air festivals, and electric acoustics with instant QR gate passes.',
+    image: '/images/concert.jpg',
     category: 'concert',
-    badge: 'Concerts & Festivals',
-    subtitle: 'Welcome to EventPulse',
-    titleLine1: 'The live event',
-    titleLine2: 'destinations',
-    tagline: 'Exotic Live Experiences Crafted by Organisers.',
-    cutout: '/images/hero-cutout.png',
-    cutoutAlt: 'EventPulse festival attendee holding mobile ticket and VIP pass',
-    stageCard: '/images/hero-stage.jpg',
-    sideCard1: '/images/sports.jpg',
-    sideCard2: '/images/concert.jpg',
   },
   {
-    id: 'conferences',
-    category: 'conference',
-    badge: 'Tech & Design Summits',
-    subtitle: 'Keynotes & networking',
-    titleLine1: 'Global tech &',
-    titleLine2: 'design summits',
-    tagline: 'Curated Keynotes, Workshops & Instant Badge Access.',
-    cutout: '/images/hero-cutout-2.png',
-    cutoutAlt: 'Conference attendee holding lanyard VIP pass and smartphone',
-    stageCard: '/images/conference.jpg',
-    sideCard1: '/images/theatre.jpg',
-    sideCard2: '/images/hero-stage.jpg',
-  },
-  {
-    id: 'sports',
+    badge: '02 / 03 · Stadium Sports',
+    eyebrow: 'Matchday Energy',
+    headline: 'Championship clashes under stadium lights.',
+    description:
+      'Pick exact seat blocks for packed cricket, football, and floodlit derby evenings.',
+    image: '/images/sports.jpg',
     category: 'sports',
-    badge: 'Stadium & Stage Arts',
-    subtitle: 'Feel every roar live',
-    titleLine1: 'Stadium sports &',
-    titleLine2: 'grand theatre',
-    tagline: 'Front-Row Arena Seats with Instant Digital Entry.',
-    cutout: '/images/hero-cutout-3.png',
-    cutoutAlt: 'Live stadium fan holding event tickets and smartphone',
-    stageCard: '/images/sports.jpg',
-    sideCard1: '/images/concert.jpg',
-    sideCard2: '/images/theatre.jpg',
+  },
+  {
+    badge: '03 / 03 · Summits & Stage',
+    eyebrow: 'Culture & Tech',
+    headline: 'Stage theatre & AI keynotes across cities.',
+    description:
+      'From intimate playhouses to packed auditoriums — book with zero platform surcharges.',
+    image: '/images/theatre.jpg',
+    category: 'theatre',
   },
 ];
 
-function ArrowCircle({ active = false, size = 'md' }: { active?: boolean; size?: 'sm' | 'md' | 'lg' }) {
-  const sizeClass = size === 'lg' ? 'h-11 w-11' : size === 'sm' ? 'h-9 w-9' : 'h-10 w-10';
-  const iconClass = size === 'lg' ? 'h-5 w-5' : 'h-4 w-4';
-  return (
-    <span
-      aria-hidden="true"
-      className={`turie-arrow-circle flex shrink-0 items-center justify-center rounded-full ${sizeClass} ${active
-        ? 'bg-[#FD4621] text-white'
-        : 'bg-white text-[#071516] group-hover:bg-[#FD4621] group-hover:text-white'
-        }`}
-    >
-      <ArrowRight className={`turie-arrow-primary ${iconClass}`} />
-      <ArrowRight className={`turie-arrow-secondary ${iconClass}`} />
-    </span>
-  );
-}
+const CITIES_OUT = [
+  {
+    city: 'Mumbai',
+    venues: 'Prithvi Theatre · Wankhede Stadium',
+    image: '/images/theatre.jpg',
+    tag: 'Live Music & Plays',
+  },
+  {
+    city: 'Bengaluru',
+    venues: 'BIEC Convention Centre',
+    image: '/images/conference.jpg',
+    tag: 'AI & Design Summits',
+  },
+  {
+    city: 'New Delhi',
+    venues: 'Jawaharlal Nehru Stadium',
+    image: '/images/concert.jpg',
+    tag: 'Mega Arena Tours',
+  },
+  {
+    city: 'Hyderabad',
+    venues: 'HITEX Exhibition Center',
+    image: '/images/sports.jpg',
+    tag: 'Tech & Nightlife',
+  },
+];
+
+const DISTRICT_PROMISES = [
+  {
+    index: '01',
+    title: 'Zero Platform Fee',
+    desc: 'Direct box-office ticket prices with complete transparency and zero hidden checkout charges.',
+    Icon: Ticket,
+  },
+  {
+    index: '02',
+    title: 'Atomic Seat Lock',
+    desc: 'Single-transaction seat locks ensure your chosen seats cannot be double-booked at checkout.',
+    Icon: Lock,
+  },
+  {
+    index: '03',
+    title: 'Instant Gate Pass',
+    desc: 'Receive a scannable EventPulse Digital Pass immediately, with free cancellation before showtime.',
+    Icon: ShieldCheck,
+  },
+];
 
 export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -238,21 +167,17 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [issuedPass, setIssuedPass] = useState<BookingItem | null>(null);
   const [heroSlide, setHeroSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
-  const [activeFeature, setActiveFeature] = useState(1);
 
   const gridRef = useRef<HTMLElement | null>(null);
   const categoriesReveal = useReveal();
-  const aboutReveal = useReveal();
-  const featuresReveal = useReveal();
   const eventsReveal = useReveal();
-  const testimonialsReveal = useReveal();
   const citiesReveal = useReveal();
 
   useEffect(() => {
     if (heroPaused) return;
     const timer = window.setInterval(() => {
       setHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 4800);
+    }, 5200);
     return () => window.clearInterval(timer);
   }, [heroPaused]);
 
@@ -351,648 +276,412 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   ];
 
   return (
-    <div className="w-full">
-      {/* 1. Turie tp-hero-4 Coral Hero (1:1 visual architecture matching index-4.html) */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FD4621] via-[#FD4621] to-[#F7474F] pb-12 pt-4 text-white lg:pb-16 lg:pt-8">
-        {/* Turie .tp-hero-4-shadow (#AE59EB) & .tp-hero-4-shadow.two (#CE5A8F) */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 right-[26%] h-[420px] w-[420px] rounded-full bg-[#AE59EB] opacity-55 blur-[160px]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 left-0 h-96 w-96 rounded-full bg-[#CE5A8F] opacity-55 blur-[160px]"
-        />
-
-        {/* Turie .tp-hero-4-shape Crisp Dark Bottom-Left Amphitheatre & Skyline Silhouette (tucked cleanly below controls) */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 720 260"
-          fill="currentColor"
-          className="pointer-events-none absolute bottom-0 left-0 h-28 w-[340px] text-[#1A1025] opacity-85 sm:h-40 sm:w-[460px]"
-        >
-          <path d="M0,260 L0,192 L24,178 L42,192 L42,148 L56,122 L70,148 L70,192 L95,180 L95,105 L118,52 L141,105 L141,175 L168,162 L168,90 C168,66 205,54 232,54 C259,54 296,66 296,90 L296,158 L322,150 L322,64 L344,18 L366,64 L366,144 L394,142 L416,105 L438,142 L472,146 L488,118 L504,146 L535,165 C555,152 572,155 585,172 L620,192 L720,260 Z" />
-          {/* Festival Palm Trees at Arch Edge */}
-          <path d="M518,195 C522,175 524,160 520,148 C510,149 500,155 495,163 C503,157 512,154 519,154 C512,160 506,168 504,175 C510,167 517,159 522,155 C527,160 534,168 538,176 C535,167 528,158 523,153 C531,152 541,156 547,163 C541,153 531,148 522,147 C525,160 524,178 522,195 Z" />
-        </svg>
-
-        {/* Turie .tp-hero-4-shape-2 Swinging Tilted Outline Camera/Pass Crest */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 48 48"
-          fill="none"
-          className="turie-swing pointer-events-none absolute left-[45%] top-12 hidden h-10 w-10 text-white/45 lg:block"
-        >
-          <rect x="6" y="13" width="36" height="23" rx="6" stroke="currentColor" strokeWidth="2.4" />
-          <circle cx="24" cy="24.5" r="6" stroke="currentColor" strokeWidth="2.4" />
-          <path d="M17 13L20 8H28L31 13" stroke="currentColor" strokeWidth="2.4" />
-        </svg>
-
-        {/* Turie .tp-hero-4-shape-3 Loop-de-Loop Dotted Trail in Mid-Gap */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 360 170"
-          fill="none"
-          className="pointer-events-none absolute left-[35%] top-44 hidden h-40 w-80 text-white/45 lg:block"
-        >
-          <path
-            d="M14,26 C72,92 122,126 154,94 C186,62 152,22 118,46 C84,70 116,138 205,134 C272,130 315,95 344,145"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="6 6"
-          />
-          <path d="M8,22 L28,16 L18,34 Z" fill="currentColor" />
-          <circle cx="344" cy="145" r="4.5" fill="currentColor" />
-        </svg>
-
-        {/* Turie .tp-hero-4-shape-5 Minimal White Clouds + Soaring Ticket Emblem Top Right */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 210 54"
-          fill="currentColor"
-          className="turie-float-y pointer-events-none absolute right-[15%] top-6 hidden h-11 w-44 text-white/90 lg:block"
-        >
-          <path d="M26,42 C13,42 5,36 5,28 C5,20 13,14 23,15 C28,7 39,4 49,7 C56,4 68,7 73,15 C83,14 91,21 90,29 C89,37 81,42 69,42 Z M132,36 C124,36 118,31 118,26 C118,21 124,16 132,17 C137,11 149,11 155,17 C161,16 167,21 167,26 C167,32 161,36 152,36 Z" />
-        </svg>
+    <div className="w-full bg-[#09090D] text-white">
+      {/* 1. District Spotlight Stage Carousel + Search Command */}
+      <section
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        className="relative overflow-hidden border-b border-white/[0.07] bg-[#0B0A12] py-10 lg:py-14"
+      >
+        {/* Cosmic District Violet Ambient Backdrop */}
         <div
           aria-hidden="true"
-          className="turie-float-x pointer-events-none absolute right-[8%] top-12 hidden -rotate-12 items-center gap-2 rounded-2xl border border-white/35 bg-white/15 px-3.5 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md lg:flex"
-        >
-          <Sparkles className="h-4 w-4 text-[#FFA33B]" />
-          <span>{totalSeatsAvailable} Live Seats</span>
-        </div>
-
+          className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#7C3AED]/25 blur-[150px]"
+        />
         <div
-          onMouseEnter={() => setHeroPaused(true)}
-          onMouseLeave={() => setHeroPaused(false)}
-          className="relative z-10 mx-auto grid max-w-7xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-12"
-        >
-          {/* Left Content (Turie col-xl-5: Ultra-Clean Typography + Single 60px Search Pill + Slider Pager) */}
-          <div className="space-y-4 pb-10 pt-4 lg:col-span-5 lg:pb-16 lg:pt-8">
-            <div key={activeSlide.id} className="turie-slide-text space-y-4">
-              <span className="turie-script inline-block text-[32px] font-bold leading-none text-white">
-                {activeSlide.subtitle}
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-0 h-[420px] w-[420px] rounded-full bg-[#A855F7]/20 blur-[160px]"
+        />
+
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          {/* Left: District Editorial Spotlight + Search Pill */}
+          <div className="space-y-6 lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/40 bg-[#7C3AED]/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#C4B5FD]">
+                <Sparkles className="h-3.5 w-3.5" />
+                {activeSlide.eyebrow}
               </span>
-              <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-[74px]">
-                {activeSlide.titleLine1}
-                <br />
-                {activeSlide.titleLine2}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-slate-300">
+                <CalendarCheck className="h-3.5 w-3.5 text-emerald-400" />
+                {totalSeatsAvailable} Live Seats Ready
+              </span>
+            </div>
+
+            <div key={heroSlide} className="turie-slide-text space-y-3">
+              <h1 className="max-w-xl text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[54px]">
+                {activeSlide.headline}
               </h1>
-              <p className="max-w-md text-lg font-normal text-white/95 sm:text-[20px]">
-                {activeSlide.tagline}
+              <p className="max-w-lg text-base text-slate-400">
+                {activeSlide.description}
               </p>
             </div>
 
-            {/* Turie Exact Single 60px Search Pill (.tp-hero-4-form) */}
-            <form onSubmit={handleSearch} className="turie-hero-stagger-4 max-w-[468px] pt-3">
-              <div className="relative flex h-[60px] items-center rounded-full border border-white/25 bg-white/[0.06] pl-5 pr-[6px] shadow-[0_12px_32px_rgba(7,21,22,0.12)] backdrop-blur-sm transition-all duration-300 focus-within:border-white/60 focus-within:bg-white/15 focus-within:shadow-[0_16px_38px_rgba(7,21,22,0.2)]">
-                <Search className="mr-3 h-[17px] w-[17px] shrink-0 text-white/90" />
-                <input
-                  type="text"
-                  aria-label="Search by event name"
-                  placeholder="Search events or activities"
-                  value={filters.name ?? ''}
-                  onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-                  className="h-full w-full bg-transparent text-[15px] font-normal text-white placeholder-white/95 focus:outline-none sm:text-base"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowAdvanced((v) => !v)}
-                  aria-label="Toggle date and price filters"
-                  title="Filter by venue, date & price"
-                  className={`mr-1.5 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-200 active:scale-90 ${showAdvanced
-                    ? 'bg-[#071516] text-white rotate-90'
-                    : 'text-white/85 hover:bg-white/20 hover:text-white'
-                    }`}
-                >
-                  <SlidersHorizontal className="h-4 w-4" />
-                </button>
-                <button
-                  type="submit"
-                  className="turie-btn-white group inline-flex h-[48px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white px-6 text-xs font-extrabold uppercase tracking-wider text-[#071516] hover:bg-[#071516] hover:text-white"
-                >
-                  <span>Search</span>
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
-              </div>
+            {/* District Frosted Search Pill */}
+            <form
+              onSubmit={handleSearch}
+              className="flex w-full max-w-xl items-center gap-2 rounded-full border border-white/15 bg-[#14131D]/90 p-1.5 pl-4 shadow-2xl backdrop-blur-xl focus-within:border-[#8B5CF6]"
+            >
+              <Search className="h-4 w-4 shrink-0 text-[#A78BFA]" />
+              <input
+                type="text"
+                aria-label="Search events by name"
+                value={filters.name ?? ''}
+                onChange={(e) => setFilters({ ...filters, name: e.target.value })}
+                placeholder="Search concerts, comedy, venues or cities..."
+                className="w-full bg-transparent py-2 text-sm text-white placeholder-slate-400 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((s) => !s)}
+                aria-label="Toggle advanced filters"
+                className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${
+                  showAdvanced
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'bg-white/[0.06] text-slate-300 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+              </button>
+              <button
+                type="submit"
+                className="turie-btn-primary inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#7C3AED] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#6D28D9]"
+              >
+                Search
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </form>
 
-            {/* Interactive 3-Slide Controls (Prev/Next + Animated Progress Dots + Category Tag) */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 p-1 backdrop-blur-sm">
+            {/* Spotlight Carousel Pager */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] p-1">
                 <button
                   type="button"
-                  aria-label="Previous hero slide"
                   onClick={() =>
                     setHeroSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
                   }
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white transition hover:bg-white hover:text-[#071516] active:scale-90"
+                  aria-label="Previous spotlight slide"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-
-                <div className="flex items-center gap-1.5 px-1.5" role="tablist" aria-label="Hero slides">
-                  {HERO_SLIDES.map((slide, idx) => {
-                    const active = idx === heroSlide;
-                    return (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        aria-label={`Show slide ${idx + 1}: ${slide.badge}`}
-                        onClick={() => setHeroSlide(idx)}
-                        className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${active ? 'w-7 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
-                          }`}
-                      />
-                    );
-                  })}
+                <div className="flex items-center gap-1.5 px-1.5">
+                  {HERO_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.badge}
+                      type="button"
+                      onClick={() => setHeroSlide(idx)}
+                      aria-label={`Spotlight slide ${idx + 1}`}
+                      className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                        idx === heroSlide ? 'w-6 bg-[#8B5CF6]' : 'w-2 bg-white/25 hover:bg-white/50'
+                      }`}
+                    />
+                  ))}
                 </div>
-
                 <button
                   type="button"
-                  aria-label="Next hero slide"
                   onClick={() => setHeroSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white transition hover:bg-white hover:text-[#071516] active:scale-90"
+                  aria-label="Next spotlight slide"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  handleCategoryPick(activeSlide.category);
-                  gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#071516]/25 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-[#071516] active:scale-95"
-              >
-                <span>0{heroSlide + 1} / 0{HERO_SLIDES.length}</span>
-                <span className="text-white/45">·</span>
-                <span>{activeSlide.badge}</span>
-              </button>
+              <span className="text-xs font-semibold text-slate-400">{activeSlide.badge}</span>
             </div>
           </div>
 
-          {/* Right Layered Collage (3-Slide Animated Cutout + -14deg Stage Card + Tilted Venue Cards!) */}
-          <div className="relative hidden min-h-[480px] items-end justify-end lg:col-span-7 lg:flex">
-            {/* Back-Right -14deg Tall White-Bordered Card (Peeking Clearly Out Right of Cutout) */}
-            <div className="group absolute right-2 top-14 z-10 w-[265px] -rotate-[14deg] overflow-hidden rounded-[14px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition-all duration-500 ease-out hover:-translate-y-2 hover:-rotate-6 xl:right-3 xl:w-[300px]">
-              <img
-                key={activeSlide.stageCard}
-                src={activeSlide.stageCard}
-                alt={activeSlide.badge}
-                className="turie-slide-text h-[340px] w-full object-cover transition duration-500 group-hover:scale-105 xl:h-[380px]"
-              />
-            </div>
+          {/* Right: Live District Spotlight Featured Poster Card */}
+          <div className="lg:col-span-5">
+            {spotlightEvent ? (
+              <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#14131D] shadow-2xl">
+                <div className="relative h-64">
+                  <img
+                    src={getEventCoverImage(spotlightEvent.category)}
+                    alt={spotlightEvent.name}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14131D] via-[#14131D]/30 to-black/30" />
 
-            {/* Far-Right Edge Slightly Tilted Venue Card */}
-            <div className="absolute -right-6 top-52 z-10 w-36 rotate-[7deg] overflow-hidden rounded-[20px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:rotate-2 xl:-right-8 xl:w-44">
-              <img
-                key={activeSlide.sideCard1}
-                src={activeSlide.sideCard1}
-                alt="Featured Arena"
-                className="turie-slide-text h-28 w-full object-cover xl:h-32"
-              />
-            </div>
+                  <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-black">
+                      <Flame className="h-3 w-3" />
+                      Featured Next
+                    </span>
+                    <span className="rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-[11px] font-bold text-white backdrop-blur-md">
+                      {spotlightEvent.seats_available} seats open
+                    </span>
+                  </div>
 
-            {/* Bottom-Right Tilted Venue Tile Tucked Behind Stage Card */}
-            <div className="absolute bottom-5 right-8 z-10 w-36 -rotate-[12deg] overflow-hidden rounded-[22px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:-rotate-3 xl:right-10 xl:w-44">
-              <img
-                key={`${activeSlide.id}-side2`}
-                src={
-                  heroSlide === 0 && spotlightEvent
-                    ? getEventCoverImage(spotlightEvent.category)
-                    : activeSlide.sideCard2
-                }
-                alt="Featured Live Event"
-                className="turie-slide-text h-28 w-full object-cover xl:h-32"
-              />
-            </div>
+                  <div className="absolute inset-x-5 bottom-4">
+                    <span className="rounded-md bg-[#7C3AED] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                      {spotlightEvent.category}
+                    </span>
+                    <p className="mt-2 line-clamp-1 text-xl font-extrabold text-white">
+                      {spotlightEvent.name}
+                    </p>
+                  </div>
+                </div>
 
-            {/* Foreground Cutout Slider Subject Resting Cleanly Above White Convex Arch */}
-            <img
-              key={activeSlide.cutout}
-              src={activeSlide.cutout}
-              alt={activeSlide.cutoutAlt}
-              className="turie-cutout-in pointer-events-none relative z-20 mr-36 h-[440px] w-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(7,21,22,0.25)] transition-transform duration-700 hover:scale-[1.02] xl:mr-48 xl:h-[490px]"
-            />
+                <div className="space-y-4 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-[#A78BFA]" />
+                      {spotlightEvent.venue}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-slate-400">
+                      <Calendar className="h-3.5 w-3.5 text-[#A78BFA]" />
+                      {formatDateTime(spotlightEvent.date_time)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-white/[0.08] pt-4">
+                    <div>
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        Tickets from
+                      </span>
+                      <span className="text-xl font-extrabold text-white">
+                        {formatCurrency(spotlightEvent.ticket_price)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDetailEvent(spotlightEvent)}
+                        className="cursor-pointer rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-bold text-white transition hover:bg-white/10"
+                      >
+                        Details
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedEvent(spotlightEvent)}
+                        className="turie-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#7C3AED] px-5 py-2 text-xs font-bold text-white hover:bg-[#6D28D9]"
+                      >
+                        Book Now
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#14131D] shadow-2xl">
+                <div className="relative h-80">
+                  <img
+                    src={activeSlide.image}
+                    alt={activeSlide.headline}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14131D] via-transparent to-black/25" />
+                  <div className="absolute inset-x-5 bottom-5">
+                    <span className="rounded-full bg-[#7C3AED] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                      {activeSlide.category}
+                    </span>
+                    <p className="mt-2 text-lg font-extrabold text-white">{activeSlide.headline}</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Bottom Turie Smooth Convex White Arch (.tp-hero-4-bottom-shape) */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 68"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute -bottom-px left-0 z-30 h-9 w-full text-white sm:h-12"
-        >
-          <path fill="currentColor" d="M0,68 Q720,0 1440,68 L1440,68 L0,68 Z" />
-        </svg>
-      </section>
-
-      {/* Collapsible Venue, Date & Price Filter Drawer */}
-      {showAdvanced && (
-        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-          <form
-            onSubmit={handleSearch}
-            className="rounded-2xl border border-[#071516]/10 bg-white p-6 turie-card-shadow"
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#071516]">
-                Filter by Venue, Date & Price
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowAdvanced(false)}
-                className="cursor-pointer rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#071516]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {/* Collapsible District Filter Drawer */}
+        {showAdvanced && (
+          <div className="relative z-10 mx-auto mt-8 max-w-7xl px-4 sm:px-6">
+            <form
+              onSubmit={handleSearch}
+              className="grid gap-3 rounded-3xl border border-white/15 bg-[#14131D] p-5 shadow-2xl md:grid-cols-6"
+            >
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#5F556A]">Venue / City</label>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Venue / City
+                </label>
                 <input
                   type="text"
                   aria-label="Filter by venue"
-                  placeholder="Mumbai, Delhi..."
                   value={filters.venue ?? ''}
                   onChange={(e) => setFilters({ ...filters, venue: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F7F9F9] px-3 py-2 text-sm focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                  placeholder="Mumbai, Bengaluru..."
+                  className="w-full rounded-full border border-white/10 bg-[#0B0A11] px-4 py-2 text-xs text-white placeholder-slate-500 focus:border-[#8B5CF6] focus:outline-none"
                 />
               </div>
+
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#5F556A]">Min Price (₹)</label>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Category
+                </label>
+                <select
+                  aria-label="Filter by category"
+                  value={filters.category ?? ''}
+                  onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+                  className="w-full rounded-full border border-white/10 bg-[#0B0A11] px-4 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
+                >
+                  <option value="">All Categories</option>
+                  <option value="concert">Concert</option>
+                  <option value="conference">Conference</option>
+                  <option value="sports">Sports</option>
+                  <option value="theatre">Theatre</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Min Price (₹)
+                </label>
                 <input
                   type="number"
                   min={0}
-                  aria-label="Minimum price"
-                  placeholder="0"
                   value={filters.min_price ?? ''}
                   onChange={(e) => setFilters({ ...filters, min_price: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F7F9F9] px-3 py-2 text-sm focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                  placeholder="0"
+                  className="w-full rounded-full border border-white/10 bg-[#0B0A11] px-4 py-2 text-xs text-white placeholder-slate-500 focus:border-[#8B5CF6] focus:outline-none"
                 />
               </div>
+
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#5F556A]">Max Price (₹)</label>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Max Price (₹)
+                </label>
                 <input
                   type="number"
                   min={0}
-                  aria-label="Maximum price"
-                  placeholder="5000"
                   value={filters.max_price ?? ''}
                   onChange={(e) => setFilters({ ...filters, max_price: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F7F9F9] px-3 py-2 text-sm focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                  placeholder="5000"
+                  className="w-full rounded-full border border-white/10 bg-[#0B0A11] px-4 py-2 text-xs text-white placeholder-slate-500 focus:border-[#8B5CF6] focus:outline-none"
                 />
               </div>
+
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#5F556A]">From Date</label>
+                <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  From Date
+                </label>
                 <input
                   type="datetime-local"
-                  aria-label="Start date"
                   value={filters.start_date ?? ''}
                   onChange={(e) => setFilters({ ...filters, start_date: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F7F9F9] px-3 py-2 text-sm focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                  className="w-full rounded-full border border-white/10 bg-[#0B0A11] px-4 py-2 text-xs text-white focus:border-[#8B5CF6] focus:outline-none"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-[#5F556A]">To Date</label>
-                <input
-                  type="datetime-local"
-                  aria-label="End date"
-                  value={filters.end_date ?? ''}
-                  onChange={(e) => setFilters({ ...filters, end_date: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 bg-[#F7F9F9] px-3 py-2 text-sm focus:border-[#FD4621] focus:bg-white focus:outline-none"
-                />
-              </div>
-            </div>
-            <div className="mt-5 flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={handleReset}
-                className="turie-btn-outline inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FD4621]/30 bg-white px-5 py-2.5 text-xs font-bold text-[#FD4621]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset
-              </button>
-              <button
-                type="submit"
-                className="turie-btn-primary cursor-pointer rounded-full bg-[#071516] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#FD4621]"
-              >
-                Apply Filters
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
 
-      {/* 2. Turie tp-destination-area: Clean White Category Showcase + Floating White Inner Cards + Pagination Dots */}
-      <section className="bg-white">
-        <div
-          ref={categoriesReveal.ref}
-          className={`turie-reveal mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-16 ${categoriesReveal.visible ? 'is-visible' : ''
-            }`}
-        >
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="turie-script text-2xl text-[#FD4621] sm:text-3xl">
-              Wonderful experiences for you
-            </span>
-            <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#071516] sm:text-4xl">
-              Discover events by category
-            </h2>
-            <p className="mt-2.5 text-sm text-[#5F556A]">
-              Explore sold-out stadiums, intimate acoustic nights, technical summits, and live stage arts.
-            </p>
-            <div className="mt-5 flex justify-center">
+              <div className="flex items-end gap-2">
+                <button
+                  type="submit"
+                  className="turie-btn-primary flex-1 cursor-pointer rounded-full bg-[#7C3AED] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#6D28D9]"
+                >
+                  Apply
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="Reset all filters"
+                  className="inline-flex cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.05] p-2.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </section>
+
+      {/* 2. District Explore by Experience Strip */}
+      <section
+        ref={(el) => {
+          categoriesReveal.ref.current = el as HTMLDivElement | null;
+        }}
+        className={`turie-reveal border-b border-white/[0.06] bg-[#09090D] py-12 ${
+          categoriesReveal.visible ? 'is-visible' : ''
+        }`}
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#A78BFA]">
+                Curated Categories
+              </span>
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Pick your vibe tonight
+              </h2>
+            </div>
+            {filters.category && (
               <button
                 type="button"
                 onClick={() => handleCategoryPick('')}
-                className={`turie-btn-white inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-2 text-xs font-bold ${(filters.category ?? '') === ''
-                  ? 'bg-[#071516] text-white shadow-md'
-                  : 'border border-slate-200 bg-white text-[#071516] hover:border-[#FD4621] hover:text-[#FD4621]'
-                  }`}
+                className="cursor-pointer rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-bold text-slate-300 hover:border-[#8B5CF6] hover:text-white"
               >
-                <Compass className="h-3.5 w-3.5" />
-                All Events
+                Show All Experiences
               </button>
-            </div>
+            )}
           </div>
 
-          <div
-            className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
-            role="group"
-            aria-label="Category filters"
-          >
-            {CATEGORY_CARDS.map(({ value, label, subtitle, image, Icon }, idx) => {
-              const active = (filters.category ?? '') === value;
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORY_CARDS.map((cat) => {
+              const active = filters.category === cat.value;
               return (
                 <button
-                  key={value}
+                  key={cat.value}
                   type="button"
-                  aria-label={label}
-                  onClick={() => handleCategoryPick(value)}
-                  style={{ transitionDelay: `${idx * 70}ms` }}
-                  className={`group relative h-72 cursor-pointer overflow-hidden rounded-2xl text-left shadow-sm transition-all duration-300 active:scale-[0.98] ${active ? 'ring-4 ring-[#FD4621] ring-offset-2' : 'hover:-translate-y-1.5 hover:shadow-xl'
-                    }`}
+                  aria-label={cat.label}
+                  onClick={() => handleCategoryPick(active ? '' : cat.value)}
+                  className={`group relative flex h-44 cursor-pointer flex-col justify-end overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-1 ${
+                    active
+                      ? 'border-[#8B5CF6] ring-2 ring-[#8B5CF6]/40'
+                      : 'border-white/10 hover:border-[#8B5CF6]/60'
+                  }`}
                 >
                   <img
-                    src={image}
-                    alt={label}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                    src={cat.image}
+                    alt={cat.label}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  {/* Floating Turie White Inner Pill Card */}
-                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-xl bg-white/95 p-3.5 shadow-lg backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5">
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 truncate text-[11px] font-semibold text-[#5F556A]">
-                        <Icon className="h-3.5 w-3.5 shrink-0 text-[#FD4621]" />
-                        {subtitle}
-                      </p>
-                      <p className="mt-0.5 text-base font-extrabold text-[#071516]">{label}</p>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/55 to-black/20" />
+                  <div className="relative flex items-end justify-between gap-3">
+                    <div>
+                      <span className="mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#7C3AED]/85 text-white backdrop-blur-sm">
+                        <cat.Icon className="h-4 w-4" />
+                      </span>
+                      <p className="text-lg font-extrabold text-white">{cat.label}</p>
+                      <p className="text-xs text-slate-300">{cat.subtitle}</p>
                     </div>
-                    <ArrowCircle active={active} size="sm" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition group-hover:bg-[#7C3AED]">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
                   </div>
                 </button>
               );
             })}
           </div>
-
-          {/* Turie Slider Pagination Indicator Dots */}
-          <div className="mt-7 flex items-center justify-center gap-2" aria-hidden="true">
-            {CATEGORY_CARDS.map((card) => {
-              const isSelected = (filters.category ?? '') === card.value;
-              return (
-                <span
-                  key={card.value}
-                  className={`h-2 rounded-full transition-all duration-300 ${isSelected ? 'w-5 bg-[#FD4621]' : 'w-2 border border-[#5F556A]/35 bg-white'
-                    }`}
-                />
-              );
-            })}
-          </div>
         </div>
       </section>
 
-      {/* 3. Turie tp-about-5: 2+1 Bento Left + Unboxed Editorial Stack & Accents Right */}
-      <section
-        ref={aboutReveal.ref}
-        className={`turie-reveal relative overflow-hidden bg-white pb-16 pt-4 ${aboutReveal.visible ? 'is-visible' : ''}`}
-      >
-        {/* Subtle Turie Dotted Trail Accent Top Right */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 220 110"
-          fill="none"
-          className="pointer-events-none absolute right-6 top-6 hidden h-24 w-48 text-[#FD4621]/25 lg:block"
-        >
-          <path
-            d="M12,24 C65,78 118,96 144,68 C170,40 138,14 112,32 C86,50 115,98 205,88"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="5 5"
-          />
-          <path d="M6,20 L24,14 L15,32 Z" fill="currentColor" />
-        </svg>
-
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-          {/* Left 2+1 Turie Bento Grid */}
-          <div className="space-y-4 lg:col-span-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {/* Top-Left Soft Neutral Quote Card */}
-              <div className="flex h-64 flex-col justify-between rounded-2xl bg-[#F7F9F9] p-6 transition-transform duration-300 hover:-translate-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[#FD4621]">
-                  WHO WE ARE
-                </span>
-                <p className="text-lg font-bold leading-snug text-[#071516]">
-                  Explore live stages &amp; arenas responsibly, discover verified destinations,
-                </p>
-              </div>
-
-              {/* Top-Right Coral 100% LOCKED Graphic Card with Landmarks Watermark & Dedicated Cutout */}
-              <div className="relative flex h-64 flex-col justify-between overflow-hidden rounded-2xl bg-[#FD4621] p-6 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1">
-                {/* Subtle Coral Skyline + Dotted Curve Watermark */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 240 160"
-                  fill="none"
-                  className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
-                >
-                  <path
-                    d="M18,75 C70,40 110,95 160,48"
-                    stroke="white"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                  />
-                  <path
-                    d="M110,160 L110,115 L125,95 L140,115 L140,160 Z M155,160 L155,80 L166,45 L177,80 L177,160 Z M190,160 L190,102 L208,102 L208,160 Z"
-                    fill="#071516"
-                  />
-                </svg>
-
-                <div className="relative z-10 flex items-start gap-2">
-                  <span className="inline-block [writing-mode:vertical-rl] rotate-180 text-[10px] font-bold uppercase tracking-widest text-white/95">
-                    GUARANTEED
-                  </span>
-                  <div>
-                    <span className="text-5xl font-extrabold leading-none tracking-tight">
-                      100<span className="text-2xl">%</span>
-                    </span>
-                    <span className="block text-sm font-extrabold uppercase tracking-wider">
-                      LOCKED
-                    </span>
-                  </div>
-                </div>
-
-                <p className="relative z-10 max-w-[132px] text-[11px] font-medium leading-relaxed text-white/95">
-                  Single-transaction lock eliminates overselling.
-                </p>
-
-                <img
-                  src="/images/about-coral-cutout.png"
-                  alt="Smiling attendee holding smartphone and VIP concert pass"
-                  className="pointer-events-none absolute -bottom-1 right-0 z-10 h-48 w-auto object-contain drop-shadow-lg"
-                />
-              </div>
-            </div>
-
-            {/* Bottom Wide Festival Friends Selfie Lifestyle Photo */}
-            <div className="group overflow-hidden rounded-2xl shadow-md">
-              <img
-                src="/images/about-festival-friends.jpg"
-                alt="Smiling friends at an outdoor live concert festival"
-                className="h-64 w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-              />
-            </div>
-          </div>
-
-          {/* Right Unboxed Editorial Copy + 3 Icon Rows */}
-          <div className="relative space-y-6 lg:col-span-6 lg:pl-4">
-            <div>
-              <span className="turie-script text-2xl text-[#FD4621]">
-                Wonderful experiences for you
-              </span>
-              <h2 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight text-[#071516] sm:text-4xl">
-                Built for seamless ticketing &amp; live fans
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#5F556A]">
-                Since launch, EventPulse has connected fans to unforgettable live concerts, stadium sports, stage theatre, and technical summits with complete price transparency.
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#5F556A]">
-                Every seat check, instant digital pass, and pre-showtime cancellation happens cleanly in one place.
-              </p>
-            </div>
-
-            <div className="space-y-5 pt-1">
-              {[
-                {
-                  Icon: Lock,
-                  title: 'Atomic Seat Inventory',
-                  text: 'Concurrent checkout protection prevents double-booking down to the final ticket.',
-                },
-                {
-                  Icon: CalendarCheck,
-                  title: 'Instant Perforated Digital Passes',
-                  text: 'Receive your scannable EventPulse Pass with unique reference code immediately.',
-                },
-                {
-                  Icon: ShieldCheck,
-                  title: 'Pre-Showtime Cancellation',
-                  text: 'Plans changed? Cancel before showtime and seats automatically return live.',
-                },
-              ].map(({ Icon, title, text }) => (
-                <div key={title} className="group flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F4F5F7] text-[#071516] transition-all duration-300 group-hover:scale-110 group-hover:bg-[#FD4621] group-hover:text-white">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-[#071516]">{title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#5F556A]">{text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Turie tp-feature-area: Centered Uppercase [001] [002] [003] Cards with Interactive Warm Peach Highlight */}
-      <section
-        ref={featuresReveal.ref}
-        className={`turie-reveal bg-white py-12 ${featuresReveal.visible ? 'is-visible' : ''}`}
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-6 md:grid-cols-3">
-            {NUMBERED_FEATURES.map((item, idx) => {
-              const highlighted = activeFeature === idx;
-              return (
-                <div
-                  key={item.index}
-                  onMouseEnter={() => setActiveFeature(idx)}
-                  onClick={() => setActiveFeature(idx)}
-                  className={`group cursor-pointer overflow-hidden rounded-2xl p-7 text-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg lg:p-9 ${
-                    highlighted ? 'bg-[#FFF0EC] shadow-sm' : 'bg-[#F5F7F8]'
-                  }`}
-                >
-                  <span className="font-mono text-xs font-semibold tracking-widest text-[#5F556A]">
-                    [ {item.index} ]
-                  </span>
-                  <h3 className="mt-4 break-words text-2xl font-extrabold uppercase leading-[1.12] tracking-tight text-[#071516] md:text-[26px] xl:text-[32px]">
-                    {item.line1}
-                    <br />
-                    {item.line2}
-                  </h3>
-                  <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed text-[#5F556A]">
-                    {item.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-7 flex items-center justify-center gap-2">
-            {NUMBERED_FEATURES.map((item, idx) => {
-              const active = activeFeature === idx;
-              return (
-                <button
-                  key={item.index}
-                  type="button"
-                  aria-label={`Highlight feature ${item.index}`}
-                  onClick={() => setActiveFeature(idx)}
-                  className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
-                    active ? 'w-5 bg-[#FD4621]' : 'w-2 border border-[#5F556A]/30 bg-white'
-                  }`}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Turie tp-tour-area: Live Event Listings 4-Column Grid */}
+      {/* 3. District Live Upcoming Events Booking Grid */}
       <section
         ref={(el) => {
           gridRef.current = el;
           eventsReveal.ref.current = el as HTMLDivElement | null;
         }}
         id="events-grid"
-        className={`turie-reveal bg-[#F7F9F9] py-16 ${eventsReveal.visible ? 'is-visible' : ''}`}
+        className={`turie-reveal bg-[#09090D] py-14 ${eventsReveal.visible ? 'is-visible' : ''}`}
       >
-        <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl space-y-6 px-4 sm:px-6">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="text-center md:text-left">
-              <span className="turie-script text-2xl text-[#FD4621]">Live Schedule</span>
-              <h2 className="mt-0.5 text-3xl font-extrabold tracking-tight text-[#071516] sm:text-4xl">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#A78BFA]">
+                Box Office Open
+              </span>
+              <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                 Upcoming Events ({sortedEvents.length})
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               {activeFilterChips.map((chip) => (
                 <button
                   key={chip.key}
                   type="button"
                   onClick={() => clearSingleFilter(chip.key)}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FD4621]/10 px-3.5 py-1.5 text-xs font-bold text-[#FD4621] transition hover:bg-[#FD4621] hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#8B5CF6]/40 bg-[#7C3AED]/20 px-3.5 py-1.5 text-xs font-bold text-[#C4B5FD] transition hover:bg-[#7C3AED] hover:text-white"
                 >
                   {chip.label}
                   <X className="h-3 w-3" />
@@ -1000,12 +689,12 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               ))}
 
               <div className="relative flex items-center">
-                <ArrowUpDown className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-[#FD4621]" />
+                <ArrowUpDown className="pointer-events-none absolute left-3.5 h-3.5 w-3.5 text-[#A78BFA]" />
                 <select
                   aria-label="Sort events"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="cursor-pointer rounded-full border border-slate-200 bg-white py-2 pl-9 pr-4 text-xs font-bold text-[#071516] focus:border-[#FD4621] focus:outline-none"
+                  className="cursor-pointer rounded-full border border-white/15 bg-[#14131D] py-2 pl-9 pr-4 text-xs font-bold text-white focus:border-[#8B5CF6] focus:outline-none"
                 >
                   <option value="date_asc">Soonest First</option>
                   <option value="price_asc">Price: Low to High</option>
@@ -1016,8 +705,8 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             </div>
           </div>
 
-          {/* Interactive Box-Office Discovery & Quick-Filter Toolbar */}
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 turie-card-shadow lg:flex-row lg:items-center">
+          {/* Interactive District Quick-Filter & Schedule Bar */}
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.08] bg-[#14131D] p-3.5 lg:flex-row lg:items-center">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -1025,8 +714,8 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 onClick={() => handleCategoryPick('')}
                 className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition ${
                   !filters.category
-                    ? 'bg-[#071516] text-white shadow-sm'
-                    : 'bg-[#F7F9F9] text-[#5F556A] hover:bg-slate-200/70 hover:text-[#071516]'
+                    ? 'bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/25'
+                    : 'bg-white/[0.05] text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 All Shows
@@ -1041,8 +730,8 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                     onClick={() => handleCategoryPick(active ? '' : cat.value)}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                       active
-                        ? 'bg-[#FD4621] text-white shadow-sm'
-                        : 'bg-[#F7F9F9] text-[#5F556A] hover:bg-[#FD4621]/10 hover:text-[#FD4621]'
+                        ? 'bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/25'
+                        : 'bg-white/[0.05] text-slate-300 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     <cat.Icon className="h-3.5 w-3.5" />
@@ -1057,19 +746,19 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               className="flex w-full items-center gap-2 lg:w-auto"
             >
               <div className="relative flex-1 lg:w-64">
-                <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
                 <input
                   type="text"
                   aria-label="Quick search events by name"
                   value={filters.name ?? ''}
                   onChange={(e) => setFilters({ ...filters, name: e.target.value })}
                   placeholder="Search shows or artists..."
-                  className="w-full rounded-full border border-slate-200 bg-[#F7F9F9] py-2 pl-9 pr-4 text-xs font-medium text-[#071516] focus:border-[#FD4621] focus:bg-white focus:outline-none"
+                  className="w-full rounded-full border border-white/10 bg-[#0B0A11] py-2 pl-9 pr-4 text-xs font-medium text-white placeholder-slate-500 focus:border-[#8B5CF6] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="turie-btn-primary cursor-pointer rounded-full bg-[#FD4621] px-4 py-2 text-xs font-bold text-white hover:bg-[#E52700]"
+                className="turie-btn-primary cursor-pointer rounded-full bg-[#7C3AED] px-4 py-2 text-xs font-bold text-white hover:bg-[#6D28D9]"
               >
                 Find
               </button>
@@ -1077,7 +766,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="cursor-pointer rounded-full border border-slate-200 px-3.5 py-2 text-xs font-bold text-[#5F556A] transition hover:bg-slate-100 hover:text-[#071516]"
+                  className="cursor-pointer rounded-full border border-white/15 px-3.5 py-2 text-xs font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"
                 >
                   Clear
                 </button>
@@ -1088,7 +777,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
           {error && (
             <div
               role="alert"
-              className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+              className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
             >
               {error}
             </div>
@@ -1099,318 +788,106 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-80 animate-pulse rounded-2xl bg-white turie-card-shadow"
+                  className="h-96 animate-pulse rounded-2xl border border-white/[0.06] bg-[#14131D]"
                 />
               ))}
             </div>
           ) : sortedEvents.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-              <p className="text-base font-bold text-[#071516]">
+            <div className="rounded-3xl border border-dashed border-white/15 bg-[#14131D] p-12 text-center">
+              <p className="text-base font-bold text-white">
                 No upcoming events match your search.
               </p>
-              <p className="mt-1 text-sm text-[#5F556A]">
+              <p className="mt-1 text-sm text-slate-400">
                 Try clearing your filters or picking another category.
               </p>
               <button
                 type="button"
                 onClick={handleReset}
-                className="turie-btn-primary mt-4 cursor-pointer rounded-full bg-[#FD4621] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#E52700]"
+                className="turie-btn-primary mt-4 cursor-pointer rounded-full bg-[#7C3AED] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#6D28D9]"
               >
                 Show All Upcoming Events
               </button>
             </div>
           ) : (
-            <>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {sortedEvents.map((event) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    onDetailsClick={(item) => setDetailEvent(item)}
-                    onBookClick={(item) => setSelectedEvent(item)}
-                  />
-                ))}
-              </div>
-
-              {activeFilterChips.length > 0 && (
-                <div className="flex justify-center pt-2">
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="turie-btn-outline inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#071516]/15 bg-white px-7 py-3 text-xs font-bold text-[#071516]"
-                  >
-                    View All Events
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-            </>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {sortedEvents.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  onDetailsClick={(item) => setDetailEvent(item)}
+                  onBookClick={(item) => setSelectedEvent(item)}
+                />
+              ))}
+            </div>
           )}
         </div>
       </section>
 
-      {/* 6. Turie Transparent Pass Tiers Section */}
-      <section className="border-t border-[#071516]/[0.05] bg-[#F7F9F9] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="text-center">
-            <span className="turie-script text-2xl text-[#FD4621]">Predictable access</span>
-            <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#071516] sm:text-4xl">
-              Choose your perfect pass &amp; benefit
-            </h2>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {TICKET_TIERS.map((tier) => (
-              <div
-                key={tier.name}
-                className="flex flex-col justify-between rounded-2xl border border-[#071516]/[0.06] bg-white p-7 turie-card-shadow transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-              >
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-sm font-bold text-[#071516]">{tier.name}</span>
-                    {tier.popular && (
-                      <span className="rounded-full bg-[#FD4621] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                        Popular
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#071516]">
-                    {tier.price}
-                  </p>
-                  <p className="mt-1.5 border-b border-[#071516]/10 pb-4 text-xs text-[#5F556A]">
-                    {tier.note}
-                  </p>
-
-                  <ul className="mt-4 space-y-2.5 text-xs text-[#5F556A]">
-                    {tier.perks.map((perk) => (
-                      <li key={perk} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[#FD4621]" />
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-6">
-                  <button
-                    type="button"
-                    onClick={() => gridRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                    className={
-                      tier.popular
-                        ? 'turie-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#FD4621] px-6 py-3 text-xs font-bold text-white hover:bg-[#E52700]'
-                        : 'turie-btn-outline inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#071516]/15 bg-white px-6 py-3 text-xs font-bold text-[#071516]'
-                    }
-                  >
-                    Get Started
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Turie tp-testimonial-4: Bold Titles + Coral Stars + Overlapping Dark Quote Circle */}
+      {/* 4. Trending Cities Going Out */}
       <section
-        ref={testimonialsReveal.ref}
-        className={`turie-reveal bg-white py-16 ${testimonialsReveal.visible ? 'is-visible' : ''}`}
+        ref={(el) => {
+          citiesReveal.ref.current = el as HTMLDivElement | null;
+        }}
+        className={`turie-reveal border-t border-white/[0.06] bg-[#0B0A12] py-14 ${
+          citiesReveal.visible ? 'is-visible' : ''
+        }`}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="text-center">
-            <span className="turie-script text-2xl text-[#FD4621]">Our Testimonial</span>
-            <h2 className="mt-1 text-3xl font-extrabold tracking-tight text-[#071516] sm:text-4xl">
-              Special moments from live attendees
-            </h2>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {TESTIMONIALS.map((review) => (
-              <article
-                key={review.name}
-                className="group flex flex-col justify-between rounded-2xl border border-[#071516]/[0.06] bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-              >
-                <div>
-                  <div className="flex items-center gap-0.5 text-[#FD4621]" aria-hidden="true">
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} className="h-3.5 w-3.5 fill-current" />
-                    ))}
-                  </div>
-                  <h3 className="mt-3 text-base font-extrabold text-[#071516]">
-                    {review.headline}
-                  </h3>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#5F556A]">
-                    "{review.quote}"
-                  </p>
-                </div>
-
-                {/* Turie Overlapping Dark Quote Circle + Initials Avatar */}
-                <div className="mt-6 flex items-center gap-3 pt-2">
-                  <div className="flex items-center">
-                    <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#071516] text-white shadow-sm">
-                      <Quote className="h-4 w-4" />
-                    </span>
-                    <span className="-ml-3 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-[#FD4621] text-xs font-bold text-white shadow-sm">
-                      {review.initials}
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#071516]">{review.name}</p>
-                    <p className="text-[11px] text-[#5F556A]">{review.role}</p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Turie tp-destination-city-area: Full-Bleed Zero-Gap Asymmetric City Mosaic */}
-      <section
-        ref={citiesReveal.ref}
-        className={`turie-reveal w-full overflow-hidden ${citiesReveal.visible ? 'is-visible' : ''}`}
-      >
-        <div className="grid w-full gap-0 lg:grid-cols-12">
-          {/* Left 50% Tall Tile */}
-          <button
-            type="button"
-            onClick={() => handleCityPick('Mumbai')}
-            className="group relative min-h-[420px] cursor-pointer overflow-hidden text-left lg:col-span-6"
-          >
-            <img
-              src="/images/concert.jpg"
-              alt="Mumbai Live Arenas"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/15 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-8 text-white">
-              <div>
-                <p className="text-2xl font-extrabold sm:text-3xl">Mumbai — Live Arenas</p>
-                <span className="mt-2.5 inline-block rounded-full bg-[#FD4621] px-4 py-1 text-xs font-bold text-white shadow">
-                  Arenas &amp; Festivals
-                </span>
-              </div>
-              <ArrowCircle size="lg" />
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#A78BFA]">
+                Active Venues
+              </span>
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Explore events by city
+              </h2>
             </div>
-          </button>
+          </div>
 
-          {/* Right 50%: Zero-Gap 2+1 Tiles */}
-          <div className="grid gap-0 sm:grid-cols-2 lg:col-span-6">
-            <button
-              type="button"
-              onClick={() => handleCityPick('Bengaluru')}
-              className="group relative h-52 cursor-pointer overflow-hidden text-left lg:h-[210px]"
-            >
-              <img
-                src="/images/conference.jpg"
-                alt="Bengaluru Tech Hubs"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
-                <p className="text-xl font-extrabold">Bengaluru — Summits</p>
-                <span className="translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                  <ArrowCircle size="sm" />
-                </span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleCityPick('Delhi')}
-              className="group relative h-52 cursor-pointer overflow-hidden text-left lg:h-[210px]"
-            >
-              <img
-                src="/images/sports.jpg"
-                alt="New Delhi Stadiums"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
-                <p className="text-xl font-extrabold">New Delhi — Stadiums</p>
-                <span className="translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                  <ArrowCircle size="sm" />
-                </span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleCityPick('Hall')}
-              className="group relative h-52 cursor-pointer overflow-hidden text-left sm:col-span-2 lg:h-[210px]"
-            >
-              <img
-                src="/images/theatre.jpg"
-                alt="Grand Stage Halls"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-6 text-white">
-                <p className="text-xl font-extrabold">Grand Symphony &amp; Theatre Halls</p>
-                <span className="translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                  <ArrowCircle size="sm" />
-                </span>
-              </div>
-            </button>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CITIES_OUT.map((item) => (
+              <button
+                key={item.city}
+                type="button"
+                onClick={() => handleCityPick(item.city)}
+                className="group relative h-56 cursor-pointer overflow-hidden rounded-2xl border border-white/10 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#8B5CF6]/60"
+              >
+                <img
+                  src={item.image}
+                  alt={item.city}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/55 to-black/15" />
+                <div className="absolute inset-x-4 bottom-4">
+                  <span className="inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD] backdrop-blur-md">
+                    {item.tag}
+                  </span>
+                  <h3 className="mt-1.5 text-xl font-extrabold text-white">{item.city}</h3>
+                  <p className="mt-0.5 truncate text-xs text-slate-300">{item.venues}</p>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 9. Turie Our Journal Guides */}
-      <section className="bg-white pb-12 pt-16">
+      {/* 5. District Ticketing Guarantees */}
+      <section className="border-t border-white/[0.06] bg-[#09090D] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div>
-            <span className="turie-script text-2xl text-[#FD4621]">Our Guides</span>
-            <h2 className="mt-0.5 text-3xl font-extrabold tracking-tight text-[#071516] sm:text-4xl">
-              Exploring the best live venues &amp; passes
-            </h2>
-          </div>
-
-          <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            {[
-              {
-                tag: 'Live Music · Guide',
-                title: 'How atomic seat locking guarantees instant festival confirmation',
-                image: '/images/concert.jpg',
-                category: 'concert',
-              },
-              {
-                tag: 'Summits · Tips',
-                title: 'Plan team conference seats cleanly with zero cancellation penalties',
-                image: '/images/conference.jpg',
-                category: 'conference',
-              },
-            ].map((post) => (
+          <div className="grid gap-5 md:grid-cols-3">
+            {DISTRICT_PROMISES.map((item) => (
               <div
-                key={post.title}
-                className="group grid overflow-hidden rounded-2xl bg-[#F7F9F9] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:grid-cols-12"
+                key={item.index}
+                className="rounded-3xl border border-white/[0.08] bg-[#14131D] p-6"
               >
-                <div className="overflow-hidden sm:col-span-5">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-full"
-                  />
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#7C3AED]/15 text-[#A78BFA]">
+                    <item.Icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-mono text-xs font-bold text-slate-500">[{item.index}]</span>
                 </div>
-                <div className="flex flex-col justify-between p-6 sm:col-span-7">
-                  <div>
-                    <span className="text-xs font-medium text-[#5F556A]">{post.tag}</span>
-                    <h3 className="mt-2 text-lg font-extrabold leading-snug text-[#071516]">
-                      {post.title}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleCategoryPick(post.category);
-                      gridRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 text-xs font-bold text-[#071516] transition hover:text-[#FD4621]"
-                  >
-                    <span>Explore {post.category}s</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                  </button>
-                </div>
+                <h3 className="mt-4 text-lg font-extrabold text-white">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.desc}</p>
               </div>
             ))}
           </div>

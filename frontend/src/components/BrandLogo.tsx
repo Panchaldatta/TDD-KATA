@@ -3,14 +3,14 @@ interface BrandLogoProps {
   size?: 'sm' | 'md';
 }
 
-export function BrandLogo({ variant = 'on-light', size = 'md' }: BrandLogoProps) {
+export function BrandLogo({ variant = 'on-dark', size = 'md' }: BrandLogoProps) {
   const isLightText = variant === 'on-coral' || variant === 'on-dark';
   const iconBg =
     variant === 'on-coral'
-      ? 'bg-white text-[#FD4621]'
-      : 'bg-[#FD4621] text-white shadow-md shadow-[#FD4621]/25';
-  const textColor = isLightText ? 'text-white' : 'text-[#071516]';
-  const sparkColor = isLightText ? 'text-[#FFA33B]' : 'text-[#FD4621]';
+      ? 'bg-white text-[#7C3AED] shadow-md shadow-black/20'
+      : 'bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white shadow-lg shadow-[#7C3AED]/35';
+  const textColor = isLightText ? 'text-white' : 'text-[#0F0E15]';
+  const sparkColor = isLightText ? 'text-[#A78BFA]' : 'text-[#7C3AED]';
   const boxSize = size === 'sm' ? 'h-8 w-8 rounded-lg' : 'h-9 w-9 rounded-xl';
   const wordSize = size === 'sm' ? 'text-xl' : 'text-2xl';
 

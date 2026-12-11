@@ -3,19 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --tp-theme-1: #fd4621;
-  --tp-theme-hover: #e52700;
-  --tp-common-black: #071516;
-  --tp-grey-1: #5f556a;
-  --tp-grey-3: #f7f9f9;
-  --tp-common-yellow: #ffa33b;
+  --district-bg: #09090d;
+  --district-surface: #14131d;
+  --district-surface-2: #1c1a28;
+  --district-accent: #7c3aed;
+  --district-accent-hover: #6d28d9;
+  --district-glow: #8b5cf6;
+  --district-gold: #f59e0b;
+  --district-muted: #9ca3af;
 }
 
 @layer base {
   body {
     font-family: 'Onest', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f7f9f9;
-    color: #071516;
+    background-color: #09090d;
+    color: #f8fafc;
     -webkit-font-smoothing: antialiased;
   }
 }
@@ -25,7 +27,24 @@
 }
 
 .turie-card-shadow {
-  box-shadow: 0 9px 24px 0 rgba(7, 21, 22, 0.06);
+  box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.65);
+}
+
+.district-glass {
+  background: rgba(20, 19, 29, 0.78);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.district-card {
+  background: #14131d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.65);
+}
+
+.district-card:hover {
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 22px 45px -15px rgba(124, 58, 237, 0.25);
 }
 
 @keyframes turieSwing {
@@ -185,7 +204,7 @@
 
 .turie-btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px -6px rgba(253, 70, 33, 0.45);
+  box-shadow: 0 12px 26px -6px rgba(124, 58, 237, 0.55);
 }
 
 .turie-btn-primary:hover:not(:disabled)::before {
@@ -205,7 +224,7 @@
 
 .turie-btn-white:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 22px -6px rgba(7, 21, 22, 0.3);
+  box-shadow: 0 10px 24px -6px rgba(255, 255, 255, 0.25);
 }
 
 .turie-btn-white:active:not(:disabled) {
@@ -226,7 +245,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: #fd4621;
+  background-color: #7c3aed;
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -234,9 +253,9 @@
 
 .turie-btn-outline:hover:not(:disabled) {
   color: #ffffff;
-  border-color: #fd4621;
+  border-color: #8b5cf6;
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px -5px rgba(253, 70, 33, 0.35);
+  box-shadow: 0 8px 20px -5px rgba(124, 58, 237, 0.45);
 }
 
 .turie-btn-outline:hover:not(:disabled)::before {
