@@ -8,6 +8,7 @@ import { EventCard } from '../components/EventCard';
 import { EventDetailModal } from '../components/EventDetailModal';
 import { EventsDashboard } from '../components/EventsDashboard';
 import { MyBookingsPage } from '../components/MyBookingsPage';
+import { Pagination } from '../components/Pagination';
 import type { EventItem } from '../types';
 
 function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
@@ -244,5 +245,57 @@ describe('EventPulse Upgraded Frontend', () => {
     expect(qr.modules[0][0]).toBe(true);
     expect(qr.modules[3][3]).toBe(true);
     expect(qr.modules[1][1]).toBe(false);
+  });
+
+  it('paginates EventsDashboard across pages and updates page size', async () => {
+    const sampleEvents = Array.from({ length: 5 }, (_, idx) =>
+      makeEvent({
+        id: idx + 1,
+        event_code: `PG-0${idx + 1}`,
+        name: `Paginated Event ${idx + 1}`,
+        date_time: new Date(Date.now() + 86_400_000 * (idx + 2)).toISOString(),
+      })
+    );
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify(sampleEvents), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    render(<EventsDashboard onBooked={vi.fn()} onNotify={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Paginated Event 1' })).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('heading', { name: 'Paginated Event 5' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(screen.getByRole('heading', { name: 'Paginated Event 5' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Paginated Event 1' })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Items per page for events'), { target: { value: '8' } });
+    expect(screen.getByRole('heading', { name: 'Paginated Event 1' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Paginated Event 5' })).toBeInTheDocument();
+  });
+
+  it('renders windowed ellipses in Pagination for large datasets', () => {
+    const onPageChange = vi.fn();
+    render(
+      <Pagination
+        currentPage={5}
+        totalItems={60}
+        pageSize={4}
+        itemLabel="events"
+        onPageChange={onPageChange}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Page 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Page 5' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Page 15' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(onPageChange).toHaveBeenCalledWith(6);
   });
 });

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_admin
@@ -51,11 +51,16 @@ def add_event_seats(
 
 @router.get("/bookings/me", response_model=list[BookingResponse])
 def get_my_bookings(
+    response: Response,
+    limit: int | None = Query(default=None, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[BookingResponse]:
-    """Retrieve the authenticated user's bookings."""
-    bookings = _get_service(db).list_user_bookings(current_user)
+    """Retrieve the authenticated user's bookings with optional pagination."""
+    service = _get_service(db)
+    bookings = service.list_user_bookings(current_user, limit=limit, offset=offset)
+    response.headers["X-Total-Count"] = str(service.count_user_bookings(current_user))
     return [BookingResponse.model_validate(booking) for booking in bookings]
 
 

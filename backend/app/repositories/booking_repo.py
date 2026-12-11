@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.booking import Booking, BookingStatus
@@ -26,15 +26,30 @@ class BookingRepository:
         )
         return self.db.execute(stmt).scalar_one_or_none()
 
-    def list_by_user(self, user_id: int) -> list[Booking]:
-        """List all bookings belonging to a specific user, newest first."""
+    def list_by_user(
+        self,
+        user_id: int,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Booking]:
+        """List bookings belonging to a specific user, newest first, with optional pagination."""
         stmt = (
             select(Booking)
             .options(joinedload(Booking.event))
             .where(Booking.user_id == user_id)
             .order_by(Booking.booked_at.desc(), Booking.id.desc())
         )
+        if offset > 0:
+            stmt = stmt.offset(offset)
+        if limit is not None:
+            stmt = stmt.limit(limit)
         return list(self.db.execute(stmt).scalars().all())
+
+    def count_by_user(self, user_id: int) -> int:
+        """Count total bookings belonging to a user."""
+        stmt = select(func.count()).select_from(Booking).where(Booking.user_id == user_id)
+        return int(self.db.execute(stmt).scalar_one())
 
     def create_booking_atomic(
         self,

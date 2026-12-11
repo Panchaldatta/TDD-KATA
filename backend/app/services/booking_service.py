@@ -66,9 +66,19 @@ class BookingService:
             raise NotFoundError("Event not found.")
         return updated
 
-    def list_user_bookings(self, user: User) -> list[Booking]:
-        """Return all bookings belonging to the authenticated user."""
-        return self.booking_repo.list_by_user(user.id)
+    def list_user_bookings(
+        self,
+        user: User,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Booking]:
+        """Return bookings belonging to the authenticated user with optional pagination."""
+        return self.booking_repo.list_by_user(user.id, limit=limit, offset=offset)
+
+    def count_user_bookings(self, user: User) -> int:
+        """Return total booking count for the authenticated user."""
+        return self.booking_repo.count_by_user(user.id)
 
     def cancel_booking(self, user: User, booking_id: int) -> Booking:
         """Cancel a user's own booking prior to event start and restore seats."""

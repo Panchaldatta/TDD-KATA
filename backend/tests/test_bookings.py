@@ -249,3 +249,32 @@ def test_cannot_cancel_after_event_starts(
 
     resp = client.post(f"/api/bookings/{booking['id']}/cancel", headers=user_headers)
     assert resp.status_code == 400
+
+
+def test_bookings_me_pagination(
+    client: TestClient,
+    user_headers: dict[str, str],
+    admin_headers: dict[str, str],
+) -> None:
+    """GET /api/bookings/me supports optional limit/offset pagination and X-Total-Count."""
+    event = _create_event(client, admin_headers, event_code="BKPG-01", seats_available=20, days_offset=3)
+    for _ in range(3):
+        res = client.post(
+            f"/api/events/{event['id']}/book",
+            json={"tickets": 1},
+            headers=user_headers,
+        )
+        assert res.status_code == 201
+
+    p1 = client.get("/api/bookings/me", params={"limit": 2, "offset": 0}, headers=user_headers)
+    assert p1.status_code == 200
+    assert p1.headers.get("X-Total-Count") == "3"
+    assert len(p1.json()) == 2
+
+    p2 = client.get("/api/bookings/me", params={"limit": 2, "offset": 2}, headers=user_headers)
+    assert p2.status_code == 200
+    assert p2.headers.get("X-Total-Count") == "3"
+    assert len(p2.json()) == 1
+
+    bad = client.get("/api/bookings/me", params={"offset": -1}, headers=user_headers)
+    assert bad.status_code == 422

@@ -22,9 +22,18 @@ class EventService:
             raise ConflictError(f"Event code '{payload.event_code}' already exists.")
         return self.event_repo.create(**payload.model_dump())
 
-    def list_upcoming_events(self) -> list[Event]:
-        """Return all upcoming events."""
-        return self.event_repo.list_upcoming()
+    def list_upcoming_events(
+        self,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Event]:
+        """Return upcoming events with optional pagination."""
+        return self.event_repo.list_upcoming(limit=limit, offset=offset)
+
+    def count_upcoming_events(self) -> int:
+        """Return count of upcoming events."""
+        return self.event_repo.count_upcoming()
 
     def search_events(
         self,
@@ -36,9 +45,35 @@ class EventService:
         end_date: datetime | None = None,
         min_price: float | None = None,
         max_price: float | None = None,
+        limit: int | None = None,
+        offset: int = 0,
     ) -> list[Event]:
-        """Search upcoming events by optional criteria."""
+        """Search upcoming events by optional criteria and pagination."""
         return self.event_repo.search(
+            name=name,
+            venue=venue,
+            category=category,
+            start_date=start_date,
+            end_date=end_date,
+            min_price=min_price,
+            max_price=max_price,
+            limit=limit,
+            offset=offset,
+        )
+
+    def count_search_events(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+    ) -> int:
+        """Return total count of matching upcoming events."""
+        return self.event_repo.count_search(
             name=name,
             venue=venue,
             category=category,

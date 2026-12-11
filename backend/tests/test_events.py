@@ -239,3 +239,45 @@ def test_delete_event_admin_only(
     assert client.delete(f"/api/events/{created['id']}", headers=user_headers).status_code == 403
     assert client.delete(f"/api/events/{created['id']}", headers=admin_headers).status_code == 200
     assert client.delete(f"/api/events/{created['id']}", headers=admin_headers).status_code == 404
+
+
+def test_events_and_search_pagination(
+    client: TestClient,
+    user_headers: dict[str, str],
+    admin_headers: dict[str, str],
+) -> None:
+    """List and search endpoints support optional SQL limit/offset pagination with X-Total-Count."""
+    for i in range(5):
+        client.post(
+            "/api/events",
+            json=_sample_event_payload(
+                event_code=f"PAGE-0{i + 1}",
+                name=f"Concert {i + 1}",
+                category="concert",
+                date_time=_future_iso(days=i + 2),
+            ),
+            headers=admin_headers,
+        )
+
+    page1 = client.get("/api/events", params={"limit": 2, "offset": 0}, headers=user_headers)
+    assert page1.status_code == 200
+    assert page1.headers.get("X-Total-Count") == "5"
+    assert [e["event_code"] for e in page1.json()] == ["PAGE-01", "PAGE-02"]
+
+    page2 = client.get("/api/events", params={"limit": 2, "offset": 2}, headers=user_headers)
+    assert page2.status_code == 200
+    assert page2.headers.get("X-Total-Count") == "5"
+    assert [e["event_code"] for e in page2.json()] == ["PAGE-03", "PAGE-04"]
+
+    search_p = client.get(
+        "/api/events/search",
+        params={"category": "concert", "limit": 2, "offset": 4},
+        headers=user_headers,
+    )
+    assert search_p.status_code == 200
+    assert search_p.headers.get("X-Total-Count") == "5"
+    assert [e["event_code"] for e in search_p.json()] == ["PAGE-05"]
+
+    bad_limit = client.get("/api/events", params={"limit": 0}, headers=user_headers)
+    assert bad_limit.status_code == 422
+

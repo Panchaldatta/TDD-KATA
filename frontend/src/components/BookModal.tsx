@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Calendar, CheckCircle2, MapPin, Minus, Plus, ShieldCheck, Sparkles, Ticket, X } from 'lucide-react';
 import type { EventItem } from '../types';
 import { formatCurrency, formatDateTime } from '../utils/format';
@@ -19,6 +19,14 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
   const [submitting, setSubmitting] = useState(false);
 
   const safeTickets = Number.isInteger(tickets) && tickets >= 1 ? tickets : 1;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose, submitting]);
   const total = safeTickets * event.ticket_price;
   const maxVisualSeats = SEAT_ROWS.length * SEATS_PER_ROW;
   const visibleAvailableCount = Math.min(event.seats_available, maxVisualSeats);
@@ -54,6 +62,9 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose();
+      }}
     >
       <div className="turie-modal-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-[#E6E6EB] bg-white text-[#131316] shadow-2xl">
         {/* Clean District Modal Header */}

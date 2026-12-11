@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_admin
@@ -30,16 +30,23 @@ def create_event(
 
 @router.get("", response_model=list[EventResponse])
 def list_upcoming_events(
+    response: Response,
+    limit: int | None = Query(default=None, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     _current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[EventResponse]:
-    """List all upcoming events (Authenticated users)."""
-    events = EventService(EventRepository(db)).list_upcoming_events()
+    """List upcoming events with optional limit/offset pagination and X-Total-Count header."""
+    service = EventService(EventRepository(db))
+    events = service.list_upcoming_events(limit=limit, offset=offset)
+    total = service.count_upcoming_events()
+    response.headers["X-Total-Count"] = str(total)
     return [EventResponse.model_validate(event) for event in events]
 
 
 @router.get("/search", response_model=list[EventResponse])
 def search_events(
+    response: Response,
     name: str | None = Query(default=None),
     venue: str | None = Query(default=None),
     category: str | None = Query(default=None),
@@ -47,11 +54,25 @@ def search_events(
     end_date: datetime | None = Query(default=None),
     min_price: float | None = Query(default=None, ge=0),
     max_price: float | None = Query(default=None, ge=0),
+    limit: int | None = Query(default=None, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     _current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[EventResponse]:
-    """Search events by name, venue, category, date range, or price range."""
-    events = EventService(EventRepository(db)).search_events(
+    """Search events by filters with optional limit/offset pagination and X-Total-Count."""
+    service = EventService(EventRepository(db))
+    events = service.search_events(
+        name=name,
+        venue=venue,
+        category=category,
+        start_date=start_date,
+        end_date=end_date,
+        min_price=min_price,
+        max_price=max_price,
+        limit=limit,
+        offset=offset,
+    )
+    total = service.count_search_events(
         name=name,
         venue=venue,
         category=category,
@@ -60,6 +81,7 @@ def search_events(
         min_price=min_price,
         max_price=max_price,
     )
+    response.headers["X-Total-Count"] = str(total)
     return [EventResponse.model_validate(event) for event in events]
 
 

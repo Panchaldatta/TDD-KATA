@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, ChevronLeft, Copy, Printer, ScanLine, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { TicketQrCode } from './TicketQrCode';
@@ -14,6 +14,14 @@ const BAR_WIDTHS = [2, 4, 1, 3, 1, 2, 4, 2, 1, 3, 2, 1, 4, 2, 3, 1, 2, 4, 1, 3, 
 
 export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
   const isConfirmed = booking.status === 'confirmed';
   const refCode = `EP-${String(booking.id).padStart(5, '0')}`;
   const eventCode = booking.event?.event_code ?? `EV-${booking.event_id}`;
@@ -50,6 +58,9 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="ticket-pass-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div className="turie-modal-pop max-h-[95vh] w-full max-w-[420px] overflow-y-auto rounded-[32px] border border-[#E6E6EB] bg-white p-4 text-[#131316] shadow-2xl">
         {/* Top Modal Header */}

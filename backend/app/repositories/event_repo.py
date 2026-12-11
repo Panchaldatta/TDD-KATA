@@ -47,18 +47,35 @@ class EventRepository:
         self.db.delete(event)
         self.db.commit()
 
-    def list_upcoming(self, now: datetime | None = None) -> list[Event]:
-        """List all upcoming events ordered chronologically."""
+    def list_upcoming(
+        self,
+        now: datetime | None = None,
+        *,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Event]:
+        """List upcoming events ordered chronologically with optional pagination."""
         current = now or datetime.now(timezone.utc)
         stmt = (
             select(Event)
             .where(Event.date_time > current)
             .order_by(Event.date_time.asc())
         )
+        if offset > 0:
+            stmt = stmt.offset(offset)
+        if limit is not None:
+            stmt = stmt.limit(limit)
         return list(self.db.execute(stmt).scalars().all())
 
-    def search(
+    def count_upcoming(self, now: datetime | None = None) -> int:
+        """Count total upcoming events."""
+        current = now or datetime.now(timezone.utc)
+        stmt = select(func.count()).select_from(Event).where(Event.date_time > current)
+        return int(self.db.execute(stmt).scalar_one())
+
+    def _apply_search_filters(
         self,
+        stmt,
         *,
         name: str | None = None,
         venue: str | None = None,
@@ -67,10 +84,8 @@ class EventRepository:
         end_date: datetime | None = None,
         min_price: float | None = None,
         max_price: float | None = None,
-    ) -> list[Event]:
-        """Search events using parameterized SQLAlchemy filters."""
-        stmt = select(Event)
-
+    ):
+        """Apply shared parameterized event search filters to a SQLAlchemy statement."""
         if name:
             stmt = stmt.where(Event.name.ilike(f"%{name.strip()}%"))
         if venue:
@@ -87,6 +102,58 @@ class EventRepository:
             stmt = stmt.where(Event.ticket_price >= min_price)
         if max_price is not None:
             stmt = stmt.where(Event.ticket_price <= max_price)
+        return stmt
 
-        stmt = stmt.order_by(Event.date_time.asc())
+    def search(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[Event]:
+        """Search events using parameterized SQLAlchemy filters and optional pagination."""
+        stmt = self._apply_search_filters(
+            select(Event),
+            name=name,
+            venue=venue,
+            category=category,
+            start_date=start_date,
+            end_date=end_date,
+            min_price=min_price,
+            max_price=max_price,
+        ).order_by(Event.date_time.asc())
+        if offset > 0:
+            stmt = stmt.offset(offset)
+        if limit is not None:
+            stmt = stmt.limit(limit)
         return list(self.db.execute(stmt).scalars().all())
+
+    def count_search(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+    ) -> int:
+        """Count matching upcoming events for pagination headers."""
+        stmt = self._apply_search_filters(
+            select(func.count()).select_from(Event),
+            name=name,
+            venue=venue,
+            category=category,
+            start_date=start_date,
+            end_date=end_date,
+            min_price=min_price,
+            max_price=max_price,
+        )
+        return int(self.db.execute(stmt).scalar_one())

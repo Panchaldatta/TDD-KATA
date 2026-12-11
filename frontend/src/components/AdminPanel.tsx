@@ -1,6 +1,7 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowUpDown,
   Calendar,
   Pencil,
   Plus,
@@ -11,8 +12,10 @@ import {
   X,
 } from 'lucide-react';
 import { eventsApi } from '../api/client';
+import { useDebounce } from '../hooks/useDebounce';
 import type { EventItem, EventPayload } from '../types';
 import { formatCurrency, formatDateTime, isPastDate, toLocalDateTimeInputValue } from '../utils/format';
+import { Pagination } from './Pagination';
 
 interface AdminPanelProps {
   onEventsChanged: () => void;
@@ -41,6 +44,12 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
   const [deleteTarget, setDeleteTarget] = useState<EventItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [sortKey, setSortKey] = useState<'date' | 'price' | 'seats'>('date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(4);
+  const tableTopRef = useRef<HTMLDivElement | null>(null);
+  const debouncedSearch = useDebounce(searchTerm, 250);
 
   const loadEvents = useCallback(async () => {
     try {
@@ -153,16 +162,41 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
       ? events.reduce((sum, e) => sum + e.ticket_price, 0) / events.length
       : 0;
 
-  const filteredEvents = events.filter((item) => {
-    if (soldOutOnly && item.seats_available > 0) return false;
-    if (!searchTerm.trim()) return true;
-    const q = searchTerm.toLowerCase();
-    return (
-      item.name.toLowerCase().includes(q) ||
-      item.event_code.toLowerCase().includes(q) ||
-      item.venue.toLowerCase().includes(q)
-    );
-  });
+  const filteredEvents = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    const list = events.filter((item) => {
+      if (soldOutOnly && item.seats_available > 0) return false;
+      if (!q) return true;
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.event_code.toLowerCase().includes(q) ||
+        item.venue.toLowerCase().includes(q)
+      );
+    });
+    const dir = sortDir === 'asc' ? 1 : -1;
+    return [...list].sort((a, b) => {
+      if (sortKey === 'price') return (a.ticket_price - b.ticket_price) * dir;
+      if (sortKey === 'seats') return (a.seats_available - b.seats_available) * dir;
+      return (new Date(a.date_time).getTime() - new Date(b.date_time).getTime()) * dir;
+    });
+  }, [events, soldOutOnly, debouncedSearch, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedEvents = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredEvents.slice(start, start + pageSize);
+  }, [filteredEvents, safePage, pageSize]);
+
+  function toggleSort(nextKey: 'date' | 'price' | 'seats') {
+    if (sortKey === nextKey) {
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(nextKey);
+      setSortDir('asc');
+    }
+    setPage(1);
+  }
 
   return (
     <section className="space-y-6 text-[#131316]">
@@ -247,13 +281,16 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
       )}
 
       {/* Inventory Table */}
-      <div className="overflow-hidden rounded-3xl border border-[#ECECF2] bg-white">
+      <div ref={tableTopRef} className="overflow-hidden rounded-3xl border border-[#ECECF2] bg-white">
         <div className="flex flex-col justify-between gap-3 border-b border-[#ECECF2] p-5 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-base font-extrabold text-[#131316]">Event Inventory</h2>
             <button
               type="button"
-              onClick={() => setSoldOutOnly((prev) => !prev)}
+              onClick={() => {
+                setSoldOutOnly((prev) => !prev);
+                setPage(1);
+              }}
               className={`cursor-pointer rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${
                 soldOutOnly
                   ? 'border-[#131316] bg-[#131316] text-white'
@@ -267,11 +304,28 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
             <Search className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-[#6E6E77]" />
             <input
               type="text"
+              aria-label="Filter inventory events"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setPage(1);
+              }}
               placeholder="Filter by code, name, venue..."
-              className="w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] py-2 pl-10 pr-4 text-sm text-[#131316] focus:border-[#6445F5] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] py-2 pl-10 pr-8 text-sm text-[#131316] focus:border-[#6445F5] focus:bg-white focus:outline-none"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                aria-label="Clear inventory filter"
+                onClick={() => {
+                  setSearchTerm('');
+                  setPage(1);
+                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[#6E6E77] hover:text-[#131316]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -281,14 +335,48 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
               <tr>
                 <th className="px-5 py-3.5">Code</th>
                 <th className="px-5 py-3.5">Event</th>
-                <th className="px-5 py-3.5">Date</th>
-                <th className="px-5 py-3.5">Price</th>
-                <th className="px-5 py-3.5">Seat Capacity</th>
+                <th className="px-5 py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('date')}
+                    className="inline-flex cursor-pointer items-center gap-1 uppercase hover:text-[#131316]"
+                  >
+                    Date
+                    <ArrowUpDown className={`h-3 w-3 ${sortKey === 'date' ? 'text-[#6445F5]' : ''}`} />
+                  </button>
+                </th>
+                <th className="px-5 py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('price')}
+                    className="inline-flex cursor-pointer items-center gap-1 uppercase hover:text-[#131316]"
+                  >
+                    Price
+                    <ArrowUpDown className={`h-3 w-3 ${sortKey === 'price' ? 'text-[#6445F5]' : ''}`} />
+                  </button>
+                </th>
+                <th className="px-5 py-3.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleSort('seats')}
+                    className="inline-flex cursor-pointer items-center gap-1 uppercase hover:text-[#131316]"
+                  >
+                    Seat Capacity
+                    <ArrowUpDown className={`h-3 w-3 ${sortKey === 'seats' ? 'text-[#6445F5]' : ''}`} />
+                  </button>
+                </th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECECF2]">
-              {filteredEvents.map((item) => {
+              {paginatedEvents.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-10 text-center text-sm text-[#6E6E77]">
+                    No inventory events match your current filters.
+                  </td>
+                </tr>
+              ) : (
+                paginatedEvents.map((item) => {
                 const seatRatio =
                   item.seats_available <= 0
                     ? 0
@@ -375,9 +463,28 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                     </td>
                   </tr>
                 );
-              })}
+              })
+              )}
             </tbody>
           </table>
+        </div>
+
+        <div className="px-5 pb-5">
+          <Pagination
+            currentPage={safePage}
+            totalItems={filteredEvents.length}
+            pageSize={pageSize}
+            pageSizeOptions={[4, 8, 12]}
+            itemLabel="events"
+            onPageChange={(nextPage) => {
+              setPage(nextPage);
+              tableTopRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+            }}
+            onPageSizeChange={(nextSize) => {
+              setPageSize(nextSize);
+              setPage(1);
+            }}
+          />
         </div>
       </div>
 

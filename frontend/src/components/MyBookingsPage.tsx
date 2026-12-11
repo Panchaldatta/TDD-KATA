@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, CreditCard, MapPin, QrCode, Sparkles, Ticket, XCircle } from 'lucide-react';
 import { bookingsApi } from '../api/client';
 import type { BookingItem } from '../types';
 import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '../utils/format';
+import { Pagination } from './Pagination';
 import { TicketPassModal } from './TicketPassModal';
 import { TicketQrCode } from './TicketQrCode';
 
@@ -27,6 +28,9 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
   const [confirmTarget, setConfirmTarget] = useState<BookingItem | null>(null);
   const [passTarget, setPassTarget] = useState<BookingItem | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(4);
+  const listTopRef = useRef<HTMLDivElement | null>(null);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -68,9 +72,22 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
   const activeTickets = confirmedBookings.reduce((sum, b) => sum + b.tickets, 0);
   const confirmedSpend = confirmedBookings.reduce((sum, b) => sum + b.total_price, 0);
 
-  const visibleBookings = bookings.filter((b) =>
-    statusFilter === 'all' ? true : b.status === statusFilter
+  const visibleBookings = useMemo(
+    () => bookings.filter((b) => (statusFilter === 'all' ? true : b.status === statusFilter)),
+    [bookings, statusFilter]
   );
+
+  const totalPages = Math.max(1, Math.ceil(visibleBookings.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedBookings = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return visibleBookings.slice(start, start + pageSize);
+  }, [visibleBookings, safePage, pageSize]);
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    listTopRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }
 
   return (
     <section className="space-y-6 text-[#131316]">
@@ -105,7 +122,10 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
               <button
                 key={tab}
                 type="button"
-                onClick={() => setStatusFilter(tab)}
+                onClick={() => {
+                  setStatusFilter(tab);
+                  setPage(1);
+                }}
                 className={`cursor-pointer rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${
                   statusFilter === tab
                     ? 'bg-[#131316] text-white shadow-sm'
@@ -120,7 +140,7 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div ref={listTopRef} className="grid gap-4 sm:grid-cols-3">
         <div className="flex items-center justify-between rounded-2xl border border-[#ECECF2] bg-white p-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#6E6E77]">
@@ -188,8 +208,9 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {visibleBookings.map((booking) => {
+        <>
+          <div className="space-y-4">
+            {paginatedBookings.map((booking) => {
             const eventStarted = booking.event
               ? isPastDate(booking.event.date_time)
               : true;
@@ -326,7 +347,20 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
               </article>
             );
           })}
-        </div>
+          </div>
+          <Pagination
+            currentPage={safePage}
+            totalItems={visibleBookings.length}
+            pageSize={pageSize}
+            pageSizeOptions={[4, 6, 10]}
+            itemLabel="bookings"
+            onPageChange={handlePageChange}
+            onPageSizeChange={(nextSize) => {
+              setPageSize(nextSize);
+              setPage(1);
+            }}
+          />
+        </>
       )}
 
       {passTarget && (

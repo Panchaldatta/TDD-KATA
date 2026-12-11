@@ -10,11 +10,13 @@ import {
   X,
 } from 'lucide-react';
 import { bookingsApi, eventsApi } from '../api/client';
+import { useDebounce } from '../hooks/useDebounce';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
 import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '../utils/format';
 import { BookModal } from './BookModal';
 import { EventCard } from './EventCard';
 import { EventDetailModal } from './EventDetailModal';
+import { Pagination } from './Pagination';
 import { SmearCarousel, type SmearItem } from './SmearCarousel';
 import { TicketPassModal } from './TicketPassModal';
 
@@ -145,10 +147,15 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
   const [issuedPass, setIssuedPass] = useState<BookingItem | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(4);
 
   const gridRef = useRef<HTMLElement | null>(null);
+  const requestSeqRef = useRef(0);
+  const debouncedExternalSearch = useDebounce(externalSearchQuery, 300);
 
   const loadEvents = useCallback(async (activeFilters: EventSearchFilters) => {
+    const reqId = ++requestSeqRef.current;
     setLoading(true);
     setError(null);
     try {
@@ -156,11 +163,17 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
       const data = hasFilters
         ? await eventsApi.search(activeFilters)
         : await eventsApi.listUpcoming();
-      setEvents(data);
+      if (reqId === requestSeqRef.current) {
+        setEvents(data);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load events.');
+      if (reqId === requestSeqRef.current) {
+        setError(err instanceof Error ? err.message : 'Failed to load events.');
+      }
     } finally {
-      setLoading(false);
+      if (reqId === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -169,14 +182,15 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
   }, [loadEvents]);
 
   useEffect(() => {
-    if (externalSearchQuery === undefined) return;
-    if (!externalSearchQuery.trim() && !filters.name) return;
-    const next = { ...filters, name: externalSearchQuery };
+    if (debouncedExternalSearch === undefined) return;
+    if (!debouncedExternalSearch.trim() && !filters.name) return;
+    const next = { ...filters, name: debouncedExternalSearch };
     setFilters(next);
+    setPage(1);
     void loadEvents(next);
-    gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [externalSearchQuery]);
+  }, [debouncedExternalSearch]);
 
   const sortedEvents = useMemo(() => {
     const copy = [...events];
@@ -226,39 +240,57 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
     ];
   }, [heroEvents]);
 
+  const totalPages = Math.max(1, Math.ceil(sortedEvents.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedEvents = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return sortedEvents.slice(start, start + pageSize);
+  }, [sortedEvents, safePage, pageSize]);
+
+  function handlePageChange(nextPage: number) {
+    setPage(nextPage);
+    gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }
+
   function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setPage(1);
     void loadEvents(filters);
   }
 
   function handleCategoryPick(category: string) {
     const next = { ...filters, category };
     setFilters(next);
+    setPage(1);
     void loadEvents(next);
   }
 
   function handleVenuePick(city: string) {
     const next = { ...filters, venue: city };
     setFilters(next);
+    setPage(1);
     void loadEvents(next);
-    gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   }
 
   function handlePriceCap(maxPrice: string) {
     const next = { ...filters, max_price: filters.max_price === maxPrice ? '' : maxPrice };
     setFilters(next);
+    setPage(1);
     void loadEvents(next);
   }
 
   function clearSingleFilter(key: keyof EventSearchFilters) {
     const next = { ...filters, [key]: '' };
     setFilters(next);
+    setPage(1);
     void loadEvents(next);
   }
 
   function handleReset() {
     setFilters(INITIAL_FILTERS);
     setSortBy('date_asc');
+    setPage(1);
     void loadEvents(INITIAL_FILTERS);
   }
 
@@ -450,7 +482,7 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
               type="button"
               onClick={() => {
                 handleCategoryPick(artist.category);
-                gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                gridRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
               }}
               className="group flex shrink-0 cursor-pointer flex-col items-center gap-2.5 text-center"
             >
@@ -479,7 +511,10 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
           <select
             aria-label="Sort events"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            onChange={(e) => {
+              setSortBy(e.target.value as SortOption);
+              setPage(1);
+            }}
             className="cursor-pointer rounded-xl border border-[#E2E2EA] bg-white px-3.5 py-2 text-xs font-bold text-[#131316] focus:border-[#6445F5] focus:outline-none"
           >
             <option value="date_asc">Sort: Soonest First</option>
@@ -568,14 +603,26 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
                 Event Name
               </label>
-              <input
-                type="text"
-                aria-label="Search events by name"
-                value={filters.name ?? ''}
-                onChange={(e) => setFilters({ ...filters, name: e.target.value })}
-                placeholder="Search event..."
-                className="w-full rounded-xl border border-[#E2E2EA] bg-white px-3 py-2 text-xs text-[#131316] focus:border-[#6445F5] focus:outline-none"
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  aria-label="Search events by name"
+                  value={filters.name ?? ''}
+                  onChange={(e) => setFilters({ ...filters, name: e.target.value })}
+                  placeholder="Search event..."
+                  className="w-full rounded-xl border border-[#E2E2EA] bg-white py-2 pl-3 pr-7 text-xs text-[#131316] focus:border-[#6445F5] focus:outline-none"
+                />
+                {filters.name && (
+                  <button
+                    type="button"
+                    aria-label="Clear event name search"
+                    onClick={() => clearSingleFilter('name')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-[#6E6E77] hover:text-[#131316]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             <div>
@@ -693,16 +740,30 @@ export function EventsDashboard({ onBooked, onNotify, externalSearchQuery }: Eve
               </button>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {sortedEvents.map((event) => (
-                <EventCard
-                  key={event.id}
-                  event={event}
-                  onDetailsClick={(item) => setDetailEvent(item)}
-                  onBookClick={(item) => setSelectedEvent(item)}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {paginatedEvents.map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    onDetailsClick={(item) => setDetailEvent(item)}
+                    onBookClick={(item) => setSelectedEvent(item)}
+                  />
+                ))}
+              </div>
+              <Pagination
+                currentPage={safePage}
+                totalItems={sortedEvents.length}
+                pageSize={pageSize}
+                pageSizeOptions={[4, 8, 12]}
+                itemLabel="events"
+                onPageChange={handlePageChange}
+                onPageSizeChange={(nextSize) => {
+                  setPageSize(nextSize);
+                  setPage(1);
+                }}
+              />
+            </>
           )}
         </div>
       </section>
