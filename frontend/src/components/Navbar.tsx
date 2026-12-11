@@ -441,11 +441,11 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Slim Centered Top-3 Categories Ribbon (Unified Segmented Capsule) */}
-      <div className="border-t border-[#F4F4F8] bg-[#FAFAFC]/90">
-        <div className="no-scrollbar mx-auto flex max-w-7xl justify-start overflow-x-auto px-3 py-2 sm:px-6 md:justify-center">
+      {/* Clean Pure-White Centered Category Strip with Minimal Bottom Accent */}
+      <div className="border-t border-[#F1F1F6] bg-white">
+        <div className="no-scrollbar mx-auto flex max-w-7xl justify-start overflow-x-auto px-4 sm:px-6 md:justify-center">
           <nav
-            className="no-scrollbar inline-flex items-center gap-0.5 rounded-full border border-[#E8E8F0] bg-[#F1F1F6] p-1 sm:gap-1"
+            className="no-scrollbar inline-flex items-center gap-6 sm:gap-9"
             aria-label="Main navigation"
           >
             {TOP_CATEGORIES.map(({ id, label, icon: Icon }) => {
@@ -455,18 +455,24 @@ export function Navbar({
                   key={label}
                   type="button"
                   onClick={() => handleCategoryClick(id)}
-                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition sm:px-4 sm:text-xs ${
+                  className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 py-2.5 text-[13px] font-bold transition-colors ${
                     isActive
-                      ? 'bg-white text-[#131316] shadow-xs ring-1 ring-black/5'
-                      : 'text-[#64646F] hover:text-[#131316]'
+                      ? 'text-[#6D28D9]'
+                      : 'text-[#545459] hover:text-[#131316]'
                   }`}
                 >
                   <Icon
-                    className={`h-3.5 w-3.5 ${
-                      isActive ? 'text-[#7C3AED]' : 'text-[#868694]'
+                    className={`h-4 w-4 transition-colors ${
+                      isActive ? 'text-[#7C3AED]' : 'text-[#8E8E99]'
                     }`}
                   />
                   <span>{label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#7C3AED]"
+                    />
+                  )}
                 </button>
               );
             })}
