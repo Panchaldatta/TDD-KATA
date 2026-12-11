@@ -82,7 +82,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#F8F9FB]">
       <Navbar
         user={user}
         activeTab={activeTab}

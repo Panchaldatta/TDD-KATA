@@ -166,9 +166,9 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#1E202A]">
             Admin Studio
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -179,39 +179,39 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#222531] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#14161E]"
         >
-          <PlusCircle className="h-4 w-4" />
+          <PlusCircle className="h-4 w-4 text-[#FF6B00]" />
           New Event
         </button>
       </div>
 
       {/* Admin KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Upcoming Events</p>
-          <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold text-slate-900">
-            <Calendar className="h-5 w-5 text-indigo-600" />
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase text-slate-500">Upcoming Events</p>
+          <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold text-[#1E202A]">
+            <Calendar className="h-5 w-5 text-[#FF6B00]" />
             {events.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Available Seats</p>
-          <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold text-emerald-700">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase text-slate-500">Available Seats</p>
+          <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold text-emerald-600">
             <Users className="h-5 w-5" />
             {totalSeats}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Sold-Out Events</p>
-          <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold text-amber-600">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase text-slate-500">Sold-Out Events</p>
+          <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold text-[#FF6B00]">
             <AlertTriangle className="h-5 w-5" />
             {soldOutCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase text-slate-500">Avg Ticket Price</p>
-          <p className="mt-1 text-2xl font-extrabold text-slate-900">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase text-slate-500">Avg Ticket Price</p>
+          <p className="mt-1 text-2xl font-extrabold text-[#1E202A]">
             {formatCurrency(avgPrice)}
           </p>
         </div>
@@ -227,17 +227,17 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
       )}
 
       {/* Inventory Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-base font-bold text-slate-900">Event Inventory</h2>
+            <h2 className="text-base font-extrabold text-[#1E202A]">Event Inventory</h2>
             <button
               type="button"
               onClick={() => setSoldOutOnly((prev) => !prev)}
-              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+              className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold transition ${
                 soldOutOnly
-                  ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-300'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#FF6B00] text-white shadow-sm'
+                  : 'bg-[#FFF1E6] text-[#FF6B00] hover:bg-orange-100'
               }`}
             >
               Sold Out Only ({soldOutCount})
@@ -250,14 +250,14 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Filter by code, name, venue..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="w-full rounded-xl border border-slate-200 bg-[#F8F9FB] py-2 pl-9 pr-3 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+            <thead className="bg-[#F8F9FB] text-xs font-bold uppercase text-slate-500">
               <tr>
                 <th className="px-4 py-3">Code</th>
                 <th className="px-4 py-3">Event</th>
@@ -274,7 +274,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                     {item.event_code}
                   </td>
                   <td className="px-4 py-3.5">
-                    <p className="font-semibold text-slate-900">{item.name}</p>
+                    <p className="font-bold text-[#1E202A]">{item.name}</p>
                     <p className="text-xs text-slate-500">
                       {item.venue} · <span className="capitalize">{item.category}</span>
                     </p>
@@ -282,16 +282,16 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                   <td className="px-4 py-3.5 text-slate-600">
                     {formatDateTime(item.date_time)}
                   </td>
-                  <td className="px-4 py-3.5 font-semibold text-slate-900">
+                  <td className="px-4 py-3.5 font-bold text-[#FF6B00]">
                     {formatCurrency(item.ticket_price)}
                   </td>
                   <td className="px-4 py-3.5">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
                         item.seats_available === 0
                           ? 'bg-rose-50 text-rose-700'
                           : item.seats_available <= 20
-                            ? 'bg-amber-50 text-amber-800'
+                            ? 'bg-[#FFF1E6] text-[#FF6B00]'
                             : 'bg-emerald-50 text-emerald-700'
                       }`}
                     >
@@ -306,7 +306,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                           setSeatTarget(item);
                           setSeatsToAdd(25);
                         }}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#FFF1E6] px-2.5 py-1.5 text-xs font-bold text-[#FF6B00] transition hover:bg-orange-100"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Seats
@@ -314,7 +314,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                       <button
                         type="button"
                         onClick={() => startEdit(item)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-[#222531] transition hover:bg-slate-100"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         Edit
@@ -322,7 +322,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(item)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
@@ -336,7 +336,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
         </div>
       </div>
 
-      {/* Create / Edit Event Modal */}
+      {/* Create / Edit Event Modal (Evenro 29_Add Event Style) */}
       {showFormModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
@@ -349,7 +349,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
             className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h2 id="admin-event-modal-title" className="text-lg font-bold text-slate-900">
+              <h2 id="admin-event-modal-title" className="text-lg font-extrabold text-[#1E202A]">
                 {editingId !== null ? 'Edit Event' : 'Create New Event'}
               </h2>
               <button
@@ -365,7 +365,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
             {error && (
               <div
                 role="alert"
-                className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+                className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
               >
                 {error}
               </div>
@@ -373,8 +373,8 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Event Code
+                <label className="mb-1 block text-xs font-bold text-[#1E202A]">
+                  Event Code <span className="text-[#FF6B00]">*</span>
                 </label>
                 <input
                   type="text"
@@ -382,18 +382,18 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                   placeholder="CONF-2026-01"
                   value={form.event_code}
                   onChange={(e) => setForm({ ...form, event_code: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Category
+                <label className="mb-1 block text-xs font-bold text-[#1E202A]">
+                  Event Type <span className="text-[#FF6B00]">*</span>
                 </label>
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
                 >
                   <option value="concert">Concert</option>
                   <option value="conference">Conference</option>
@@ -403,22 +403,22 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Event Name
+                <label className="mb-1 block text-xs font-bold text-[#1E202A]">
+                  Event Name <span className="text-[#FF6B00]">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Global AI Expo"
+                  placeholder="Type your event name"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Venue
+                <label className="mb-1 block text-xs font-bold text-[#1E202A]">
+                  Venue <span className="text-[#FF6B00]">*</span>
                 </label>
                 <input
                   type="text"
@@ -426,27 +426,27 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                   placeholder="Bengaluru Convention Centre"
                   value={form.venue}
                   onChange={(e) => setForm({ ...form, venue: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Date & Time
+                <label className="mb-1 block text-xs font-bold text-[#1E202A]">
+                  Date & Time <span className="text-[#FF6B00]">*</span>
                 </label>
                 <input
                   type="datetime-local"
                   required
                   value={form.date_time}
                   onChange={(e) => setForm({ ...form, date_time: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  className="w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Price (₹)
+                  <label className="mb-1 block text-xs font-bold text-[#1E202A]">
+                    Price (₹) <span className="text-[#FF6B00]">*</span>
                   </label>
                   <input
                     type="number"
@@ -457,12 +457,12 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                     onChange={(e) =>
                       setForm({ ...form, ticket_price: Number(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Seats
+                  <label className="mb-1 block text-xs font-bold text-[#1E202A]">
+                    Seats <span className="text-[#FF6B00]">*</span>
                   </label>
                   <input
                     type="number"
@@ -473,7 +473,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
                     onChange={(e) =>
                       setForm({ ...form, seats_available: Number(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                    className="w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm focus:border-[#FF6B00] focus:bg-white focus:outline-none"
                   />
                 </div>
               </div>
@@ -483,20 +483,20 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
               <button
                 type="button"
                 onClick={() => setShowFormModal(false)}
-                className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="cursor-pointer rounded-2xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="cursor-pointer rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+                className="cursor-pointer rounded-2xl bg-[#222531] px-6 py-2.5 text-sm font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-[#14161E] disabled:opacity-60"
               >
                 {submitting
                   ? 'Saving...'
                   : editingId !== null
                     ? 'Update Event'
-                    : 'Create Event'}
+                    : 'Publish Now'}
               </button>
             </div>
           </form>
@@ -514,7 +514,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
             onSubmit={handleAddSeats}
             className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"
           >
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-extrabold text-[#1E202A]">
               Add Seats — {seatTarget.name}
             </h3>
             <p className="mt-1 text-sm text-slate-500">
@@ -527,19 +527,19 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
               required
               value={seatsToAdd}
               onChange={(e) => setSeatsToAdd(Number(e.target.value))}
-              className="mt-4 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="mt-4 w-full rounded-2xl border border-slate-200 bg-[#F8F9FB] px-3.5 py-2.5 text-sm font-bold focus:border-[#FF6B00] focus:bg-white focus:outline-none"
             />
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setSeatTarget(null)}
-                className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700"
+                className="cursor-pointer rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="cursor-pointer rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="cursor-pointer rounded-2xl bg-[#FF6B00] px-5 py-2 text-sm font-bold text-white hover:bg-[#E55F00]"
               >
                 Add Seats
               </button>
@@ -556,22 +556,22 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
           aria-modal="true"
         >
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-slate-900">Delete Event?</h3>
+            <h3 className="text-lg font-extrabold text-[#1E202A]">Delete Event?</h3>
             <p className="mt-2 text-sm text-slate-600">
-              Permanently remove <span className="font-semibold">{deleteTarget.name}</span>?
+              Permanently remove <span className="font-bold">{deleteTarget.name}</span>?
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700"
+                className="cursor-pointer rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => void handleDelete()}
-                className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
+                className="cursor-pointer rounded-2xl bg-rose-600 px-5 py-2 text-sm font-bold text-white hover:bg-rose-700"
               >
                 Delete Event
               </button>
