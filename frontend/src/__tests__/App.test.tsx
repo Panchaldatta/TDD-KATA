@@ -106,24 +106,6 @@ describe('EventPulse Upgraded Frontend', () => {
     );
   });
 
-  it('cycles hero slider slides via next and tab buttons', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify([makeEvent({ name: 'Concert One' })]), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
-
-    render(<EventsDashboard onBooked={vi.fn()} onNotify={vi.fn()} />);
-
-    expect(screen.getByText('Welcome to EventPulse')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Next hero slide' }));
-    expect(screen.getByText('Keynotes & networking')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('tab', { name: /Show slide 3/i }));
-    expect(screen.getByText('Feel every roar live')).toBeInTheDocument();
-  });
-
   it('updates live total in BookModal and confirms booking', async () => {
     const event = makeEvent({ ticket_price: 750, seats_available: 10 });
     const onConfirm = vi.fn().mockResolvedValue(undefined);

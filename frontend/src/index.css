@@ -113,38 +113,8 @@
   animation: turieFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
 }
 .turie-cutout-in {
-  animation: turieCutoutIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: turieCutoutIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
-
-@keyframes turieSlideText {
-  0% {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.turie-slide-text {
-  animation: turieSlideText 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes turieCarouselFill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.turie-carousel-progress {
-  transform-origin: left center;
-  animation: turieCarouselFill 4.5s linear forwards;
-}
-
 .turie-modal-pop {
   animation: turieModalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

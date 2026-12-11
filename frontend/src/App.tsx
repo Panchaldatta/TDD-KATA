@@ -114,8 +114,8 @@ export function App() {
         )}
       </main>
 
-      {/* Turie 5-Column Light Editorial Footer (tp-footer-two) */}
-      <footer className="border-t border-[#071516]/10 bg-[#F2F5F5] text-[#071516]">
+      {/* Turie Light Editorial Footer Beneath Skyline (tp-footer-two) */}
+      <footer className="border-t border-[#071516]/10 bg-white text-[#071516]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {/* Col 1: Brand & Bio */}
@@ -146,7 +146,7 @@ export function App() {
                       setActiveTab('events');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="cursor-pointer rounded-full border border-[#071516]/10 bg-white px-3 py-1 text-[11px] font-semibold text-[#5F556A] transition hover:border-[#FD4621] hover:bg-[#FD4621] hover:text-white"
+                    className="turie-btn-outline cursor-pointer rounded-full border border-[#071516]/15 bg-[#F7F9F9] px-3 py-1 text-[11px] font-semibold text-[#5F556A]"
                   >
                     {tag}
                   </button>
@@ -250,7 +250,7 @@ export function App() {
         </div>
 
         {/* Turie Footer Bottom Strip */}
-        <div className="border-t border-[#071516]/10 bg-white/60 py-4">
+        <div className="border-t border-[#071516]/10 bg-[#F7F9F9] py-4">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-[#5F556A] sm:flex-row sm:px-6">
             <p>© 2026 EventPulse Ticketing. All rights reserved.</p>
             <p className="font-medium text-[#071516]">
