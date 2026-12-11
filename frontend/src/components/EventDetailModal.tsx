@@ -20,7 +20,7 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
       aria-modal="true"
       aria-labelledby="event-detail-title"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="turie-modal-pop w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
         <div className="relative h-56 bg-[#071516]">
           <img
             src={getEventCoverImage(event.category)}
@@ -107,7 +107,7 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
                 onClose();
                 onBook(event);
               }}
-              className="flex-1 cursor-pointer rounded-full bg-[#FD4621] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-[#FD4621]/25 transition hover:bg-[#E52700] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
+              className="turie-btn-primary flex-1 cursor-pointer rounded-full bg-[#FD4621] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#E52700] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
             >
               {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book Tickets'}
             </button>

@@ -21,6 +21,7 @@ import {
 import { bookingsApi, eventsApi } from '../api/client';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
 import { getEventCoverImage, isPastDate } from '../utils/format';
+import { useReveal } from '../utils/useReveal';
 import { BookModal } from './BookModal';
 import { EventCard } from './EventCard';
 import { EventDetailModal } from './EventDetailModal';
@@ -116,6 +117,24 @@ const TESTIMONIALS = [
   },
 ];
 
+function ArrowCircle({ active = false, size = 'md' }: { active?: boolean; size?: 'sm' | 'md' | 'lg' }) {
+  const sizeClass = size === 'lg' ? 'h-11 w-11' : size === 'sm' ? 'h-9 w-9' : 'h-10 w-10';
+  const iconClass = size === 'lg' ? 'h-5 w-5' : 'h-4 w-4';
+  return (
+    <span
+      aria-hidden="true"
+      className={`turie-arrow-circle flex shrink-0 items-center justify-center rounded-full ${sizeClass} ${
+        active
+          ? 'bg-[#FD4621] text-white'
+          : 'bg-white text-[#071516] group-hover:bg-[#FD4621] group-hover:text-white'
+      }`}
+    >
+      <ArrowRight className={`turie-arrow-primary ${iconClass}`} />
+      <ArrowRight className={`turie-arrow-secondary ${iconClass}`} />
+    </span>
+  );
+}
+
 export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
@@ -128,6 +147,12 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [issuedPass, setIssuedPass] = useState<BookingItem | null>(null);
 
   const gridRef = useRef<HTMLElement | null>(null);
+  const categoriesReveal = useReveal();
+  const aboutReveal = useReveal();
+  const featuresReveal = useReveal();
+  const eventsReveal = useReveal();
+  const testimonialsReveal = useReveal();
+  const citiesReveal = useReveal();
 
   const loadEvents = useCallback(async (activeFilters: EventSearchFilters) => {
     setLoading(true);
@@ -296,21 +321,21 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-6 px-4 sm:px-6 lg:grid-cols-12">
           {/* Left Content (Turie col-xl-5: Ultra-Clean Typography + Single 60px Search Pill) */}
           <div className="space-y-4 pb-10 pt-4 lg:col-span-5 lg:pb-16 lg:pt-8">
-            <span className="turie-script inline-block text-[32px] font-bold leading-none text-white">
+            <span className="turie-script turie-hero-stagger-1 inline-block text-[32px] font-bold leading-none text-white">
               Welcome to EventPulse
             </span>
-            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-[74px]">
+            <h1 className="turie-hero-stagger-2 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-6xl xl:text-[74px]">
               The live event
               <br />
               destinations
             </h1>
-            <p className="max-w-md text-lg font-normal text-white/95 sm:text-[20px]">
+            <p className="turie-hero-stagger-3 max-w-md text-lg font-normal text-white/95 sm:text-[20px]">
               Exotic Live Experiences Crafted by Organisers.
             </p>
 
             {/* Turie Exact Single 60px Search Pill (.tp-hero-4-form) */}
-            <form onSubmit={handleSearch} className="max-w-[468px] pt-3">
-              <div className="relative flex h-[60px] items-center rounded-full border border-white/25 bg-white/[0.04] pl-5 pr-[6px] backdrop-blur-sm transition focus-within:border-white/55 focus-within:bg-white/10">
+            <form onSubmit={handleSearch} className="turie-hero-stagger-4 max-w-[468px] pt-3">
+              <div className="relative flex h-[60px] items-center rounded-full border border-white/25 bg-white/[0.06] pl-5 pr-[6px] shadow-[0_12px_32px_rgba(7,21,22,0.12)] backdrop-blur-sm transition-all duration-300 focus-within:border-white/60 focus-within:bg-white/15 focus-within:shadow-[0_16px_38px_rgba(7,21,22,0.2)]">
                 <Search className="mr-3 h-[17px] w-[17px] shrink-0 text-white/90" />
                 <input
                   type="text"
@@ -325,28 +350,29 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                   onClick={() => setShowAdvanced((v) => !v)}
                   aria-label="Toggle date and price filters"
                   title="Filter by venue, date & price"
-                  className={`mr-1.5 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${
+                  className={`mr-1.5 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-200 active:scale-90 ${
                     showAdvanced
-                      ? 'bg-[#071516] text-white'
-                      : 'text-white/80 hover:bg-white/15 hover:text-white'
+                      ? 'bg-[#071516] text-white rotate-90'
+                      : 'text-white/85 hover:bg-white/20 hover:text-white'
                   }`}
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                 </button>
                 <button
                   type="submit"
-                  className="h-[48px] shrink-0 cursor-pointer rounded-full bg-white px-6 text-xs font-extrabold uppercase tracking-wider text-[#071516] shadow-sm transition hover:bg-[#071516] hover:text-white"
+                  className="turie-btn-white group inline-flex h-[48px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-white px-6 text-xs font-extrabold uppercase tracking-wider text-[#071516] hover:bg-[#071516] hover:text-white"
                 >
-                  Search
+                  <span>Search</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                 </button>
               </div>
             </form>
           </div>
 
           {/* Right Layered Collage (Turie col-xl-7: Smiling Cutout Centered Over Arch, -14deg Stage Card + 2 Tilted Cards Right!) */}
-          <div className="relative hidden min-h-[470px] items-end justify-end lg:col-span-7 lg:flex">
+          <div className="turie-cutout-in relative hidden min-h-[470px] items-end justify-end lg:col-span-7 lg:flex">
             {/* Back-Right -14deg Tall White-Bordered Card (Peeking Clearly Out Right of Cutout!) */}
-            <div className="group absolute right-6 top-14 z-10 w-[265px] -rotate-[14deg] overflow-hidden rounded-[14px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition duration-500 hover:-rotate-6 xl:right-8 xl:w-[300px]">
+            <div className="group absolute right-6 top-14 z-10 w-[265px] -rotate-[14deg] overflow-hidden rounded-[14px] border-[6px] border-white bg-[#071516] shadow-[0_24px_55px_rgba(7,21,22,0.32)] transition-all duration-500 ease-out hover:-translate-y-2 hover:-rotate-6 xl:right-8 xl:w-[300px]">
               <img
                 src="/images/hero-stage.jpg"
                 alt="Live Stage Show"
@@ -355,7 +381,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             </div>
 
             {/* Far-Right Edge Slightly Tilted Venue Card (Turie .tp-hero-4-thumb-2) */}
-            <div className="absolute -right-4 top-52 z-10 w-36 rotate-[7deg] overflow-hidden rounded-[20px] shadow-2xl transition duration-500 hover:rotate-2 xl:-right-6 xl:w-44">
+            <div className="absolute -right-4 top-52 z-10 w-36 rotate-[7deg] overflow-hidden rounded-[20px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:rotate-2 xl:-right-6 xl:w-44">
               <img
                 src="/images/sports.jpg"
                 alt="Stadium Sports"
@@ -364,7 +390,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             </div>
 
             {/* Bottom-Right Tilted Venue Tile Tucked Behind Stage Card (Turie .tp-hero-4-thumb-3) */}
-            <div className="absolute bottom-5 right-12 z-10 w-36 -rotate-[12deg] overflow-hidden rounded-[22px] shadow-2xl transition duration-500 hover:-rotate-3 xl:right-16 xl:w-44">
+            <div className="absolute bottom-5 right-12 z-10 w-36 -rotate-[12deg] overflow-hidden rounded-[22px] shadow-2xl transition-all duration-500 ease-out hover:-translate-y-1.5 hover:-rotate-3 xl:right-16 xl:w-44">
               <img
                 src={
                   spotlightEvent ? getEventCoverImage(spotlightEvent.category) : '/images/concert.jpg'
@@ -378,7 +404,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             <img
               src="/images/hero-cutout.png"
               alt="EventPulse attendee holding mobile ticket and VIP concert pass"
-              className="pointer-events-none relative z-20 mr-28 h-[440px] w-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(7,21,22,0.25)] xl:mr-36 xl:h-[490px]"
+              className="pointer-events-none relative z-20 mr-28 h-[440px] w-auto select-none object-contain drop-shadow-[0_18px_28px_rgba(7,21,22,0.25)] transition-transform duration-700 hover:scale-[1.02] xl:mr-36 xl:h-[490px]"
             />
           </div>
         </div>
@@ -474,14 +500,14 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FD4621]/30 bg-[#FD4621]/10 px-5 py-2 text-xs font-bold text-[#FD4621] transition hover:bg-[#FD4621] hover:text-white"
+                className="turie-btn-outline inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FD4621]/30 bg-white px-5 py-2.5 text-xs font-bold text-[#FD4621]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
               </button>
               <button
                 type="submit"
-                className="cursor-pointer rounded-full bg-[#071516] px-6 py-2 text-xs font-bold text-white transition hover:bg-[#FD4621]"
+                className="turie-btn-primary cursor-pointer rounded-full bg-[#071516] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#FD4621]"
               >
                 Apply Filters
               </button>
@@ -491,7 +517,12 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
       )}
 
       {/* 2. Turie tp-destination-area: Category Showcase */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-16">
+      <section
+        ref={categoriesReveal.ref}
+        className={`turie-reveal mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-16 ${
+          categoriesReveal.visible ? 'is-visible' : ''
+        }`}
+      >
         <div className="mx-auto max-w-2xl text-center">
           <span className="turie-script text-2xl text-[#FD4621] sm:text-3xl">
             Wonderful experiences for you
@@ -506,9 +537,9 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             <button
               type="button"
               onClick={() => handleCategoryPick('')}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition ${
+              className={`turie-btn-white inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold ${
                 (filters.category ?? '') === ''
-                  ? 'bg-[#071516] text-white shadow-sm'
+                  ? 'bg-[#071516] text-white shadow-md'
                   : 'border border-slate-200 bg-white text-[#071516] hover:border-[#FD4621] hover:text-[#FD4621]'
               }`}
             >
@@ -523,7 +554,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
           role="group"
           aria-label="Category filters"
         >
-          {CATEGORY_CARDS.map(({ value, label, subtitle, image, Icon }) => {
+          {CATEGORY_CARDS.map(({ value, label, subtitle, image, Icon }, idx) => {
             const active = (filters.category ?? '') === value;
             return (
               <button
@@ -531,33 +562,26 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 type="button"
                 aria-label={label}
                 onClick={() => handleCategoryPick(value)}
-                className={`group relative h-64 cursor-pointer overflow-hidden rounded-[22px] text-left shadow-md transition-all duration-300 ${
-                  active ? 'ring-4 ring-[#FD4621] ring-offset-2' : 'hover:-translate-y-1.5 hover:shadow-xl'
+                style={{ transitionDelay: `${idx * 70}ms` }}
+                className={`group relative h-64 cursor-pointer overflow-hidden rounded-[22px] text-left shadow-md transition-all duration-300 active:scale-[0.98] ${
+                  active ? 'ring-4 ring-[#FD4621] ring-offset-2' : 'hover:-translate-y-2 hover:shadow-2xl'
                 }`}
               >
                 <img
                   src={image}
                   alt={label}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/90 via-[#071516]/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/90 via-[#071516]/25 to-transparent transition-opacity duration-300 group-hover:from-[#071516]/95" />
                 <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-5 text-white">
-                  <div>
+                  <div className="transition-transform duration-300 group-hover:-translate-y-0.5">
                     <p className="flex items-center gap-1.5 text-xs font-medium text-white/85">
                       <Icon className="h-3.5 w-3.5 text-[#FFA33B]" />
                       {subtitle}
                     </p>
                     <p className="mt-0.5 text-xl font-extrabold">{label}</p>
                   </div>
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 group-hover:translate-x-0.5 ${
-                      active
-                        ? 'bg-[#FD4621] text-white'
-                        : 'bg-white text-[#071516] group-hover:bg-[#FD4621] group-hover:text-white'
-                    }`}
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
+                  <ArrowCircle active={active} size="md" />
                 </div>
               </button>
             );
@@ -566,7 +590,10 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
       </section>
 
       {/* 3. Turie tp-about-5: Asymmetric Who We Are + 100% Atomic Lock Overlay + 3 Service Stack */}
-      <section className="bg-white py-16">
+      <section
+        ref={aboutReveal.ref}
+        className={`turie-reveal bg-white py-16 ${aboutReveal.visible ? 'is-visible' : ''}`}
+      >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
           <div className="relative lg:col-span-6">
             <span className="turie-script text-2xl text-[#FD4621]">Who we are</span>
@@ -576,7 +603,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
 
             <div className="relative mt-7 grid grid-cols-12 items-end gap-4">
               {/* Coral Guarantee Card overlapping Photo */}
-              <div className="col-span-12 rounded-3xl bg-[#FD4621] p-7 text-white shadow-xl sm:col-span-6">
+              <div className="col-span-12 rounded-3xl bg-[#FD4621] p-7 text-white shadow-xl transition-transform duration-500 hover:-translate-y-1.5 hover:shadow-2xl sm:col-span-6">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-white/85">
                   Book With Confidence
                 </span>
@@ -590,11 +617,11 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 </p>
               </div>
 
-              <div className="col-span-12 overflow-hidden rounded-3xl border-4 border-[#F7F9F9] shadow-lg sm:col-span-6">
+              <div className="group col-span-12 overflow-hidden rounded-3xl border-4 border-[#F7F9F9] shadow-lg sm:col-span-6">
                 <img
                   src="/images/conference.jpg"
                   alt="Tech Conference Audience"
-                  className="h-56 w-full object-cover"
+                  className="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
               </div>
             </div>
@@ -631,9 +658,9 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               ].map(({ Icon, title, text }) => (
                 <div
                   key={title}
-                  className="group flex items-start gap-4 rounded-2xl border border-[#071516]/8 bg-[#F7F9F9] p-4 transition hover:border-[#FD4621]/30 hover:bg-white hover:shadow-md"
+                  className="group flex items-start gap-4 rounded-2xl border border-[#071516]/8 bg-[#F7F9F9] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FD4621]/30 hover:bg-white hover:shadow-md"
                 >
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#FD4621] shadow-sm transition group-hover:bg-[#FD4621] group-hover:text-white">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#FD4621] shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#FD4621] group-hover:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
@@ -648,17 +675,21 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
       </section>
 
       {/* 4. Turie tp-feature-area: Numbered [001] [002] [003] Strip */}
-      <section className="bg-[#F2F5F5] py-12">
+      <section
+        ref={featuresReveal.ref}
+        className={`turie-reveal bg-[#F2F5F5] py-12 ${featuresReveal.visible ? 'is-visible' : ''}`}
+      >
         <div className="mx-auto grid max-w-7xl gap-5 px-4 sm:grid-cols-3 sm:px-6">
           {NUMBERED_FEATURES.map((item) => (
             <div
               key={item.index}
-              className="rounded-2xl border border-[#071516]/8 bg-white p-6 turie-card-shadow transition hover:-translate-y-1 hover:shadow-lg"
+              className="group relative overflow-hidden rounded-2xl border border-[#071516]/8 bg-white p-6 turie-card-shadow transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
             >
+              <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-[#FD4621] transition-transform duration-300 group-hover:scale-x-100" />
               <span className="font-mono text-xs font-extrabold tracking-widest text-[#FD4621]">
                 [ {item.index} ]
               </span>
-              <h3 className="mt-2.5 text-base font-extrabold uppercase tracking-tight text-[#071516]">
+              <h3 className="mt-2.5 text-base font-extrabold uppercase tracking-tight text-[#071516] transition-colors group-hover:text-[#FD4621]">
                 {item.title}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[#5F556A]">{item.desc}</p>
@@ -668,7 +699,16 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
       </section>
 
       {/* 5. Turie tp-tour-area: Live Event Listings Grid */}
-      <section ref={gridRef} id="events-grid" className="mx-auto max-w-7xl space-y-7 px-4 py-16 sm:px-6">
+      <section
+        ref={(el) => {
+          gridRef.current = el;
+          eventsReveal.ref.current = el as HTMLDivElement | null;
+        }}
+        id="events-grid"
+        className={`turie-reveal mx-auto max-w-7xl space-y-7 px-4 py-16 sm:px-6 ${
+          eventsReveal.visible ? 'is-visible' : ''
+        }`}
+      >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="turie-script text-2xl text-[#FD4621]">Live schedule</span>
@@ -694,7 +734,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               <button
                 type="button"
                 onClick={handleReset}
-                className="cursor-pointer rounded-full border border-[#071516]/15 bg-white px-4 py-2 text-xs font-bold text-[#071516] transition hover:border-[#FD4621] hover:text-[#FD4621]"
+                className="turie-btn-outline cursor-pointer rounded-full border border-[#071516]/15 bg-white px-4 py-2 text-xs font-bold text-[#071516]"
               >
                 View All Events
               </button>
@@ -746,7 +786,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             <button
               type="button"
               onClick={handleReset}
-              className="mt-4 cursor-pointer rounded-full bg-[#FD4621] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#E52700]"
+              className="turie-btn-primary mt-4 cursor-pointer rounded-full bg-[#FD4621] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#E52700]"
             >
               Show All Upcoming Events
             </button>
@@ -766,7 +806,10 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
       </section>
 
       {/* 6. Turie tp-testimonial-4: Attendee Reviews */}
-      <section className="bg-white py-16">
+      <section
+        ref={testimonialsReveal.ref}
+        className={`turie-reveal bg-white py-16 ${testimonialsReveal.visible ? 'is-visible' : ''}`}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="text-center">
             <span className="turie-script text-2xl text-[#FD4621]">What guests say</span>
@@ -779,7 +822,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             {TESTIMONIALS.map((review) => (
               <article
                 key={review.name}
-                className="relative flex flex-col justify-between rounded-2xl border border-[#071516]/8 bg-[#F7F9F9] p-6 transition hover:-translate-y-1 hover:bg-white hover:shadow-lg"
+                className="group relative flex flex-col justify-between rounded-2xl border border-[#071516]/8 bg-[#F7F9F9] p-6 transition-all duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-xl"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -788,7 +831,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                         <Star key={n} className="h-4 w-4 fill-current" />
                       ))}
                     </div>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FD4621] text-white shadow-sm">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FD4621] text-white shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
                       <Quote className="h-4 w-4" />
                     </span>
                   </div>
@@ -798,7 +841,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 </div>
 
                 <div className="mt-6 flex items-center gap-3 border-t border-[#071516]/8 pt-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#071516] text-xs font-bold text-white">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#071516] text-xs font-bold text-white transition-colors group-hover:bg-[#FD4621]">
                     {review.initials}
                   </div>
                   <div>
@@ -813,7 +856,12 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
       </section>
 
       {/* 7. Turie tp-destination-city-area: Asymmetric City / Venue Mosaic */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <section
+        ref={citiesReveal.ref}
+        className={`turie-reveal mx-auto max-w-7xl px-4 py-16 sm:px-6 ${
+          citiesReveal.visible ? 'is-visible' : ''
+        }`}
+      >
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="turie-script text-2xl text-[#FD4621]">Explore by destination</span>
@@ -831,12 +879,12 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
           <button
             type="button"
             onClick={() => handleCityPick('Mumbai')}
-            className="group relative min-h-[340px] cursor-pointer overflow-hidden rounded-3xl text-left shadow-md lg:col-span-6"
+            className="group relative min-h-[340px] cursor-pointer overflow-hidden rounded-3xl text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl active:scale-[0.99] lg:col-span-6"
           >
             <img
               src="/images/concert.jpg"
               alt="Mumbai Live Arenas"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/25 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-7 text-white">
@@ -847,9 +895,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                 </p>
                 <p className="mt-1 text-2xl font-extrabold">Mumbai</p>
               </div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#071516] transition group-hover:bg-[#FD4621] group-hover:text-white">
-                <ArrowRight className="h-5 w-5" />
-              </span>
+              <ArrowCircle size="lg" />
             </div>
           </button>
 
@@ -858,12 +904,12 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             <button
               type="button"
               onClick={() => handleCityPick('Bengaluru')}
-              className="group relative h-44 cursor-pointer overflow-hidden rounded-3xl text-left shadow-md"
+              className="group relative h-44 cursor-pointer overflow-hidden rounded-3xl text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl active:scale-[0.98]"
             >
               <img
                 src="/images/conference.jpg"
                 alt="Bengaluru Tech Hubs"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-5 text-white">
@@ -871,21 +917,19 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                   <p className="text-[11px] font-bold text-[#FFA33B]">Tech & Design</p>
                   <p className="text-lg font-extrabold">Bengaluru</p>
                 </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#071516] transition group-hover:bg-[#FD4621] group-hover:text-white">
-                  <ArrowRight className="h-4 w-4" />
-                </span>
+                <ArrowCircle size="sm" />
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => handleCityPick('Delhi')}
-              className="group relative h-44 cursor-pointer overflow-hidden rounded-3xl text-left shadow-md"
+              className="group relative h-44 cursor-pointer overflow-hidden rounded-3xl text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl active:scale-[0.98]"
             >
               <img
                 src="/images/sports.jpg"
                 alt="New Delhi Stadiums"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-5 text-white">
@@ -893,21 +937,19 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                   <p className="text-[11px] font-bold text-[#FFA33B]">Stadium Series</p>
                   <p className="text-lg font-extrabold">New Delhi</p>
                 </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#071516] transition group-hover:bg-[#FD4621] group-hover:text-white">
-                  <ArrowRight className="h-4 w-4" />
-                </span>
+                <ArrowCircle size="sm" />
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => handleCityPick('Hall')}
-              className="group relative h-44 cursor-pointer overflow-hidden rounded-3xl text-left shadow-md sm:col-span-2"
+              className="group relative h-44 cursor-pointer overflow-hidden rounded-3xl text-left shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl active:scale-[0.98] sm:col-span-2"
             >
               <img
                 src="/images/theatre.jpg"
                 alt="Grand Stage Halls"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#071516]/85 via-[#071516]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between p-5 text-white">
@@ -915,9 +957,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
                   <p className="text-[11px] font-bold text-[#FFA33B]">Theatre & Cultural Halls</p>
                   <p className="text-lg font-extrabold">All Symphony & Stage Halls</p>
                 </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#071516] transition group-hover:bg-[#FD4621] group-hover:text-white">
-                  <ArrowRight className="h-4 w-4" />
-                </span>
+                <ArrowCircle size="sm" />
               </div>
             </button>
           </div>

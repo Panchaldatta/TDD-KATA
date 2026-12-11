@@ -35,7 +35,7 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
       aria-modal="true"
       aria-labelledby="ticket-pass-title"
     >
-      <div className="w-full max-w-[400px] rounded-[32px] bg-[#F7F9F9] p-5 shadow-2xl">
+      <div className="turie-modal-pop w-full max-w-[400px] rounded-[32px] bg-[#F7F9F9] p-5 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <button
             type="button"
@@ -144,7 +144,7 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white py-3 text-xs font-bold text-[#071516] transition hover:bg-slate-50"
+            className="turie-btn-outline inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white py-3 text-xs font-bold text-[#071516]"
           >
             <Printer className="h-4 w-4 text-[#FD4621]" />
             Print Pass
@@ -152,7 +152,7 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 cursor-pointer rounded-full bg-[#071516] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#FD4621]"
+            className="turie-btn-primary flex-1 cursor-pointer rounded-full bg-[#071516] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FD4621]"
           >
             Done
           </button>

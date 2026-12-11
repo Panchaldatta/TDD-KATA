@@ -142,13 +142,13 @@ export function Navbar({ user, activeTab, onSelectTab, onLogout }: NavbarProps) 
           <button
             type="button"
             onClick={() => onSelectTab('bookings')}
-            className={`hidden cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition sm:inline-flex ${
+            className={`group hidden cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:inline-flex ${
               isHeroHeader
-                ? 'bg-white text-[#071516] shadow-sm hover:bg-[#071516] hover:text-white'
-                : 'bg-[#FD4621] text-white hover:bg-[#E52700]'
+                ? 'turie-btn-white bg-white text-[#071516] hover:bg-[#071516] hover:text-white'
+                : 'turie-btn-primary bg-[#FD4621] text-white hover:bg-[#E52700]'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#FD4621]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#FD4621] transition-transform duration-300 group-hover:rotate-12" />
             My Passes
           </button>
 
@@ -162,10 +162,10 @@ export function Navbar({ user, activeTab, onSelectTab, onLogout }: NavbarProps) 
           <button
             type="button"
             onClick={onLogout}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 ${
               isHeroHeader
-                ? 'border border-white/30 bg-white/10 text-white hover:bg-white hover:text-[#071516]'
-                : 'border border-white/20 bg-white/5 text-white hover:border-[#FD4621] hover:bg-[#FD4621]'
+                ? 'border border-white/30 bg-white/10 text-white hover:-translate-y-0.5 hover:bg-white hover:text-[#071516]'
+                : 'border border-white/20 bg-white/5 text-white hover:-translate-y-0.5 hover:border-[#FD4621] hover:bg-[#FD4621]'
             }`}
           >
             <LogOut className="h-3.5 w-3.5" />

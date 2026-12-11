@@ -66,3 +66,191 @@
 .turie-float-y {
   animation: turieTranslateY 3.8s ease-in-out infinite alternate;
 }
+
+@keyframes turieFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes turieCutoutIn {
+  0% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes turieModalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.turie-hero-stagger-1 {
+  animation: turieFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.turie-hero-stagger-2 {
+  animation: turieFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.turie-hero-stagger-3 {
+  animation: turieFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+.turie-hero-stagger-4 {
+  animation: turieFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+.turie-cutout-in {
+  animation: turieCutoutIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+.turie-modal-pop {
+  animation: turieModalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll-reveal classes paired with useReveal */
+.turie-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turie-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Signature Turie Tactile Animated Buttons */
+.turie-btn-primary {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease, background-color 0.25s ease;
+}
+.turie-btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.turie-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -6px rgba(253, 70, 33, 0.45);
+}
+.turie-btn-primary:hover:not(:disabled)::before {
+  left: 140%;
+}
+.turie-btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+}
+
+.turie-btn-white {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease, background-color 0.25s ease, color 0.25s ease;
+}
+.turie-btn-white:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -6px rgba(7, 21, 22, 0.3);
+}
+.turie-btn-white:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+}
+
+/* Left-to-right fill-slide outline CTA button */
+.turie-btn-outline {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: color 0.3s ease, border-color 0.3s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.turie-btn-outline::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #fd4621;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turie-btn-outline:hover:not(:disabled) {
+  color: #ffffff;
+  border-color: #fd4621;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -5px rgba(253, 70, 33, 0.35);
+}
+.turie-btn-outline:hover:not(:disabled)::before {
+  transform: scaleX(1);
+}
+.turie-btn-outline:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Dual-arrow circular conveyor swap for Category & City cards */
+.turie-arrow-circle {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turie-arrow-primary {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turie-arrow-secondary {
+  position: absolute;
+  transform: translateX(-140%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .turie-arrow-circle {
+  transform: scale(1.08);
+}
+.group:hover .turie-arrow-primary {
+  transform: translateX(140%);
+}
+.group:hover .turie-arrow-secondary {
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turie-swing,
+  .turie-float-x,
+  .turie-float-y,
+  .turie-hero-stagger-1,
+  .turie-hero-stagger-2,
+  .turie-hero-stagger-3,
+  .turie-hero-stagger-4,
+  .turie-cutout-in,
+  .turie-modal-pop {
+    animation: none !important;
+  }
+  .turie-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

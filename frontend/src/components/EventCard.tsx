@@ -1,4 +1,4 @@
-import { Calendar, Eye, Flame, Heart, MapPin, Star, Users } from 'lucide-react';
+import { ArrowRight, Calendar, Eye, Flame, Heart, MapPin, Star, Users } from 'lucide-react';
 import type { EventItem } from '../types';
 import { formatCurrency, formatDateTime, getEventCoverImage, isPastDate } from '../utils/format';
 
@@ -49,7 +49,7 @@ export function EventCard({ event, onBookClick, onDetailsClick }: EventCardProps
             type="button"
             onClick={() => onDetailsClick?.(event)}
             aria-label={`View details for ${event.name}`}
-            className="absolute right-3.5 top-3.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071516] shadow-sm backdrop-blur-sm transition hover:bg-[#FD4621] hover:text-white"
+            className="absolute right-3.5 top-3.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#071516] shadow-sm backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:bg-[#FD4621] hover:text-white active:scale-90"
           >
             <Heart className="h-4 w-4" />
           </button>
@@ -127,9 +127,15 @@ export function EventCard({ event, onBookClick, onDetailsClick }: EventCardProps
           type="button"
           disabled={disabled}
           onClick={() => onBookClick(event)}
-          className="cursor-pointer rounded-full border border-[#FD4621]/35 bg-white px-5 py-2.5 text-xs font-bold text-[#FD4621] transition-all duration-200 hover:border-[#FD4621] hover:bg-[#FD4621] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#FD4621] focus:ring-offset-1 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+          className="turie-btn-outline group/btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FD4621]/35 bg-white px-5 py-2.5 text-xs font-bold text-[#FD4621] focus:outline-none focus:ring-2 focus:ring-[#FD4621] focus:ring-offset-1 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
         >
-          {started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book'}
+          <span>{started ? 'Event Started' : soldOut ? 'Sold Out' : 'Book'}</span>
+          {!disabled && (
+            <ArrowRight
+              aria-hidden="true"
+              className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:translate-x-1"
+            />
+          )}
         </button>
       </div>
     </article>

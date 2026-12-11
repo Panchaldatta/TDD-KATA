@@ -45,7 +45,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
       aria-modal="true"
       aria-labelledby="book-modal-title"
     >
-      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+      <div className="turie-modal-pop w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FD4621]/10 text-[#FD4621]">
@@ -106,7 +106,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                     type="button"
                     disabled={unavailable}
                     onClick={() => setTickets(preset)}
-                    className={`cursor-pointer rounded-full py-2 text-xs font-bold transition ${
+                    className={`cursor-pointer rounded-full py-2 text-xs font-bold transition-all duration-200 active:scale-95 ${
                       active
                         ? 'bg-[#FD4621] text-white shadow-sm'
                         : 'bg-[#F7F9F9] text-[#071516] hover:bg-[#FD4621]/10 hover:text-[#FD4621]'
@@ -123,7 +123,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                 type="button"
                 aria-label="Decrease tickets"
                 onClick={() => setTickets((t) => Math.max(1, t - 1))}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F7F9F9] text-[#FD4621] transition hover:bg-[#FD4621] hover:text-white"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F7F9F9] text-[#FD4621] transition-all duration-200 hover:scale-105 hover:bg-[#FD4621] hover:text-white active:scale-90"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -141,7 +141,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
                 type="button"
                 aria-label="Increase tickets"
                 onClick={() => setTickets((t) => Math.min(event.seats_available, t + 1))}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F7F9F9] text-[#FD4621] transition hover:bg-[#FD4621] hover:text-white"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F7F9F9] text-[#FD4621] transition-all duration-200 hover:scale-105 hover:bg-[#FD4621] hover:text-white active:scale-90"
               >
                 <Plus className="h-4 w-4" />
               </button>
@@ -177,7 +177,7 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 cursor-pointer rounded-full bg-[#FD4621] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-[#FD4621]/25 transition hover:bg-[#E52700] disabled:opacity-60"
+              className="turie-btn-primary flex-1 cursor-pointer rounded-full bg-[#FD4621] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#E52700] disabled:opacity-60"
             >
               {submitting ? 'Confirming...' : 'Confirm Booking'}
             </button>
