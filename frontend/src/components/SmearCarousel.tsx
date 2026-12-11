@@ -554,23 +554,18 @@ export function SmearCarousel({
 
         {renderFooter && <div className="pointer-events-auto mt-3">{renderFooter(active)}</div>}
 
-        <div className="pointer-events-auto mt-3 flex items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            {items.map((it, idx) => (
-              <button
-                key={`${it.title ?? it.alt}-dot-${idx}`}
-                type="button"
-                aria-label={`Jump to spotlight event ${idx + 1}`}
-                onClick={() => engine.current?.go(idx)}
-                className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
-                  idx === active ? 'w-6 bg-[#131316]' : 'w-1.5 bg-[#D4D4DD] hover:bg-[#8E8E98]'
-                }`}
-              />
-            ))}
-          </div>
-          <span className="ml-2 font-mono text-[11px] font-semibold tabular-nums text-[#6E6E77]">
-            {String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
-          </span>
+        <div className="pointer-events-auto mt-3 flex items-center justify-center gap-1.5">
+          {items.map((it, idx) => (
+            <button
+              key={`${it.title ?? it.alt}-dot-${idx}`}
+              type="button"
+              aria-label={`Jump to spotlight event ${idx + 1}`}
+              onClick={() => engine.current?.go(idx)}
+              className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                idx === active ? 'w-6 bg-[#131316]' : 'w-1.5 bg-[#D4D4DD] hover:bg-[#8E8E98]'
+              }`}
+            />
+          ))}
         </div>
       </div>
 
