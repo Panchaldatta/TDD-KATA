@@ -160,3 +160,33 @@ def test_logout_invalidates_active_token(client: TestClient) -> None:
         headers={"Authorization": f"Bearer {token}"},
     )
     assert me_after.status_code == 401
+
+
+def test_cookie_auth_requires_csrf_on_state_change(client: TestClient) -> None:
+    """Cookie-based authentication requires matching X-CSRF-Token on POST requests."""
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Cookie User",
+            "email": "cookie@example.com",
+            "password": "StrongPassword!123",
+        },
+    )
+    assert reg.status_code == 201
+    csrf_cookie = client.cookies.get("csrf_token")
+    assert csrf_cookie
+
+    # GET works with cookie automatically
+    me_resp = client.get("/api/auth/me")
+    assert me_resp.status_code == 200
+
+    # State-changing POST without CSRF header must fail with 403
+    logout_no_csrf = client.post("/api/auth/logout")
+    assert logout_no_csrf.status_code == 403
+
+    # State-changing POST with matching X-CSRF-Token header succeeds
+    logout_with_csrf = client.post(
+        "/api/auth/logout",
+        headers={"X-CSRF-Token": csrf_cookie},
+    )
+    assert logout_with_csrf.status_code == 200

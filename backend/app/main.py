@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,9 +18,19 @@ from app.core.security import SlidingWindowRateLimiter
 logger = logging.getLogger(__name__)
 settings = get_settings()
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Ensure database tables exist during non-test application startup."""
+    if settings.app_env.lower() != "test":
+        Base.metadata.create_all(bind=engine)
+    yield
+
+
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 _rate_limiter = SlidingWindowRateLimiter(
@@ -70,13 +81,6 @@ async def unhandled_error_handler(_request: Request, exc: Exception) -> JSONResp
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "An unexpected internal error occurred."},
     )
-
-
-@app.on_event("startup")
-def on_startup() -> None:
-    """Ensure database tables exist in development startup."""
-    if settings.app_env.lower() != "test":
-        Base.metadata.create_all(bind=engine)
 
 
 @app.get("/api/health", tags=["Health"])
