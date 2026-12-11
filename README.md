@@ -136,7 +136,7 @@ npm test
 npm run build
 ```
 Latest verified run:
-- **6 passed in 483ms** (`src/__tests__/App.test.tsx`: auth toggle, disabled `Book` button & `Filling Fast` badge, category pill search filter, `BookModal` live ticket total, `Cancel` button & Digital Ticket Pass modal, and `AdminPanel` create modal)
+- **8 passed in 3.34s** (`src/__tests__/App.test.tsx`: auth toggle, disabled `Book` button & `Filling Fast` badge, category pill search filter, `BookModal` live ticket total, `Cancel` button & Digital Ticket Pass modal, `AdminPanel` create modal, `EventDetailModal` booking trigger, and `Sold Out Only` admin filter)
 - **Production Build:** `tsc && vite build` succeeded cleanly (`dist/` bundle generated).
 
 ---

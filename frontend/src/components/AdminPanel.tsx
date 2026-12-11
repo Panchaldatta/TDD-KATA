@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { eventsApi } from '../api/client';
 import type { EventItem, EventPayload } from '../types';
-import { formatCurrency, formatDateTime, toLocalDateTimeInputValue } from '../utils/format';
+import { formatCurrency, formatDateTime, isPastDate, toLocalDateTimeInputValue } from '../utils/format';
 
 interface AdminPanelProps {
   onEventsChanged: () => void;
@@ -32,6 +32,7 @@ const EMPTY_FORM: EventPayload = {
 export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [soldOutOnly, setSoldOutOnly] = useState(false);
   const [showFormModal, setShowFormModal] = useState(false);
   const [form, setForm] = useState<EventPayload>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -79,6 +80,12 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    if (form.date_time && isPastDate(new Date(form.date_time).toISOString())) {
+      setError('Event date and time must be in the future.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -147,6 +154,7 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
       : 0;
 
   const filteredEvents = events.filter((item) => {
+    if (soldOutOnly && item.seats_available > 0) return false;
     if (!searchTerm.trim()) return true;
     const q = searchTerm.toLowerCase();
     return (
@@ -221,7 +229,20 @@ export function AdminPanel({ onEventsChanged, onNotify }: AdminPanelProps) {
       {/* Inventory Table */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col justify-between gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center">
-          <h2 className="text-base font-bold text-slate-900">Event Inventory</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-base font-bold text-slate-900">Event Inventory</h2>
+            <button
+              type="button"
+              onClick={() => setSoldOutOnly((prev) => !prev)}
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+                soldOutOnly
+                  ? 'bg-amber-100 text-amber-900 ring-1 ring-amber-300'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Sold Out Only ({soldOutCount})
+            </button>
+          </div>
           <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input

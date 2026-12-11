@@ -1,15 +1,28 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Calendar, RotateCcw, Search, SlidersHorizontal, Sparkles, Ticket } from 'lucide-react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ArrowUpDown,
+  Calendar,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Ticket,
+  X,
+} from 'lucide-react';
 import { bookingsApi, eventsApi } from '../api/client';
 import type { BookingItem, EventItem, EventSearchFilters } from '../types';
+import { formatCurrency, isPastDate } from '../utils/format';
 import { BookModal } from './BookModal';
 import { EventCard } from './EventCard';
+import { EventDetailModal } from './EventDetailModal';
 import { TicketPassModal } from './TicketPassModal';
 
 interface EventsDashboardProps {
   onBooked: () => void;
   onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
 }
+
+type SortOption = 'date_asc' | 'price_asc' | 'price_desc' | 'seats_desc';
 
 const INITIAL_FILTERS: EventSearchFilters = {
   name: '',
@@ -32,9 +45,11 @@ const CATEGORIES = [
 export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<EventSearchFilters>(INITIAL_FILTERS);
+  const [sortBy, setSortBy] = useState<SortOption>('date_asc');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [detailEvent, setDetailEvent] = useState<EventItem | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [issuedPass, setIssuedPass] = useState<BookingItem | null>(null);
 
@@ -69,8 +84,15 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
     void loadEvents(next);
   }
 
+  function clearSingleFilter(key: keyof EventSearchFilters) {
+    const next = { ...filters, [key]: '' };
+    setFilters(next);
+    void loadEvents(next);
+  }
+
   function handleReset() {
     setFilters(INITIAL_FILTERS);
+    setSortBy('date_asc');
     void loadEvents(INITIAL_FILTERS);
   }
 
@@ -82,14 +104,46 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
     onBooked();
   }
 
+  const sortedEvents = useMemo(() => {
+    const copy = [...events];
+    if (sortBy === 'price_asc') return copy.sort((a, b) => a.ticket_price - b.ticket_price);
+    if (sortBy === 'price_desc') return copy.sort((a, b) => b.ticket_price - a.ticket_price);
+    if (sortBy === 'seats_desc') return copy.sort((a, b) => b.seats_available - a.seats_available);
+    return copy.sort(
+      (a, b) => new Date(a.date_time).getTime() - new Date(b.date_time).getTime()
+    );
+  }, [events, sortBy]);
+
+  const spotlightEvent = useMemo(
+    () =>
+      sortedEvents.find(
+        (item) => item.seats_available > 0 && !isPastDate(item.date_time)
+      ) ?? null,
+    [sortedEvents]
+  );
+
   const totalSeatsAvailable = events.reduce((acc, item) => acc + item.seats_available, 0);
+
+  const activeFilterChips: Array<{ key: keyof EventSearchFilters; label: string }> = [
+    ...(filters.name?.trim() ? [{ key: 'name' as const, label: `Name: ${filters.name}` }] : []),
+    ...(filters.venue?.trim() ? [{ key: 'venue' as const, label: `Venue: ${filters.venue}` }] : []),
+    ...(filters.category?.trim()
+      ? [{ key: 'category' as const, label: `Category: ${filters.category}` }]
+      : []),
+    ...(filters.min_price?.trim()
+      ? [{ key: 'min_price' as const, label: `Min ₹${filters.min_price}` }]
+      : []),
+    ...(filters.max_price?.trim()
+      ? [{ key: 'max_price' as const, label: `Max ₹${filters.max_price}` }]
+      : []),
+  ];
 
   return (
     <section className="space-y-6">
-      {/* Hero Banner */}
+      {/* Hero Banner with Spotlight */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-800 p-7 text-white shadow-lg">
         <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-amber-400/20 blur-2xl" />
-        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-sm">
               <Sparkles className="h-3.5 w-3.5" />
@@ -99,11 +153,27 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
               Discover Upcoming Experiences
             </h1>
             <p className="mt-1 max-w-xl text-sm text-indigo-100/90">
-              Filter by category, venue, date range, or budget and lock your seats instantly.
+              Filter by category, venue, date range, or budget and lock your seats atomically.
             </p>
+
+            {spotlightEvent && (
+              <div className="mt-4 inline-flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-sm">
+                <span className="text-xs font-medium text-indigo-100">
+                  Next up: <strong className="text-white">{spotlightEvent.name}</strong> ·{' '}
+                  {formatCurrency(spotlightEvent.ticket_price)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEvent(spotlightEvent)}
+                  className="cursor-pointer rounded-lg bg-amber-400 px-3 py-1 text-xs font-bold text-slate-950 transition hover:bg-amber-300"
+                >
+                  Quick Book
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex shrink-0 gap-3">
             <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
               <p className="text-[11px] font-medium uppercase text-indigo-200">Events</p>
               <p className="mt-0.5 flex items-center gap-1.5 text-xl font-extrabold">
@@ -122,7 +192,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
         </div>
       </div>
 
-      {/* Quick Category Pills */}
+      {/* Category Pills + Sort & Advanced Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Category filters">
           {CATEGORIES.map((cat) => {
@@ -144,14 +214,31 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowAdvanced((v) => !v)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
-          {showAdvanced ? 'Hide Date & Price Filters' : 'Date & Price Filters'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex items-center">
+            <ArrowUpDown className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
+            <select
+              aria-label="Sort events"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="cursor-pointer rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-sm font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+            >
+              <option value="date_asc">Soonest First</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="seats_desc">Most Seats Available</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((v) => !v)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
+            {showAdvanced ? 'Hide Filters' : 'Date & Price'}
+          </button>
+        </div>
       </div>
 
       {/* Search Bar */}
@@ -247,6 +334,23 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             </div>
           </div>
         )}
+
+        {activeFilterChips.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <span className="text-xs font-medium text-slate-500">Active filters:</span>
+            {activeFilterChips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => clearSingleFilter(chip.key)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+              >
+                {chip.label}
+                <X className="h-3 w-3" />
+              </button>
+            ))}
+          </div>
+        )}
       </form>
 
       {error && (
@@ -267,7 +371,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
             />
           ))}
         </div>
-      ) : events.length === 0 ? (
+      ) : sortedEvents.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <p className="text-base font-semibold text-slate-800">
             No upcoming events match your search.
@@ -285,14 +389,23 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
+          {sortedEvents.map((event) => (
             <EventCard
               key={event.id}
               event={event}
+              onDetailsClick={(item) => setDetailEvent(item)}
               onBookClick={(item) => setSelectedEvent(item)}
             />
           ))}
         </div>
+      )}
+
+      {detailEvent && (
+        <EventDetailModal
+          event={detailEvent}
+          onClose={() => setDetailEvent(null)}
+          onBook={(item) => setSelectedEvent(item)}
+        />
       )}
 
       {selectedEvent && (

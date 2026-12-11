@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Minus, Plus, Ticket, X } from 'lucide-react';
+import { Minus, Plus, ShieldCheck, Ticket, X } from 'lucide-react';
 import type { EventItem } from '../types';
 import { formatCurrency, formatDateTime } from '../utils/format';
 
@@ -8,6 +8,8 @@ interface BookModalProps {
   onClose: () => void;
   onConfirm: (eventId: number, tickets: number) => Promise<void>;
 }
+
+const PRESET_COUNTS = [1, 2, 4, 6];
 
 export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
   const [tickets, setTickets] = useState(1);
@@ -82,12 +84,41 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label
-              htmlFor="ticket-count-input"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Select Tickets ({event.seats_available} available)
-            </label>
+            <div className="mb-2 flex items-center justify-between">
+              <label
+                htmlFor="ticket-count-input"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Select Tickets
+              </label>
+              <span className="text-xs font-medium text-slate-500">
+                {event.seats_available} available
+              </span>
+            </div>
+
+            {/* Quick Preset Chips */}
+            <div className="mb-2.5 grid grid-cols-4 gap-2">
+              {PRESET_COUNTS.map((preset) => {
+                const unavailable = preset > event.seats_available;
+                const active = tickets === preset;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    disabled={unavailable}
+                    onClick={() => setTickets(preset)}
+                    className={`cursor-pointer rounded-xl py-1.5 text-xs font-bold transition ${
+                      active
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    } disabled:cursor-not-allowed disabled:opacity-40`}
+                  >
+                    {preset} {preset === 1 ? 'Seat' : 'Seats'}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -127,6 +158,11 @@ export function BookModal({ event, onClose, onConfirm }: BookModalProps) {
               <span>Total Payable</span>
               <span className="text-indigo-700">{formatCurrency(total)}</span>
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl bg-emerald-50/70 px-3 py-2 text-xs font-medium text-emerald-800">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+            Instant digital pass · Free cancellation anytime before showtime
           </div>
 
           <div className="flex justify-end gap-2.5 pt-1">

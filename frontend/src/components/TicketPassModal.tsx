@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, MapPin, Ticket, X, XCircle } from 'lucide-react';
+import { Calendar, CheckCircle2, MapPin, Printer, Ticket, X, XCircle } from 'lucide-react';
 import type { BookingItem } from '../types';
 import { formatCurrency, formatDateTime } from '../utils/format';
 
@@ -125,13 +125,23 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full cursor-pointer rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
-          >
-            Done
-          </button>
+          <div className="flex gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              <Printer className="h-4 w-4" />
+              Print Pass
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 cursor-pointer rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

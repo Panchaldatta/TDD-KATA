@@ -4,6 +4,7 @@ import { App } from '../App';
 import { AdminPanel } from '../components/AdminPanel';
 import { BookModal } from '../components/BookModal';
 import { EventCard } from '../components/EventCard';
+import { EventDetailModal } from '../components/EventDetailModal';
 import { EventsDashboard } from '../components/EventsDashboard';
 import { MyBookingsPage } from '../components/MyBookingsPage';
 import type { EventItem } from '../types';
@@ -91,13 +92,13 @@ describe('EventPulse Upgraded Frontend', () => {
     render(<EventsDashboard onBooked={vi.fn()} onNotify={vi.fn()} />);
 
     await waitFor(() => {
-      expect(screen.getByText('Tech Summit')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Tech Summit' })).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Concerts' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Live Rock Night')).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Live Rock Night' })).toBeInTheDocument();
     });
     expect(fetchMock).toHaveBeenLastCalledWith(
       '/api/events/search?category=concert',
@@ -196,5 +197,40 @@ describe('EventPulse Upgraded Frontend', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'New Event' }));
     expect(screen.getByRole('heading', { name: 'Create New Event' })).toBeInTheDocument();
+  });
+
+  it('opens EventDetailModal and triggers Book callback', () => {
+    const event = makeEvent({ name: 'Detail Concert', seats_available: 15 });
+    const onBook = vi.fn();
+    const onClose = vi.fn();
+
+    render(<EventDetailModal event={event} onClose={onClose} onBook={onBook} />);
+
+    expect(screen.getByText('Instant Digital Pass after booking')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Book Tickets' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onBook).toHaveBeenCalledWith(event);
+  });
+
+  it('filters AdminPanel inventory by Sold Out Only toggle', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([
+          makeEvent({ id: 1, name: 'Open Show', seats_available: 30 }),
+          makeEvent({ id: 2, name: 'Full House Show', seats_available: 0 }),
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    render(<AdminPanel onEventsChanged={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Open Show')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Sold Out Only/i }));
+    expect(screen.queryByText('Open Show')).not.toBeInTheDocument();
+    expect(screen.getByText('Full House Show')).toBeInTheDocument();
   });
 });

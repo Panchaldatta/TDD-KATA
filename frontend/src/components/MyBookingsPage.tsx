@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, MapPin, QrCode, Ticket, XCircle } from 'lucide-react';
 import { bookingsApi } from '../api/client';
 import type { BookingItem } from '../types';
 import { formatCurrency, formatDateTime, isPastDate } from '../utils/format';
@@ -7,6 +7,22 @@ import { TicketPassModal } from './TicketPassModal';
 
 interface MyBookingsPageProps {
   onNotify?: (type: 'success' | 'error' | 'info', text: string) => void;
+}
+
+const ACCENT_STRIPE: Record<string, string> = {
+  concert: 'border-l-fuchsia-500',
+  conference: 'border-l-indigo-500',
+  sports: 'border-l-emerald-500',
+  theatre: 'border-l-amber-500',
+};
+
+function getTimeBadge(isoString: string): string {
+  const diffMs = new Date(isoString).getTime() - Date.now();
+  if (diffMs <= 0) return 'Event passed';
+  const hours = Math.floor(diffMs / 3_600_000);
+  if (hours < 24) return `Starts in ${Math.max(1, hours)}h`;
+  const days = Math.ceil(hours / 24);
+  return `In ${days} ${days === 1 ? 'day' : 'days'}`;
 }
 
 export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
@@ -154,11 +170,14 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
               ? isPastDate(booking.event.date_time)
               : true;
             const canCancel = booking.status === 'confirmed' && !eventStarted;
+            const stripeClass = booking.event
+              ? (ACCENT_STRIPE[booking.event.category.toLowerCase()] ?? 'border-l-slate-400')
+              : 'border-l-slate-400';
 
             return (
               <article
                 key={booking.id}
-                className="flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center"
+                className={`flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-slate-200 border-l-4 ${stripeClass} bg-white p-5 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center`}
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -174,6 +193,12 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
                     {booking.event && (
                       <span className="font-mono text-xs text-slate-500">
                         {booking.event.event_code}
+                      </span>
+                    )}
+                    {booking.event && booking.status === 'confirmed' && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                        <Clock className="h-3 w-3" />
+                        {getTimeBadge(booking.event.date_time)}
                       </span>
                     )}
                     <span className="text-xs text-slate-400">
