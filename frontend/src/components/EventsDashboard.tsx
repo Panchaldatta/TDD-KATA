@@ -80,21 +80,21 @@ const CATEGORY_CARDS = [
 const NUMBERED_FEATURES = [
   {
     index: '001',
-    title: 'Instant Reservations',
+    line1: 'INSTANT',
+    line2: 'BOOKING',
     desc: 'Zero-lag atomic seat checkout guarantees every confirmed seat belongs solely to your booking.',
-    highlighted: false,
   },
   {
     index: '002',
-    title: 'Atomic Seat Lock',
+    line1: 'ATOMIC',
+    line2: 'SEAT LOCK',
     desc: 'Single-transaction database protection prevents double-booking and snapshots exact ticket pricing.',
-    highlighted: true,
   },
   {
     index: '003',
-    title: 'Digital Gate Passes',
+    line1: 'DIGITAL',
+    line2: 'GATE PASS',
     desc: 'Every purchase issues a perforated EventPulse Pass with booking code, pricing, and venue details.',
-    highlighted: false,
   },
 ];
 
@@ -238,6 +238,7 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
   const [issuedPass, setIssuedPass] = useState<BookingItem | null>(null);
   const [heroSlide, setHeroSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const [activeFeature, setActiveFeature] = useState(1);
 
   const gridRef = useRef<HTMLElement | null>(null);
   const categoriesReveal = useReveal();
@@ -914,36 +915,55 @@ export function EventsDashboard({ onBooked, onNotify }: EventsDashboardProps) {
         </div>
       </section>
 
-      {/* 4. Turie tp-feature-area: Centered Uppercase [001] [002] [003] Cards with Warm Peach Center Card */}
+      {/* 4. Turie tp-feature-area: Centered Uppercase [001] [002] [003] Cards with Interactive Warm Peach Highlight */}
       <section
         ref={featuresReveal.ref}
         className={`turie-reveal bg-white py-12 ${featuresReveal.visible ? 'is-visible' : ''}`}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-6 md:grid-cols-3">
-            {NUMBERED_FEATURES.map((item) => (
-              <div
-                key={item.index}
-                className={`group rounded-2xl p-9 text-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg ${item.highlighted ? 'bg-[#FFF0EC]' : 'bg-[#F5F7F8]'
+            {NUMBERED_FEATURES.map((item, idx) => {
+              const highlighted = activeFeature === idx;
+              return (
+                <div
+                  key={item.index}
+                  onMouseEnter={() => setActiveFeature(idx)}
+                  onClick={() => setActiveFeature(idx)}
+                  className={`group cursor-pointer overflow-hidden rounded-2xl p-7 text-center transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg lg:p-9 ${
+                    highlighted ? 'bg-[#FFF0EC] shadow-sm' : 'bg-[#F5F7F8]'
                   }`}
-              >
-                <span className="font-mono text-xs font-semibold tracking-widest text-[#5F556A]">
-                  [ {item.index} ]
-                </span>
-                <h3 className="mt-4 text-2xl font-extrabold uppercase leading-tight tracking-tight text-[#071516] sm:text-3xl">
-                  {item.title}
-                </h3>
-                <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed text-[#5F556A]">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
+                >
+                  <span className="font-mono text-xs font-semibold tracking-widest text-[#5F556A]">
+                    [ {item.index} ]
+                  </span>
+                  <h3 className="mt-4 break-words text-2xl font-extrabold uppercase leading-[1.12] tracking-tight text-[#071516] md:text-[26px] xl:text-[32px]">
+                    {item.line1}
+                    <br />
+                    {item.line2}
+                  </h3>
+                  <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed text-[#5F556A]">
+                    {item.desc}
+                  </p>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="mt-7 flex items-center justify-center gap-2" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-[#FD4621]" />
-            <span className="h-2 w-2 rounded-full border border-[#5F556A]/30 bg-white" />
-            <span className="h-2 w-2 rounded-full border border-[#5F556A]/30 bg-white" />
+          <div className="mt-7 flex items-center justify-center gap-2">
+            {NUMBERED_FEATURES.map((item, idx) => {
+              const active = activeFeature === idx;
+              return (
+                <button
+                  key={item.index}
+                  type="button"
+                  aria-label={`Highlight feature ${item.index}`}
+                  onClick={() => setActiveFeature(idx)}
+                  className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                    active ? 'w-5 bg-[#FD4621]' : 'w-2 border border-[#5F556A]/30 bg-white'
+                  }`}
+                />
+              );
+            })}
           </div>
         </div>
       </section>
