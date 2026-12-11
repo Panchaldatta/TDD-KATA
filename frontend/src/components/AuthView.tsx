@@ -1,12 +1,11 @@
 import { FormEvent, useState } from 'react';
 import {
   ArrowRight,
-  CalendarCheck,
+  Check,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  ShieldCheck,
   User as UserIcon,
 } from 'lucide-react';
 import { ApiError, authApi } from '../api/client';
@@ -22,7 +21,8 @@ function getPasswordStrength(password: string): {
   label: string;
   barClass: string;
 } {
-  if (!password) return { score: 0, label: '', barClass: 'bg-slate-200' };
+  if (!password) return { score: 0, label: '', barClass: 'bg-[#E6E6EB]' };
+
   let score = 0;
   if (password.length >= 8) score += 1;
   if (password.length >= 12) score += 1;
@@ -45,6 +45,11 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
   const [submitting, setSubmitting] = useState(false);
 
   const strength = getPasswordStrength(password);
+
+  function switchMode(next: 'login' | 'register') {
+    setMode(next);
+    setError(null);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,129 +79,97 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#F8F8FB] text-[#131316] lg:grid-cols-12">
-      {/* Left District Soft Atmospheric Editorial Showcase */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-[#E6E6EB] bg-gradient-to-br from-[#EFEAF9] via-[#F7F6FA] to-white p-12 lg:col-span-6 lg:flex xl:p-16">
-        <div className="relative flex items-center gap-3">
-          <BrandLogo variant="on-light" />
-          <span className="rounded-full border border-[#E2E2EA] bg-white px-3 py-1 text-[11px] font-bold text-[#6445F5]">
-            Events · Concerts · Sports
-          </span>
-        </div>
+    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FFFFFF] via-[#FAFAFC] to-[#F6F5F1] text-[#131316]">
+      {/* Subtle District Ambient Aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgba(100,69,245,0.09),transparent_72%)]"
+      />
 
-        <div className="relative my-auto max-w-lg space-y-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#6445F5]">
-            Discover &amp; Go Out
-          </p>
-          <h1 className="text-5xl font-extrabold leading-[1.08] tracking-tight text-[#131316]">
-            Book upcoming live events effortlessly.
-          </h1>
-          <p className="text-base text-[#545459]">
-            Explore live concerts, stadium matches, conferences &amp; plays with instant seat lock and scannable digital passes.
-          </p>
+      {/* Minimal Top Navigation Bar matching Site Header */}
+      <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 sm:px-8">
+        <BrandLogo variant="on-light" />
+        <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#E6E6EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#545459] shadow-sm">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+          <span className="hidden sm:inline">All box-office systems operational</span>
+          <span className="sm:hidden">Box-office live</span>
+        </span>
+      </header>
 
-          {/* Clean District Poster Cards */}
-          <div className="grid grid-cols-2 gap-4 pt-2">
-            <div className="overflow-hidden rounded-2xl border border-[#E6E6EB] bg-white shadow-md">
+      {/* Centered Clean District Auth Card */}
+      <main className="relative mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-6">
+        <div className="rounded-[28px] border border-[#E6E6EB] bg-white p-7 shadow-[0_24px_60px_-24px_rgba(19,19,22,0.12)] sm:p-9">
+          {/* Fanned Event Poster Trio */}
+          <div className="mb-5 flex items-center gap-3">
+            <div className="flex items-center -space-x-2.5" aria-hidden="true">
               <img
                 src="/images/concert.jpg"
-                alt="Live music concert"
-                className="h-44 w-full object-cover"
+                alt=""
+                className="h-10 w-8 -rotate-6 rounded-lg border-2 border-white object-cover shadow-sm"
               />
-              <div className="p-3.5">
-                <p className="text-[11px] font-semibold text-[#9C721A]">23 Dec, 1:25 PM</p>
-                <p className="mt-0.5 text-sm font-bold text-[#131316]">Symphony Under Stars</p>
-                <p className="mt-0.5 text-xs text-[#6E6E77]">₹2,499 onwards</p>
-              </div>
-            </div>
-
-            <div className="translate-y-4 overflow-hidden rounded-2xl border border-[#E6E6EB] bg-white shadow-md">
               <img
                 src="/images/sports.jpg"
-                alt="Stadium clash"
-                className="h-44 w-full object-cover"
+                alt=""
+                className="relative z-10 h-10 w-8 rounded-lg border-2 border-white object-cover shadow-sm"
               />
-              <div className="p-3.5">
-                <p className="text-[11px] font-semibold text-[#9C721A]">19 Dec, 3:25 PM</p>
-                <p className="mt-0.5 text-sm font-bold text-[#131316]">Champions T20 Clash</p>
-                <p className="mt-0.5 text-xs text-[#6E6E77]">₹1,200 onwards</p>
-              </div>
+              <img
+                src="/images/theatre.jpg"
+                alt=""
+                className="h-10 w-8 rotate-6 rounded-lg border-2 border-white object-cover shadow-sm"
+              />
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-4">
-            <div className="flex items-center gap-2.5 rounded-2xl border border-[#E6E6EB] bg-white px-4 py-3">
-              <CalendarCheck className="h-4 w-4 shrink-0 text-[#6445F5]" />
-              <span className="text-xs font-semibold text-[#131316]">Zero-Overbooking Lock</span>
-            </div>
-            <div className="flex items-center gap-2.5 rounded-2xl border border-[#E6E6EB] bg-white px-4 py-3">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span className="text-xs font-semibold text-[#131316]">Free Pre-Event Cancel</span>
-            </div>
-          </div>
-        </div>
-
-        <p className="relative text-xs text-[#6E6E77]">
-          Secured with Argon2id · HS256 JWT · HttpOnly Cookie + CSRF
-        </p>
-      </aside>
-
-      {/* Right District White Card */}
-      <main className="flex items-center justify-center bg-white px-4 py-12 sm:px-8 lg:col-span-6">
-        <div className="w-full max-w-md rounded-3xl border border-[#E6E6EB] bg-white p-8 shadow-xl shadow-slate-900/5">
-          <div className="mb-6 flex items-center lg:hidden">
-            <BrandLogo variant="on-light" size="sm" />
-          </div>
-
-          <div className="mb-6">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#6445F5]">
-              {mode === 'login' ? 'Welcome back' : 'Create profile'}
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6445F5]">
+              Concerts · Sports · Theatre
             </span>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#131316]">
+          </div>
+
+          <div key={mode} className="turie-slide-text">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#131316] sm:text-[26px]">
               {mode === 'login' ? 'Sign in to EventPulse' : 'Create your account'}
-            </h2>
-            <p className="mt-1 text-sm text-[#6E6E77]">
+            </h1>
+            <p className="mt-1.5 text-sm text-[#6E6E77]">
               {mode === 'login'
-                ? 'Enter your credentials to explore upcoming live events.'
-                : 'Register once to reserve seats and get instant digital passes.'}
+                ? 'Manage your bookings, scannable passes, and upcoming shows.'
+                : 'One account to book upcoming seats with instant QR passes.'}
             </p>
           </div>
 
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#F4F4F8] p-1">
+          {/* Underline Tabs Matching Main Navbar Style */}
+          <div
+            className="mb-6 mt-5 flex gap-6 border-b border-[#ECECF2]"
+            role="tablist"
+            aria-label="Authentication mode"
+          >
             <button
               type="button"
-              onClick={() => {
-                setMode('login');
-                setError(null);
-              }}
-              className={`cursor-pointer rounded-lg py-2 text-xs font-bold uppercase tracking-wider transition ${
-                mode === 'login'
-                  ? 'bg-[#131316] text-white shadow-sm'
-                  : 'text-[#6E6E77] hover:text-[#131316]'
+              onClick={() => switchMode('login')}
+              className={`relative cursor-pointer pb-3 text-sm font-bold transition ${
+                mode === 'login' ? 'text-[#6445F5]' : 'text-[#6E6E77] hover:text-[#131316]'
               }`}
             >
               Login
+              {mode === 'login' && (
+                <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#6445F5]" />
+              )}
             </button>
             <button
               type="button"
-              onClick={() => {
-                setMode('register');
-                setError(null);
-              }}
-              className={`cursor-pointer rounded-lg py-2 text-xs font-bold uppercase tracking-wider transition ${
-                mode === 'register'
-                  ? 'bg-[#131316] text-white shadow-sm'
-                  : 'text-[#6E6E77] hover:text-[#131316]'
+              onClick={() => switchMode('register')}
+              className={`relative cursor-pointer pb-3 text-sm font-bold transition ${
+                mode === 'register' ? 'text-[#6445F5]' : 'text-[#6E6E77] hover:text-[#131316]'
               }`}
             >
               Register
+              {mode === 'register' && (
+                <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#6445F5]" />
+              )}
             </button>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+              className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
             >
               {error}
             </div>
@@ -207,21 +180,22 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
               <div>
                 <label
                   htmlFor="auth-name"
-                  className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#131316]"
+                  className="mb-1.5 block text-xs font-semibold text-[#131316]"
                 >
                   Full Name
                 </label>
                 <div className="relative">
-                  <UserIcon className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-[#6E6E77]" />
+                  <UserIcon className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#6E6E77]" />
                   <input
                     id="auth-name"
                     type="text"
                     required
                     minLength={2}
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Alex Rivera"
-                    className="w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] py-3 pl-11 pr-4 text-sm text-[#131316] transition focus:border-[#6445F5] focus:bg-white focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] pl-10 pr-4 text-sm text-[#131316] transition placeholder:text-[#9898A3] focus:border-[#6445F5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#6445F5]/10"
                   />
                 </div>
               </div>
@@ -230,20 +204,21 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             <div>
               <label
                 htmlFor="auth-email"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#131316]"
+                className="mb-1.5 block text-xs font-semibold text-[#131316]"
               >
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-[#6E6E77]" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#6E6E77]" />
                 <input
                   id="auth-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] py-3 pl-11 pr-4 text-sm text-[#131316] transition focus:border-[#6445F5] focus:bg-white focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] pl-10 pr-4 text-sm text-[#131316] transition placeholder:text-[#9898A3] focus:border-[#6445F5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#6445F5]/10"
                 />
               </div>
             </div>
@@ -251,51 +226,58 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             <div>
               <label
                 htmlFor="auth-password"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#131316]"
+                className="mb-1.5 block text-xs font-semibold text-[#131316]"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-[#6E6E77]" />
+                <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#6E6E77]" />
                 <input
                   id="auth-password"
                   type={showPassword ? 'text' : 'password'}
                   required
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   minLength={mode === 'register' ? 8 : 1}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter your password'}
-                  className="w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] py-3 pl-11 pr-11 text-sm text-[#131316] transition focus:border-[#6445F5] focus:bg-white focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] pl-10 pr-11 text-sm text-[#131316] transition placeholder:text-[#9898A3] focus:border-[#6445F5] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#6445F5]/10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3.5 top-3 cursor-pointer rounded-full p-1 text-[#6E6E77] hover:text-[#6445F5]"
+                  className="absolute right-3 top-2.5 cursor-pointer rounded-full p-1 text-[#6E6E77] transition hover:text-[#6445F5]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+
               {mode === 'register' && (
-                <div className="mt-2 space-y-1.5 px-1">
+                <div className="mt-2.5 space-y-1.5">
                   <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
                     {[1, 2, 3, 4].map((step) => (
                       <div
                         key={step}
-                        className={`h-1.5 rounded-full transition-colors ${
-                          strength.score >= step ? strength.barClass : 'bg-slate-200'
+                        className={`h-1 rounded-full transition-colors ${
+                          strength.score >= step ? strength.barClass : 'bg-[#E6E6EB]'
                         }`}
                       />
                     ))}
                   </div>
-                  <p className="text-xs text-[#6E6E77]">
-                    {strength.label ? (
-                      <>
-                        Strength: <span className="font-semibold text-[#131316]">{strength.label}</span> ·{' '}
-                      </>
-                    ) : null}
-                    Minimum 8 characters required.
-                  </p>
+                  <div className="flex items-center justify-between text-[11px] text-[#6E6E77]">
+                    <span className="inline-flex items-center gap-1">
+                      <Check
+                        className={`h-3 w-3 ${
+                          password.length >= 8 ? 'text-emerald-600' : 'text-[#A1A1AE]'
+                        }`}
+                      />
+                      At least 8 characters
+                    </span>
+                    {strength.label && (
+                      <span className="font-semibold text-[#131316]">{strength.label}</span>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -303,7 +285,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="turie-btn-primary mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#131316] py-3.5 text-sm font-bold text-white hover:bg-[#27272D] focus:outline-none focus:ring-2 focus:ring-[#6445F5] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="turie-btn-primary mt-2 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#131316] text-sm font-bold text-white hover:bg-[#6445F5] focus:outline-none focus:ring-2 focus:ring-[#6445F5] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting
                 ? 'Please wait...'
@@ -314,11 +296,39 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-[#6E6E77]">
-            Seeded development accounts are documented in <span className="font-mono font-semibold text-[#131316]">README.md</span>.
+          <p className="mt-5 text-center text-xs text-[#6E6E77]">
+            {mode === 'login' ? (
+              <>
+                New to EventPulse?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('register')}
+                  className="cursor-pointer font-bold text-[#6445F5] hover:underline"
+                >
+                  Create an account
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => switchMode('login')}
+                  className="cursor-pointer font-bold text-[#6445F5] hover:underline"
+                >
+                  Sign in
+                </button>
+              </>
+            )}
           </p>
         </div>
       </main>
+
+      {/* Clean Minimal Bottom Footer */}
+      <footer className="relative mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-6 py-5 text-xs text-[#6E6E77] sm:flex-row sm:px-8">
+        <span>Instant Digital Passes · Atomic Seat Lock · Free Cancellation</span>
+        <span className="font-mono">© 2026 EventPulse Ticketing</span>
+      </footer>
     </div>
   );
 }
