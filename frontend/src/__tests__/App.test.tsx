@@ -10,6 +10,7 @@ import { EventsDashboard } from '../components/EventsDashboard';
 import { MyBookingsPage } from '../components/MyBookingsPage';
 import { Navbar } from '../components/Navbar';
 import { Pagination } from '../components/Pagination';
+import { isAdminPath, parseTabFromPath, pathForTab } from '../utils/routes';
 import type { EventItem } from '../types';
 
 function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
@@ -335,5 +336,123 @@ describe('EventPulse Upgraded Frontend', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Logout' }));
     expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it('routes /admin to dedicated Admin Portal when unauthenticated and blocks non-admin access', async () => {
+    expect(isAdminPath('/admin')).toBe(true);
+    expect(parseTabFromPath('/bookings')).toBe('bookings');
+    expect(pathForTab('admin')).toBe('/admin');
+
+    window.history.replaceState(null, '', '/admin');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ detail: 'Not authenticated' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Admin Studio · /admin')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: 'Register' })).not.toBeInTheDocument();
+
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('renders Admin Console analytics, category filtering, and restock queue from live events', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify([
+          {
+            id: 101,
+            event_code: 'CNC-101',
+            name: 'Synthwave Live',
+            venue: 'Bengaluru Arena',
+            category: 'concert',
+            date_time: new Date(Date.now() + 86_400_000 * 4).toISOString(),
+            ticket_price: 1500,
+            seats_available: 100,
+            created_at: new Date().toISOString(),
+          },
+          {
+            id: 102,
+            event_code: 'SPT-102',
+            name: 'Derby Cup Final',
+            venue: 'Chinnaswamy',
+            category: 'sports',
+            date_time: new Date(Date.now() + 86_400_000 * 6).toISOString(),
+            ticket_price: 2000,
+            seats_available: 12,
+            created_at: new Date().toISOString(),
+          },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    render(
+      <AdminPanel
+        onEventsChanged={vi.fn()}
+        adminUser={{
+          id: 1,
+          name: 'Studio Admin',
+          email: 'admin@eventpulse.com',
+          role: 'admin',
+          created_at: new Date().toISOString(),
+        }}
+        onOpenCustomerSite={vi.fn()}
+        onLogout={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Synthwave Live')).toBeInTheDocument();
+      expect(screen.getAllByText('Derby Cup Final').length).toBeGreaterThanOrEqual(1);
+    });
+
+    // Category telemetry & Capacity Watchlist reflect live event state
+    expect(screen.getByText('Inventory Allocation by Format')).toBeInTheDocument();
+    expect(screen.getByText('Quick Seat Replenishment')).toBeInTheDocument();
+    expect(screen.getByText('Studio Admin')).toBeInTheDocument();
+
+    // Filter inventory to Sports only via category pill
+    fireEvent.click(screen.getByRole('button', { name: 'Sports (1)' }));
+    await waitFor(() => {
+      expect(screen.queryByText('Synthwave Live')).not.toBeInTheDocument();
+    });
+    expect(screen.getAllByText('Derby Cup Final').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('blocks non-admin user on /admin with Admin Access Required guard', async () => {
+    window.history.replaceState(null, '', '/admin');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/api/auth/me')) {
+        return new Response(
+          JSON.stringify({
+            id: 9,
+            name: 'Regular Fan',
+            email: 'fan@eventpulse.com',
+            role: 'user',
+            created_at: new Date().toISOString(),
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Admin Access Required')).toBeInTheDocument();
+    });
+
+    window.history.replaceState(null, '', '/');
   });
 });

@@ -21,6 +21,9 @@ import type { User } from '../types';
 
 interface AuthViewProps {
   onAuthenticated: (user: User) => void;
+  portal?: 'user' | 'admin';
+  initialMode?: 'login' | 'register';
+  onSwitchPortal?: (portal: 'user' | 'admin') => void;
 }
 
 const SHOWCASE_CATEGORIES = [
@@ -49,8 +52,16 @@ function getPasswordStrength(password: string): {
   return { score: 4, label: 'Strong', barClass: 'bg-emerald-500' };
 }
 
-export function AuthView({ onAuthenticated }: AuthViewProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+export function AuthView({
+  onAuthenticated,
+  portal = 'user',
+  initialMode = 'login',
+  onSwitchPortal,
+}: AuthViewProps) {
+  const isAdminPortal = portal === 'admin';
+  const [mode, setMode] = useState<'login' | 'register'>(
+    isAdminPortal ? 'login' : initialMode
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -63,6 +74,7 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
   const strength = getPasswordStrength(password);
 
   function switchMode(next: 'login' | 'register') {
+    if (isAdminPortal && next === 'register') return;
     setMode(next);
     setError(null);
     setInfoNote(null);
@@ -152,7 +164,13 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             </div>
 
             <h2 className="mt-2.5 text-3xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-[38px]">
-              {mode === 'login' ? (
+              {isAdminPortal ? (
+                <>
+                  Command every live
+                  <br />
+                  <span className="text-[#A78BFA]">venue &amp; drop.</span>
+                </>
+              ) : mode === 'login' ? (
                 <>
                   Good to have you
                   <br />
@@ -206,10 +224,28 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
           />
 
           {/* Top Bar */}
-          <div className="relative z-10 flex items-center justify-end">
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            {onSwitchPortal ? (
+              <button
+                type="button"
+                onClick={() => onSwitchPortal(isAdminPortal ? 'user' : 'admin')}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6E0FC] bg-[#F6F3FF] px-3 py-1.5 text-[11px] font-bold text-[#6D28D9] transition hover:border-[#7C3AED] hover:bg-[#EDE7FE]"
+              >
+                <span>{isAdminPortal ? '← User Portal' : 'Admin Portal'}</span>
+              </button>
+            ) : (
+              <span />
+            )}
+
             <button
               type="button"
-              onClick={() => switchMode(mode === 'register' ? 'login' : 'login')}
+              onClick={() => {
+                if (isAdminPortal && onSwitchPortal) {
+                  onSwitchPortal('user');
+                } else {
+                  switchMode('login');
+                }
+              }}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6E6EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#131316] shadow-sm transition hover:border-[#7C3AED] hover:text-[#7C3AED]"
             >
               <Home className="h-3.5 w-3.5 text-[#545459]" />
@@ -220,12 +256,36 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
 
           {/* Center Form Block */}
           <div className="relative z-10 mx-auto my-auto w-full max-w-[390px] py-2">
-            <div key={mode} className="turie-slide-text">
+            <div key={`${portal}-${mode}`} className="turie-slide-text">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7C3AED]">
-                {mode === 'login' ? 'Welcome back' : 'Create profile'}
+                {isAdminPortal
+                  ? 'Admin Studio · /admin'
+                  : mode === 'login'
+                    ? 'Welcome back'
+                    : 'Create profile'}
               </p>
               <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#131316] sm:text-[34px]">
-                {mode === 'login' ? (
+                {isAdminPortal ? (
+                  <>
+                    Admin{' '}
+                    <span className="relative inline-block text-[#7C3AED]">
+                      access.
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 84 12"
+                        className="absolute -bottom-1.5 left-0 w-full text-[#7C3AED]"
+                        fill="none"
+                      >
+                        <path
+                          d="M2 9.5C24 2.5 56 2.5 82 6.5"
+                          stroke="currentColor"
+                          strokeWidth="3.2"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                  </>
+                ) : mode === 'login' ? (
                   <>
                     Let&apos;s go{' '}
                     <span className="relative inline-block text-[#7C3AED]">
@@ -268,9 +328,11 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
                 )}
               </h1>
               <p className="mt-2.5 text-sm text-[#6E6E77]">
-                {mode === 'login'
-                  ? 'Sign in to discover your next unforgettable experience.'
-                  : 'Create your account for concerts, stadium matches & theatre passes.'}
+                {isAdminPortal
+                  ? 'Sign in with an administrator account to manage events & seat inventory.'
+                  : mode === 'login'
+                    ? 'Sign in to discover your next unforgettable experience.'
+                    : 'Create your account for concerts, stadium matches & theatre passes.'}
               </p>
             </div>
 
@@ -454,7 +516,22 @@ export function AuthView({ onAuthenticated }: AuthViewProps) {
             </div>
 
             <p className="mt-3.5 text-center text-xs text-[#6E6E77]">
-              {mode === 'login' ? (
+              {isAdminPortal ? (
+                onSwitchPortal ? (
+                  <>
+                    Looking for event tickets?{' '}
+                    <button
+                      type="button"
+                      onClick={() => onSwitchPortal('user')}
+                      className="cursor-pointer font-bold text-[#7C3AED] hover:underline"
+                    >
+                      Go to Customer Sign In
+                    </button>
+                  </>
+                ) : (
+                  'Protected administrator portal'
+                )
+              ) : mode === 'login' ? (
                 <>
                   New to EventPulse?{' '}
                   <button
