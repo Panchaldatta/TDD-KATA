@@ -455,4 +455,97 @@ describe('EventPulse Upgraded Frontend', () => {
 
     window.history.replaceState(null, '', '/');
   });
+
+  it('displays live revenue KPIs, 7-day trend chart, and Bookings Ledger from /api/admin/analytics', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/api/events')) {
+        return new Response(
+          JSON.stringify([
+            makeEvent({ id: 201, event_code: 'LIVE-01', name: 'Live Tour Arena', seats_available: 40, ticket_price: 2000 }),
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (url.endsWith('/api/admin/analytics')) {
+        return new Response(
+          JSON.stringify({
+            total_events: 1,
+            upcoming_events: 1,
+            total_seats_available: 40,
+            sold_out_events: 0,
+            gross_revenue: 12000,
+            refunded_amount: 2000,
+            confirmed_bookings: 3,
+            cancelled_bookings: 1,
+            tickets_sold: 6,
+            registered_users: 14,
+            sell_through_rate: 13.0,
+            category_breakdown: [
+              { category: 'concert', event_count: 1, seats_available: 40, tickets_sold: 6, revenue: 12000 },
+              { category: 'conference', event_count: 0, seats_available: 0, tickets_sold: 0, revenue: 0 },
+              { category: 'sports', event_count: 0, seats_available: 0, tickets_sold: 0, revenue: 0 },
+              { category: 'theatre', event_count: 0, seats_available: 0, tickets_sold: 0, revenue: 0 },
+            ],
+            top_events: [
+              {
+                event_id: 201,
+                event_code: 'LIVE-01',
+                name: 'Live Tour Arena',
+                venue: 'Mumbai Arena',
+                category: 'concert',
+                ticket_price: 2000,
+                seats_available: 40,
+                tickets_sold: 6,
+                revenue: 12000,
+                sell_through_pct: 13.0,
+              },
+            ],
+            daily_trend: [
+              { date: '2026-12-06', tickets_sold: 0, revenue: 0, bookings_count: 0 },
+              { date: '2026-12-07', tickets_sold: 0, revenue: 0, bookings_count: 0 },
+              { date: '2026-12-08', tickets_sold: 0, revenue: 0, bookings_count: 0 },
+              { date: '2026-12-09', tickets_sold: 0, revenue: 0, bookings_count: 0 },
+              { date: '2026-12-10', tickets_sold: 2, revenue: 4000, bookings_count: 1 },
+              { date: '2026-12-11', tickets_sold: 4, revenue: 8000, bookings_count: 2 },
+              { date: '2026-12-12', tickets_sold: 0, revenue: 0, bookings_count: 0 },
+            ],
+            recent_bookings: [
+              {
+                id: 88,
+                customer_name: 'Alex Rivera',
+                customer_email: 'al***@eventpulse.com',
+                event_id: 201,
+                event_code: 'LIVE-01',
+                event_name: 'Live Tour Arena',
+                tickets: 4,
+                total_price: 8000,
+                status: 'confirmed',
+                booked_at: new Date().toISOString(),
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+
+    render(<AdminPanel onEventsChanged={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Daily Box-Office Performance')).toBeInTheDocument();
+      expect(screen.getByLabelText('7-day ticket revenue trend chart')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('Gross Revenue')).toBeInTheDocument();
+    expect(screen.getByText('Top Performing Events & Sell-Through Rate')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Bookings Ledger/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Platform Bookings Ledger')).toBeInTheDocument();
+      expect(screen.getByText('Alex Rivera')).toBeInTheDocument();
+      expect(screen.getByText('EP-00088')).toBeInTheDocument();
+    });
+  });
 });

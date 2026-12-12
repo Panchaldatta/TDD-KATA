@@ -1,4 +1,5 @@
 import type {
+  AdminAnalytics,
   AuthResponse,
   BookingItem,
   EventItem,
@@ -144,5 +145,11 @@ export const bookingsApi = {
     return apiRequest<BookingItem>(`/api/bookings/${bookingId}/cancel`, {
       method: 'POST',
     });
+  },
+};
+
+export const adminApi = {
+  analytics(): Promise<AdminAnalytics> {
+    return apiRequest<AdminAnalytics>('/api/admin/analytics');
   },
 };

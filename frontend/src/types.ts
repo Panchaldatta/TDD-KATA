@@ -68,3 +68,62 @@ export interface BookingItem {
   status: BookingStatus;
   event: EventSummary | null;
 }
+
+export interface AdminCategoryMetric {
+  category: string;
+  event_count: number;
+  seats_available: number;
+  tickets_sold: number;
+  revenue: number;
+}
+
+export interface AdminTopEventMetric {
+  event_id: number;
+  event_code: string;
+  name: string;
+  venue: string;
+  category: string;
+  ticket_price: number;
+  seats_available: number;
+  tickets_sold: number;
+  revenue: number;
+  sell_through_pct: number;
+}
+
+export interface AdminDailyTrendPoint {
+  date: string;
+  tickets_sold: number;
+  revenue: number;
+  bookings_count: number;
+}
+
+export interface AdminRecentBooking {
+  id: number;
+  customer_name: string;
+  customer_email: string;
+  event_id: number;
+  event_code: string;
+  event_name: string;
+  tickets: number;
+  total_price: number;
+  status: BookingStatus;
+  booked_at: string;
+}
+
+export interface AdminAnalytics {
+  total_events: number;
+  upcoming_events: number;
+  total_seats_available: number;
+  sold_out_events: number;
+  gross_revenue: number;
+  refunded_amount: number;
+  confirmed_bookings: number;
+  cancelled_bookings: number;
+  tickets_sold: number;
+  registered_users: number;
+  sell_through_rate: number;
+  category_breakdown: AdminCategoryMetric[];
+  top_events: AdminTopEventMetric[];
+  daily_trend: AdminDailyTrendPoint[];
+  recent_bookings: AdminRecentBooking[];
+}

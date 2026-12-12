@@ -6,6 +6,7 @@ import {
   Calendar,
   CalendarRange,
   CheckCircle2,
+  CreditCard,
   ExternalLink,
   Layers,
   LayoutDashboard,
@@ -13,15 +14,17 @@ import {
   Pencil,
   Plus,
   PlusCircle,
+  Receipt,
   Search,
   Sparkles,
+  Ticket,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
-import { eventsApi } from '../api/client';
+import { adminApi, eventsApi } from '../api/client';
 import { useDebounce } from '../hooks/useDebounce';
-import type { EventItem, EventPayload, User } from '../types';
+import type { AdminAnalytics, EventItem, EventPayload, User } from '../types';
 import {
   formatCurrency,
   formatDateTime,
@@ -29,6 +32,7 @@ import {
   isPastDate,
   toLocalDateTimeInputValue,
 } from '../utils/format';
+import { AdminAnalyticsCharts } from './AdminAnalyticsCharts';
 import { BrandLogo } from './BrandLogo';
 import { Pagination } from './Pagination';
 
@@ -40,7 +44,7 @@ interface AdminPanelProps {
   onLogout?: () => void;
 }
 
-type StudioSection = 'overview' | 'catalog' | 'alerts';
+type StudioSection = 'overview' | 'analytics' | 'bookings' | 'catalog' | 'alerts';
 
 const CATEGORIES = [
   { key: 'concert', label: 'Concert', accent: 'bg-[#7C3AED]', soft: 'bg-[#F3F0FF] text-[#6D28D9]' },
@@ -67,6 +71,9 @@ export function AdminPanel({
   onLogout,
 }: AdminPanelProps) {
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
+  const [bookingSearch, setBookingSearch] = useState('');
+  const [bookingStatusFilter, setBookingStatusFilter] = useState<'all' | 'confirmed' | 'cancelled'>('all');
   const [studioSection, setStudioSection] = useState<StudioSection>('overview');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
@@ -88,8 +95,14 @@ export function AdminPanel({
 
   const loadEvents = useCallback(async () => {
     try {
-      const data = await eventsApi.listUpcoming();
-      setEvents(data);
+      const [eventData, analyticsData] = await Promise.all([
+        eventsApi.listUpcoming(),
+        adminApi.analytics().catch(() => null),
+      ]);
+      setEvents(eventData);
+      if (analyticsData) {
+        setAnalytics(analyticsData);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load admin catalog.');
     }
@@ -260,6 +273,63 @@ export function AdminPanel({
     return filteredEvents.slice(start, start + pageSize);
   }, [filteredEvents, safePage, pageSize]);
 
+  // Real daily 7-day trend, category metrics, & top events fallback cleanly from events when analytics is absent
+  const chartDailyTrend = useMemo(() => {
+    if (analytics?.daily_trend?.length) return analytics.daily_trend;
+    const today = new Date();
+    return Array.from({ length: 7 }, (_, idx) => {
+      const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - (6 - idx)));
+      return {
+        date: d.toISOString().slice(0, 10),
+        tickets_sold: 0,
+        revenue: 0,
+        bookings_count: 0,
+      };
+    });
+  }, [analytics]);
+
+  const chartCategoryMetrics = useMemo(() => {
+    if (analytics?.category_breakdown?.length) return analytics.category_breakdown;
+    return categoryBreakdown.map((cat) => ({
+      category: cat.key,
+      event_count: cat.count,
+      seats_available: cat.seats,
+      tickets_sold: 0,
+      revenue: 0,
+    }));
+  }, [analytics, categoryBreakdown]);
+
+  const chartTopEvents = useMemo(() => {
+    if (analytics?.top_events?.length) return analytics.top_events;
+    return events.slice(0, 4).map((e) => ({
+      event_id: e.id,
+      event_code: e.event_code,
+      name: e.name,
+      venue: e.venue,
+      category: e.category,
+      ticket_price: e.ticket_price,
+      seats_available: e.seats_available,
+      tickets_sold: 0,
+      revenue: 0,
+      sell_through_pct: 0,
+    }));
+  }, [analytics, events]);
+
+  const recentBookings = analytics?.recent_bookings ?? [];
+  const filteredBookings = useMemo(() => {
+    const q = bookingSearch.trim().toLowerCase();
+    return recentBookings.filter((b) => {
+      if (bookingStatusFilter !== 'all' && b.status !== bookingStatusFilter) return false;
+      if (!q) return true;
+      return (
+        b.customer_name.toLowerCase().includes(q) ||
+        b.customer_email.toLowerCase().includes(q) ||
+        b.event_name.toLowerCase().includes(q) ||
+        b.event_code.toLowerCase().includes(q)
+      );
+    });
+  }, [recentBookings, bookingSearch, bookingStatusFilter]);
+
   function toggleSort(nextKey: 'date' | 'price' | 'seats') {
     if (sortKey === nextKey) {
       setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
@@ -278,7 +348,15 @@ export function AdminPanel({
   const sectionMeta: Record<StudioSection, { title: string; subtitle: string }> = {
     overview: {
       title: 'Admin Studio',
-      subtitle: 'Real-time box office telemetry, seat allocation, and full catalog control.',
+      subtitle: 'Real-time revenue charts, ticket velocity, bookings telemetry, and catalog control.',
+    },
+    analytics: {
+      title: 'Analytics & Revenue',
+      subtitle: 'Deep-dive 7-day sales velocity, category revenue share, and top performing events.',
+    },
+    bookings: {
+      title: 'Bookings Ledger',
+      subtitle: 'Audit real customer reservations, cancellations, ticket quantities, and total spend.',
     },
     catalog: {
       title: 'Event Catalog',
@@ -335,6 +413,46 @@ export function AdminPanel({
                   className={`h-4 w-4 ${studioSection === 'overview' ? 'text-[#7C3AED]' : 'text-[#6E6E77]'}`}
                 />
                 Studio Overview
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => switchSection('analytics')}
+              className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                studioSection === 'analytics'
+                  ? 'bg-[#F5F2FF] text-[#6D28D9] ring-1 ring-[#E4DAFE]'
+                  : 'text-[#545459] hover:bg-[#F6F6FA] hover:text-[#131316]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <BarChart3
+                  className={`h-4 w-4 ${studioSection === 'analytics' ? 'text-[#7C3AED]' : 'text-[#6E6E77]'}`}
+                />
+                Analytics
+              </span>
+              <span className="rounded-full bg-[#EFEFF5] px-2 py-0.5 font-mono text-[11px] font-bold text-[#131316]">
+                {(analytics?.sell_through_rate ?? 0).toFixed(0)}%
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => switchSection('bookings')}
+              className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                studioSection === 'bookings'
+                  ? 'bg-[#F5F2FF] text-[#6D28D9] ring-1 ring-[#E4DAFE]'
+                  : 'text-[#545459] hover:bg-[#F6F6FA] hover:text-[#131316]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Receipt
+                  className={`h-4 w-4 ${studioSection === 'bookings' ? 'text-[#7C3AED]' : 'text-[#6E6E77]'}`}
+                />
+                Bookings Ledger
+              </span>
+              <span className="rounded-full bg-[#EFEFF5] px-2 py-0.5 font-mono text-[11px] font-bold text-[#131316]">
+                {recentBookings.length}
               </span>
             </button>
 
@@ -520,6 +638,8 @@ export function AdminPanel({
           <div className="mx-auto mt-3 flex max-w-[1440px] gap-2 overflow-x-auto pb-0.5 lg:hidden">
             {([
               { id: 'overview', label: 'Overview' },
+              { id: 'analytics', label: 'Analytics' },
+              { id: 'bookings', label: `Bookings (${recentBookings.length})` },
               { id: 'catalog', label: `Catalog (${events.length})` },
               { id: 'alerts', label: `Alerts (${lowStockQueue.length})` },
             ] as const).map((tab) => (
@@ -541,67 +661,73 @@ export function AdminPanel({
 
         {/* Scrollable Studio Canvas */}
         <section className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-          {/* Executive KPI Cards */}
+          {/* Executive KPI Cards (Real Box-Office Revenue, Sales, Capacity & Registered Users) */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="flex items-center justify-between rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-xs">
-              <div>
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
+              <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
-                  Upcoming Events
+                  Gross Revenue
                 </p>
-                <p className="mt-1.5 text-3xl font-extrabold text-[#131316]">{events.length}</p>
+                <p className="mt-1.5 truncate text-xl font-extrabold text-[#131316] xl:text-2xl">
+                  {formatCurrency(analytics?.gross_revenue ?? 0)}
+                </p>
                 <p className="mt-1 text-xs text-[#6E6E77]">
-                  Across {categoryBreakdown.filter((c) => c.count > 0).length} active categories
+                  {analytics?.confirmed_bookings ?? 0} paid · {formatCurrency(analytics?.refunded_amount ?? 0)} refunded
                 </p>
               </div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3F0FF] text-[#7C3AED]">
-                <Calendar className="h-5 w-5" />
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-xs">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
-                  Available Seats
-                </p>
-                <p className="mt-1.5 text-3xl font-extrabold text-emerald-700">
-                  {totalSeats.toLocaleString('en-IN')}
-                </p>
-                <p className="mt-1 text-xs text-[#6E6E77]">Ready for instant reservation</p>
-              </div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                <Users className="h-5 w-5" />
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-xs">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
-                  Sold-Out Events
-                </p>
-                <p className="mt-1.5 text-3xl font-extrabold text-rose-600">{soldOutCount}</p>
-                <p className="mt-1 text-xs text-[#6E6E77]">
-                  {lowStockQueue.length} total needing seat check
-                </p>
-              </div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-                <AlertTriangle className="h-5 w-5" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#F3F0FF] text-[#7C3AED]">
+                <CreditCard className="h-5 w-5" />
               </span>
             </div>
 
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
-                  Catalog Pool Value
+                  Tickets Sold
+                </p>
+                <p className="mt-1.5 text-3xl font-extrabold text-emerald-700">
+                  {(analytics?.tickets_sold ?? 0).toLocaleString('en-IN')}
+                </p>
+                <p className="mt-1 text-xs text-[#6E6E77]">
+                  {(analytics?.sell_through_rate ?? 0).toFixed(1)}% sell-through · {analytics?.cancelled_bookings ?? 0} cancelled
+                </p>
+              </div>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <Ticket className="h-5 w-5" />
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
+                  Upcoming &amp; Seats Left
+                </p>
+                <p className="mt-1.5 text-3xl font-extrabold text-[#131316]">
+                  {totalSeats.toLocaleString('en-IN')}
+                </p>
+                <p className="mt-1 text-xs text-[#6E6E77]">
+                  {events.length} active shows · {soldOutCount} sold out
+                </p>
+              </div>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+                <Calendar className="h-5 w-5" />
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
+                  Users &amp; Pool Value
                 </p>
                 <p className="mt-1.5 truncate text-xl font-extrabold text-[#131316] xl:text-2xl">
                   {formatCurrency(grossInventoryValue)}
                 </p>
                 <p className="mt-1 text-xs text-[#6E6E77]">
-                  Avg ticket {formatCurrency(avgPrice)}
+                  {analytics?.registered_users ?? '—'} users · Avg {formatCurrency(avgPrice)}
                 </p>
               </div>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#131316] text-base font-extrabold text-white">
-                ₹
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#131316] text-white">
+                <Users className="h-5 w-5" />
               </span>
             </div>
           </div>
@@ -613,6 +739,22 @@ export function AdminPanel({
             >
               {error}
             </div>
+          )}
+
+          {/* Real Revenue Velocity, Category Donut, & Leaderboard (Overview & Analytics tabs) */}
+          {(studioSection === 'overview' || studioSection === 'analytics') && (
+            <AdminAnalyticsCharts
+              dailyTrend={chartDailyTrend}
+              categoryMetrics={chartCategoryMetrics}
+              topEvents={chartTopEvents}
+              grossRevenue={analytics?.gross_revenue ?? 0}
+              sellThroughRate={analytics?.sell_through_rate ?? 0}
+              selectedCategory={categoryFilter}
+              onSelectCategory={(nextCat) => {
+                setCategoryFilter(nextCat);
+                setPage(1);
+              }}
+            />
           )}
 
           {/* Category Telemetry + Restock Queue Row (visible in Overview) */}
@@ -780,8 +922,112 @@ export function AdminPanel({
             </div>
           )}
 
-          {/* Full Spacious Event Inventory Table */}
-          <div ref={tableTopRef} className="overflow-hidden rounded-3xl border border-[#E6E6EB] bg-white shadow-xs">
+          {/* Full Platform Bookings Ledger (Overview compact + Bookings tab full table) */}
+          {studioSection === 'bookings' && (
+            <div className="overflow-hidden rounded-3xl border border-[#E6E6EB] bg-white shadow-sm">
+              <div className="flex flex-col gap-4 border-b border-[#ECECF2] p-5 sm:p-6">
+                <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="text-lg font-extrabold text-[#131316]">Platform Bookings Ledger</h2>
+                    <span className="rounded-full bg-[#F4F4F8] px-2.5 py-0.5 font-mono text-xs font-bold text-[#545459]">
+                      {filteredBookings.length} records
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(['all', 'confirmed', 'cancelled'] as const).map((status) => (
+                      <button
+                        key={status}
+                        type="button"
+                        onClick={() => setBookingStatusFilter(status)}
+                        className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold capitalize transition ${
+                          bookingStatusFilter === status
+                            ? 'bg-[#131316] text-white'
+                            : 'bg-[#F4F4F8] text-[#545459] hover:text-[#131316]'
+                        }`}
+                      >
+                        {status}
+                      </button>
+                    ))}
+                    <div className="relative w-full sm:w-64">
+                      <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#6E6E77]" />
+                      <input
+                        type="text"
+                        aria-label="Filter booking ledger"
+                        value={bookingSearch}
+                        onChange={(e) => setBookingSearch(e.target.value)}
+                        placeholder="Search customer or event..."
+                        className="w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] py-2 pl-9 pr-3 text-xs text-[#131316] focus:border-[#7C3AED] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="studio-scrollbar overflow-x-auto">
+                <table className="w-full divide-y divide-[#ECECF2] text-left text-sm">
+                  <thead className="bg-[#FAFAFC] text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
+                    <tr>
+                      <th className="px-4 py-3">Booking ID</th>
+                      <th className="px-4 py-3">Customer</th>
+                      <th className="px-4 py-3">Event</th>
+                      <th className="px-4 py-3">Tickets</th>
+                      <th className="px-4 py-3">Amount</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Booked At</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECECF2]">
+                    {filteredBookings.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-12 text-center text-sm text-[#6E6E77]">
+                          No booking transactions recorded yet matching these filters.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredBookings.map((b) => (
+                        <tr key={b.id} className="transition hover:bg-[#FAF9FE]">
+                          <td className="px-4 py-3.5 font-mono text-xs font-bold text-[#131316]">
+                            EP-{String(b.id).padStart(5, '0')}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <p className="font-bold text-[#131316]">{b.customer_name}</p>
+                            <p className="text-xs text-[#6E6E77]">{b.customer_email}</p>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <p className="font-semibold text-[#131316]">{b.event_name}</p>
+                            <p className="font-mono text-[11px] text-[#6E6E77]">{b.event_code}</p>
+                          </td>
+                          <td className="px-4 py-3.5 font-bold text-[#131316]">{b.tickets}</td>
+                          <td className="px-4 py-3.5 font-extrabold text-[#131316]">
+                            {formatCurrency(b.total_price)}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                                b.status === 'confirmed'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : 'bg-rose-50 text-rose-700'
+                              }`}
+                            >
+                              {b.status}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right text-xs text-[#545459]">
+                            {formatDateTime(b.booked_at)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Full Spacious Event Inventory Table (hidden only when viewing full Bookings Ledger) */}
+          {studioSection !== 'bookings' && (
+          <div ref={tableTopRef} className="overflow-hidden rounded-3xl border border-[#E6E6EB] bg-white shadow-sm">
             <div className="flex flex-col gap-4 border-b border-[#ECECF2] p-5 sm:p-6">
               <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
                 <div className="flex flex-wrap items-center gap-3">
@@ -1056,6 +1302,7 @@ export function AdminPanel({
               />
             </div>
           </div>
+          )}
         </section>
       </div>
 
