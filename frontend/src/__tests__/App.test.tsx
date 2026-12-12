@@ -549,4 +549,38 @@ describe('EventPulse Upgraded Frontend', () => {
       expect(screen.getByText('EP-00088')).toBeInTheDocument();
     });
   });
+
+  it('supports custom poster upload/URL in AdminPanel modal and falls back safely on EventCard', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    render(<AdminPanel onEventsChanged={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /New Event/i }));
+    const urlInput = screen.getByLabelText('Event poster image URL');
+    expect(screen.getByAltText('Event poster preview')).toHaveAttribute('src', '/images/conference.jpg');
+
+    fireEvent.change(urlInput, { target: { value: 'https://cdn.example.com/poster.jpg' } });
+    expect(screen.getByAltText('Event poster preview')).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/poster.jpg'
+    );
+    expect(screen.getByText('Custom')).toBeInTheDocument();
+
+    render(
+      <EventCard
+        event={makeEvent({
+          name: 'XSS Guarded Show',
+          category: 'concert',
+          image_url: 'javascript:alert(1)',
+        })}
+        onBookClick={vi.fn()}
+      />
+    );
+    expect(screen.getByAltText('XSS Guarded Show')).toHaveAttribute('src', '/images/concert.jpg');
+  });
 });

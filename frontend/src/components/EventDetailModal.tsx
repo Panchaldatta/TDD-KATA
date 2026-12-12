@@ -51,7 +51,7 @@ export function EventDetailModal({ event, onClose, onBook }: EventDetailModalPro
         {/* Cinematic District Stage Banner */}
         <div className="relative h-56 overflow-hidden bg-[#131316] sm:h-64">
           <img
-            src={getEventCoverImage(event.category)}
+            src={getEventCoverImage(event.category, event.image_url)}
             alt={event.name}
             className="h-full w-full object-cover"
           />

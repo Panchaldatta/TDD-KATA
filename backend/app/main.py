@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select, text
 
 from app.api.routes.admin import router as admin_router
 from app.api.routes.auth import router as auth_router
@@ -32,6 +32,12 @@ def _ensure_database_initialized() -> None:
     if _db_ready or settings.app_env.lower() == "test":
         return
     Base.metadata.create_all(bind=engine)
+    inspector = inspect(engine)
+    if inspector.has_table("events"):
+        existing_cols = {col["name"] for col in inspector.get_columns("events")}
+        if "image_url" not in existing_cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE events ADD COLUMN image_url TEXT"))
     if os.getenv("SEED_ON_EMPTY", "").lower() == "true":
         from app.seed import seed_database
 

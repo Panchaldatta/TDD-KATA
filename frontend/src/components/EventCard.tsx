@@ -20,7 +20,7 @@ export function EventCard({ event, onBookClick, onDetailsClick }: EventCardProps
         {/* District 4:5 Portrait Poster Frame */}
         <div className="relative aspect-[4/4.3] overflow-hidden bg-[#F2F2F7]">
           <img
-            src={getEventCoverImage(event.category)}
+            src={getEventCoverImage(event.category, event.image_url)}
             alt={event.name}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />

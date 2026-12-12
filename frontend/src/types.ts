@@ -23,6 +23,7 @@ export interface EventItem {
   date_time: string;
   ticket_price: number;
   seats_available: number;
+  image_url?: string | null;
   created_at: string;
 }
 
@@ -34,6 +35,7 @@ export interface EventPayload {
   date_time: string;
   ticket_price: number;
   seats_available: number;
+  image_url?: string | null;
 }
 
 export interface EventSearchFilters {
@@ -54,6 +56,7 @@ export interface EventSummary {
   category: string;
   date_time: string;
   ticket_price: number;
+  image_url?: string | null;
 }
 
 export type BookingStatus = 'confirmed' | 'cancelled';
@@ -83,6 +86,7 @@ export interface AdminTopEventMetric {
   name: string;
   venue: string;
   category: string;
+  image_url?: string | null;
   ticket_price: number;
   seats_available: number;
   tickets_sold: number;

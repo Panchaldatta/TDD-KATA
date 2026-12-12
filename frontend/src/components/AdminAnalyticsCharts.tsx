@@ -676,7 +676,7 @@ export function AdminAnalyticsCharts({
                       #{index + 1}
                     </span>
                     <img
-                      src={getEventCoverImage(evt.category)}
+                      src={getEventCoverImage(evt.category, evt.image_url)}
                       alt=""
                       aria-hidden="true"
                       className="h-10 w-10 shrink-0 rounded-xl border border-[#E6E6EB] object-cover"

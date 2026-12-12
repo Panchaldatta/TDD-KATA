@@ -123,6 +123,7 @@ class AdminAnalyticsService:
                     name=e.name,
                     venue=e.venue,
                     category=e.category,
+                    image_url=e.image_url,
                     ticket_price=float(e.ticket_price),
                     seats_available=e.seats_available,
                     tickets_sold=sold,

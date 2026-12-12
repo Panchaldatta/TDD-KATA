@@ -34,6 +34,7 @@ class EventSummaryResponse(BaseModel):
     category: str
     date_time: datetime
     ticket_price: float
+    image_url: str | None = None
 
     @field_validator("date_time")
     @classmethod

@@ -100,7 +100,7 @@ export function TicketPassModal({ booking, onClose }: TicketPassModalProps) {
           {/* Stage Image Window */}
           <div className="relative h-24 overflow-hidden rounded-2xl border border-white/20 bg-[#131316]">
             <img
-              src={getEventCoverImage(booking.event?.category ?? 'concert')}
+              src={getEventCoverImage(booking.event?.category ?? 'concert', booking.event?.image_url)}
               alt={booking.event?.name ?? 'Event Ticket'}
               className="h-full w-full object-cover"
             />

@@ -247,7 +247,7 @@ export function EventsDashboard({
   const smearItems: SmearItem[] = useMemo(() => {
     if (heroEvents.length > 0) {
       return heroEvents.map((ev) => ({
-        src: getEventCoverImage(ev.category),
+        src: getEventCoverImage(ev.category, ev.image_url),
         alt: ev.name,
         title: ev.name,
         caption: `${ev.venue} · ${formatDateTime(ev.date_time)} · ${formatCurrency(ev.ticket_price)} onwards`,
@@ -367,7 +367,7 @@ export function EventsDashboard({
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           <img
-            src={getEventCoverImage(activeSpotlight?.category ?? 'concert')}
+            src={getEventCoverImage(activeSpotlight?.category ?? 'concert', activeSpotlight?.image_url)}
             alt=""
             className="h-full w-full scale-110 object-cover opacity-25 blur-3xl saturate-150 transition-all duration-700"
           />

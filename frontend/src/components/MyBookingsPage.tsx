@@ -226,7 +226,7 @@ export function MyBookingsPage({ onNotify, onBookingsChanged }: MyBookingsPagePr
                 {/* Left Cover Poster Stub */}
                 <div className="relative h-40 w-full shrink-0 bg-[#131316] md:h-auto md:w-48">
                   <img
-                    src={getEventCoverImage(booking.event?.category ?? 'concert')}
+                    src={getEventCoverImage(booking.event?.category ?? 'concert', booking.event?.image_url)}
                     alt={booking.event?.name ?? 'Booked event'}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />

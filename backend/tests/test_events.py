@@ -281,3 +281,35 @@ def test_events_and_search_pagination(
     bad_limit = client.get("/api/events", params={"limit": 0}, headers=user_headers)
     assert bad_limit.status_code == 422
 
+
+def test_event_custom_image_url_persisted_and_validated(
+    client: TestClient,
+    user_headers: dict[str, str],
+    admin_headers: dict[str, str],
+) -> None:
+    """Admin can save safe HTTPS or data:image posters; unsafe XSS schemes are rejected."""
+    tiny_png = (
+        "data:image/png;base64,"
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+    )
+    created = client.post(
+        "/api/events",
+        json={**_sample_event_payload(event_code="IMG-01"), "image_url": tiny_png},
+        headers=admin_headers,
+    )
+    assert created.status_code == 201
+    assert created.json()["image_url"] == tiny_png
+
+    listed = client.get("/api/events", headers=user_headers).json()
+    assert listed[0]["image_url"] == tiny_png
+
+    # Reject javascript: and SVG data URIs cleanly
+    for unsafe in ["javascript:alert(1)", "data:image/svg+xml;base64,PHN2Zz4="]:
+        bad = client.post(
+            "/api/events",
+            json={**_sample_event_payload(event_code=f"BAD-{len(unsafe)}"), "image_url": unsafe},
+            headers=admin_headers,
+        )
+        assert bad.status_code == 422
+
+

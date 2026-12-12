@@ -25,6 +25,7 @@ class AdminTopEventMetric(BaseModel):
     name: str
     venue: str
     category: str
+    image_url: str | None = None
     ticket_price: float
     seats_available: int
     tickets_sold: int

@@ -39,6 +39,17 @@ const CATEGORY_COVERS: Record<string, string> = {
   theatre: '/images/theatre.jpg',
 };
 
-export function getEventCoverImage(category: string): string {
+const SAFE_DATA_IMAGE_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
+export function getEventCoverImage(category: string, imageUrl?: string | null): string {
+  const custom = imageUrl?.trim();
+  if (custom) {
+    const lower = custom.toLowerCase();
+    const isSafeRemote = lower.startsWith('https://') || lower.startsWith('http://');
+    const isSafeRelative = lower.startsWith('/') && !lower.startsWith('//');
+    if (isSafeRemote || isSafeRelative || SAFE_DATA_IMAGE_RE.test(custom)) {
+      return custom;
+    }
+  }
   return CATEGORY_COVERS[category.toLowerCase()] ?? '/images/concert.jpg';
 }

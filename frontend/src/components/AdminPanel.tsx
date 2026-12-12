@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   CreditCard,
   ExternalLink,
+  ImagePlus,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -19,6 +20,7 @@ import {
   Sparkles,
   Ticket,
   Trash2,
+  Upload,
   Users,
   X,
 } from 'lucide-react';
@@ -32,6 +34,7 @@ import {
   isPastDate,
   toLocalDateTimeInputValue,
 } from '../utils/format';
+import { compressPosterFile } from '../utils/imageUpload';
 import { AdminAnalyticsCharts } from './AdminAnalyticsCharts';
 import { BrandLogo } from './BrandLogo';
 import { Pagination } from './Pagination';
@@ -61,6 +64,7 @@ const EMPTY_FORM: EventPayload = {
   date_time: '',
   ticket_price: 500,
   seats_available: 50,
+  image_url: '',
 };
 
 export function AdminPanel({
@@ -85,6 +89,7 @@ export function AdminPanel({
   const [seatsToAdd, setSeatsToAdd] = useState(25);
   const [deleteTarget, setDeleteTarget] = useState<EventItem | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [posterUploading, setPosterUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [sortKey, setSortKey] = useState<'date' | 'price' | 'seats'>('date');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
@@ -129,9 +134,24 @@ export function AdminPanel({
       date_time: toLocalDateTimeInputValue(item.date_time),
       ticket_price: item.ticket_price,
       seats_available: item.seats_available,
+      image_url: item.image_url ?? '',
     });
     setError(null);
     setShowFormModal(true);
+  }
+
+  async function handlePosterFile(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    setPosterUploading(true);
+    try {
+      const dataUri = await compressPosterFile(file);
+      setForm((prev) => ({ ...prev, image_url: dataUri }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to process selected poster image.');
+    } finally {
+      setPosterUploading(false);
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -147,6 +167,7 @@ export function AdminPanel({
     const payload: EventPayload = {
       ...form,
       date_time: parsedDate.toISOString(),
+      image_url: form.image_url?.trim() ? form.image_url.trim() : null,
     };
 
     if (isPastDate(payload.date_time)) {
@@ -1210,7 +1231,7 @@ export function AdminPanel({
                           <td className="px-3.5 py-3 align-middle">
                             <div className="flex items-center gap-2.5">
                               <img
-                                src={getEventCoverImage(item.category)}
+                                src={getEventCoverImage(item.category, item.image_url)}
                                 alt=""
                                 aria-hidden="true"
                                 className="hidden h-10 w-10 shrink-0 rounded-xl border border-[#ECECF2] object-cover sm:block"
@@ -1470,6 +1491,80 @@ export function AdminPanel({
                       }
                       className="w-full rounded-xl border border-[#E2E2EA] bg-[#FAFAFC] px-3.5 py-2.5 text-sm focus:border-[#7C3AED] focus:bg-white focus:outline-none"
                     />
+                  </div>
+                </div>
+
+                {/* Custom Poster Upload / URL Section */}
+                <div className="sm:col-span-2">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-xs font-bold text-[#131316]">
+                      Event Poster Image{' '}
+                      <span className="font-normal text-[#6E6E77]">(optional — defaults to category art)</span>
+                    </label>
+                    {form.image_url && (
+                      <button
+                        type="button"
+                        onClick={() => setForm((prev) => ({ ...prev, image_url: '' }))}
+                        className="cursor-pointer text-[11px] font-bold text-rose-600 hover:underline"
+                      >
+                        Reset Default
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      void handlePosterFile(e.dataTransfer.files?.[0]);
+                    }}
+                    className="flex flex-col gap-3 rounded-2xl border border-dashed border-[#D8D8E4] bg-[#FAFAFC] p-3.5 sm:flex-row sm:items-center"
+                  >
+                    <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl border border-[#E6E6EB] bg-white">
+                      <img
+                        src={getEventCoverImage(form.category, form.image_url)}
+                        alt="Event poster preview"
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute bottom-1 left-1 rounded bg-[#131316]/80 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                        {form.image_url?.trim() ? 'Custom' : 'Preset'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-1 flex-col gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#DDD6FE] bg-[#F5F2FF] px-3 py-1.5 text-xs font-bold text-[#6D28D9] transition hover:bg-[#7C3AED] hover:text-white">
+                          {posterUploading ? (
+                            <ImagePlus className="h-3.5 w-3.5 animate-pulse" />
+                          ) : (
+                            <Upload className="h-3.5 w-3.5" />
+                          )}
+                          <span>{posterUploading ? 'Optimizing...' : 'Upload Poster'}</span>
+                          <input
+                            type="file"
+                            aria-label="Upload event poster image"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="sr-only"
+                            onChange={(e) => {
+                              void handlePosterFile(e.target.files?.[0]);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        <span className="text-[11px] text-[#6E6E77]">
+                          or drag &amp; drop PNG/JPG/WEBP
+                        </span>
+                      </div>
+
+                      <input
+                        type="text"
+                        aria-label="Event poster image URL"
+                        placeholder="Or paste HTTPS image URL (https://...)"
+                        value={form.image_url?.startsWith('data:') ? '' : (form.image_url ?? '')}
+                        onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                        className="w-full rounded-xl border border-[#E2E2EA] bg-white px-3 py-1.5 text-xs text-[#131316] focus:border-[#7C3AED] focus:outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

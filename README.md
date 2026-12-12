@@ -132,10 +132,10 @@ Run from `backend/`:
 pytest
 ```
 Latest verified run:
-- **29 passed in 9.21s** (`0 failed`, `0 skipped`)
+- **30 passed in 13.34s** (`0 failed`, `0 skipped`)
   - `tests/test_admin_analytics.py`: 2 passed (admin-only RBAC guard, real revenue/cancellation aggregation, category split, 7-day trend, masked customer booking ledger)
   - `tests/test_auth.py`: 9 passed (registration, duplicate email, weak password, privilege escalation prevention, login, `alg=none` rejection, logout revocation, cookie CSRF)
-  - `tests/test_events.py`: 8 passed (auth guard, admin RBAC, unique `event_code`, past event exclusion, multi-filter search, update conflict check, delete, limit/offset pagination & `X-Total-Count`)
+  - `tests/test_events.py`: 9 passed (auth guard, admin RBAC, unique `event_code`, past event exclusion, multi-filter search, update conflict check, delete, limit/offset pagination & `X-Total-Count`, custom `image_url` persistence & XSS URI rejection)
   - `tests/test_bookings.py`: 9 passed (auth guard, atomic seat decrement & price snapshot, invalid ticket counts, past event rejection, admin add-seats, user isolation, owner-only cancel + seat restoration + double-cancel prevention, post-start cancel block, paginated bookings)
   - `tests/test_seed.py`: 1 passed (seed idempotency)
 
@@ -146,7 +146,7 @@ npm test
 npm run build
 ```
 Latest verified run:
-- **16 passed in 3.40s** (`src/__tests__/App.test.tsx`: auth toggle, disabled `Book` button & `Filling Fast` badge, category pill search filter, `BookModal` live ticket total, `Cancel` button & Digital QR Ticket Pass, real QR matrix generation, `Pagination`, `Navbar` city/category/search/`Ctrl+K`/logout, `AdminPanel` create modal + Sold Out toggle + real analytics charts & Bookings Ledger, dedicated `/admin` portal routing & non-admin guard)
+- **17 passed in 5.49s** (`src/__tests__/App.test.tsx`: auth toggle, disabled `Book` button & `Filling Fast` badge, category pill search filter, `BookModal` live ticket total, `Cancel` button & Digital QR Ticket Pass, real QR matrix generation, `Pagination`, `Navbar` city/category/search/`Ctrl+K`/logout, `AdminPanel` create modal + poster upload/URL preview + Sold Out toggle + real analytics charts & Bookings Ledger, dedicated `/admin` portal routing & non-admin guard)
 - **Production Build:** `tsc && vite build` succeeded cleanly (`dist/` bundle generated).
 
 ---
