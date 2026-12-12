@@ -2,6 +2,10 @@
 
 A full-stack **Event Ticket Booking System** built using **Test-Driven Development (Red-Green-Refactor)**, **SOLID layered architecture**, **FastAPI + SQLAlchemy (PostgreSQL-ready)**, and a **React + TypeScript + Tailwind CSS** single-page application.
 
+**Live Application (Vercel Production):**
+- **Customer Portal:** https://eventpulse-tdd.vercel.app (`alex@eventpulse.com` / `UserPass!2026`)
+- **Admin Studio Portal:** https://eventpulse-tdd.vercel.app/admin (`admin@eventpulse.com` / `AdminPass!2026`)
+
 ---
 
 ## Architecture & Tech Stack Decisions ("Why")

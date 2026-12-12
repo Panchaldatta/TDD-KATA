@@ -18,13 +18,16 @@ htmlcov/
 .env
 jwt_secret.txt
 
-# Node / Frontend
+# Node / Frontend / Deploy
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+.vercel/
 
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+.vercel

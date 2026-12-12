@@ -1,0 +1,12 @@
+.git/
+docs/
+prompts/
+backend/tests/
+backend/*.db
+backend/*.db-journal
+backend/jwt_secret.txt
+backend/.env
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/

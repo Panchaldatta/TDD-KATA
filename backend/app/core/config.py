@@ -79,6 +79,8 @@ class Settings(BaseSettings):
         return origins
 
     def model_post_init(self, __context: object) -> None:
+        if os.getenv("VERCEL") and self.database_url == "sqlite:///./event_booking.db":
+            self.database_url = "sqlite:////tmp/event_booking.db"
         if not self.jwt_secret_key:
             self.jwt_secret_key = resolve_jwt_secret(self.app_env, self.jwt_secret_key)
 

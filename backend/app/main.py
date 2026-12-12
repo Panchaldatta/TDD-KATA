@@ -3,30 +3,52 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import func, select
 
 from app.api.routes.admin import router as admin_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.bookings import router as bookings_router
 from app.api.routes.events import router as events_router
 from app.core.config import get_settings
-from app.core.database import Base, engine
+from app.core.database import Base, SessionLocal, engine
 from app.core.exceptions import DomainError
 from app.core.security import SlidingWindowRateLimiter
+from app.models.user import User
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+_db_ready = False
+
+
+def _ensure_database_initialized() -> None:
+    """Create database tables once and optionally seed an empty serverless demo database."""
+    global _db_ready
+    if _db_ready or settings.app_env.lower() == "test":
+        return
+    Base.metadata.create_all(bind=engine)
+    if os.getenv("SEED_ON_EMPTY", "").lower() == "true":
+        from app.seed import seed_database
+
+        db = SessionLocal()
+        try:
+            user_count = int(db.execute(select(func.count()).select_from(User)).scalar_one())
+            if user_count == 0:
+                seed_database(db)
+        finally:
+            db.close()
+    _db_ready = True
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Ensure database tables exist during non-test application startup."""
-    if settings.app_env.lower() != "test":
-        Base.metadata.create_all(bind=engine)
+    _ensure_database_initialized()
     yield
 
 
@@ -54,6 +76,7 @@ app.add_middleware(
 @app.middleware("http")
 async def security_and_rate_limit_middleware(request: Request, call_next):
     """Enforce rate limiting and defensive security headers on every response."""
+    _ensure_database_initialized()
     client_ip = request.client.host if request.client else "unknown"
     if not _rate_limiter.allow(client_ip):
         return JSONResponse(

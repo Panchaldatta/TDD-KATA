@@ -442,15 +442,16 @@ export function EventsDashboard({
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-5">
-          {EXPLORE_CATEGORIES.map((cat) => {
+          {EXPLORE_CATEGORIES.map((cat, idx) => {
             const active = filters.category === cat.value;
             return (
               <button
                 key={cat.value}
                 type="button"
                 aria-label={cat.label}
+                style={{ animationDelay: `${idx * 65}ms` }}
                 onClick={() => handleCategoryPick(active ? '' : cat.value)}
-                className={`group flex cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border bg-gradient-to-b p-4 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${cat.pastelBg} ${active
+                className={`ep-fade-up group flex cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border bg-gradient-to-b p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${cat.pastelBg} ${active
                   ? 'border-[#6445F5] ring-2 ring-[#6445F5]/25'
                   : 'border-[#ECECF2]'
                   }`}
@@ -783,13 +784,18 @@ export function EventsDashboard({
           ) : (
             <>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {paginatedEvents.map((event) => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    onDetailsClick={(item) => setDetailEvent(item)}
-                    onBookClick={(item) => setSelectedEvent(item)}
-                  />
+                {paginatedEvents.map((event, idx) => (
+                  <div
+                    key={`${safePage}-${event.id}`}
+                    style={{ animationDelay: `${idx * 65}ms` }}
+                    className="ep-fade-up"
+                  >
+                    <EventCard
+                      event={event}
+                      onDetailsClick={(item) => setDetailEvent(item)}
+                      onBookClick={(item) => setSelectedEvent(item)}
+                    />
+                  </div>
                 ))}
               </div>
               <Pagination

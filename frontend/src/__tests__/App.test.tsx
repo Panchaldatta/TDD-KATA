@@ -534,7 +534,8 @@ describe('EventPulse Upgraded Frontend', () => {
     render(<AdminPanel onEventsChanged={vi.fn()} />);
 
     await waitFor(() => {
-      expect(screen.getByText('Daily Box-Office Performance')).toBeInTheDocument();
+      expect(screen.getByText('Daily Revenue & Ticket Telemetry')).toBeInTheDocument();
+      expect(screen.getByText('Box-Office Fulfilment')).toBeInTheDocument();
       expect(screen.getByLabelText('7-day ticket revenue trend chart')).toBeInTheDocument();
     });
 

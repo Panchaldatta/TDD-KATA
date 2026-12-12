@@ -377,7 +377,10 @@ export function AdminPanel({
           <div>
             <BrandLogo variant="on-light" size="sm" />
             <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#E4DAFE] bg-[#F5F2FF] px-3 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
               <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#6D28D9]">
                 Admin Studio · /admin
               </span>
@@ -663,7 +666,10 @@ export function AdminPanel({
         <section className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8">
           {/* Executive KPI Cards (Real Box-Office Revenue, Sales, Capacity & Registered Users) */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
+            <div
+              style={{ animationDelay: '0ms' }}
+              className="ep-fade-up ep-hover-lift flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm"
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
                   Gross Revenue
@@ -680,7 +686,10 @@ export function AdminPanel({
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
+            <div
+              style={{ animationDelay: '60ms' }}
+              className="ep-fade-up ep-hover-lift flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm"
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
                   Tickets Sold
@@ -697,7 +706,10 @@ export function AdminPanel({
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
+            <div
+              style={{ animationDelay: '120ms' }}
+              className="ep-fade-up ep-hover-lift flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm"
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
                   Upcoming &amp; Seats Left
@@ -714,7 +726,10 @@ export function AdminPanel({
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm">
+            <div
+              style={{ animationDelay: '180ms' }}
+              className="ep-fade-up ep-hover-lift flex items-center justify-between gap-3 rounded-2xl border border-[#E6E6EB] bg-white p-5 shadow-sm"
+            >
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E77]">
                   Users &amp; Pool Value
@@ -748,6 +763,10 @@ export function AdminPanel({
               categoryMetrics={chartCategoryMetrics}
               topEvents={chartTopEvents}
               grossRevenue={analytics?.gross_revenue ?? 0}
+              refundedAmount={analytics?.refunded_amount ?? 0}
+              confirmedBookings={analytics?.confirmed_bookings ?? 0}
+              cancelledBookings={analytics?.cancelled_bookings ?? 0}
+              ticketsSold={analytics?.tickets_sold ?? 0}
               sellThroughRate={analytics?.sell_through_rate ?? 0}
               selectedCategory={categoryFilter}
               onSelectCategory={(nextCat) => {

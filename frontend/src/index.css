@@ -146,3 +146,87 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes epFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes epBarGrow {
+  0% {
+    opacity: 0.25;
+    transform: scaleY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes epSplineDraw {
+  0% {
+    stroke-dashoffset: 1000;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes epAreaFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.ep-fade-up {
+  animation: epFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ep-bar-grow {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: epBarGrow 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ep-spline-draw {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: epSplineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ep-area-fade {
+  animation: epAreaFade 0.9s ease-out both;
+}
+
+.ep-hover-lift {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.ep-hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -10px rgba(19, 19, 22, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ep-fade-up,
+  .ep-bar-grow,
+  .ep-spline-draw,
+  .ep-area-fade,
+  .turie-slide-text,
+  .turie-modal-pop {
+    animation: none !important;
+  }
+  .ep-hover-lift:hover {
+    transform: none !important;
+  }
+}
