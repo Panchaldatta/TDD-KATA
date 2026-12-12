@@ -26,6 +26,7 @@ A full-stack **Event Ticket Booking System** built using **Test-Driven Developme
 
 ```text
 ├── docker-compose.yml          # PostgreSQL 16 container definition
+├── docs/screenshots/           # Application screenshots (Customer & Admin views)
 ├── prompts/                    # Raw, unedited AI session history exports
 ├── backend/
 │   ├── .env.example
@@ -36,17 +37,20 @@ A full-stack **Event Ticket Booking System** built using **Test-Driven Developme
 │   │   ├── seed.py             # Idempotent dev seed script
 │   │   ├── core/               # Config, DB engine, security/JWT/Argon2
 │   │   ├── models/             # User, Event, Booking ORM models
-│   │   ├── schemas/            # Pydantic request/response contracts
+│   │   ├── schemas/            # Pydantic request/response contracts (incl. AdminAnalytics)
 │   │   ├── repositories/       # Atomic SQL queries
-│   │   ├── services/           # Business rules & domain validations
-│   │   └── api/                # Auth dependencies & REST routes
-│   └── tests/                  # Pytest suite (auth, events, bookings, seed)
+│   │   ├── services/           # Business rules, analytics aggregation & validations
+│   │   └── api/                # Auth dependencies & REST routes (/auth, /events, /bookings, /admin)
+│   └── tests/                  # Pytest suite (auth, events, bookings, admin analytics, seed)
 └── frontend/
     ├── package.json
     ├── vite.config.ts
     └── src/
         ├── api/client.ts       # Fetch client with CSRF & credentials
-        ├── components/         # AuthView, EventsDashboard, BookModal, MyBookingsPage, AdminPanel
+        ├── hooks/              # Debounced search hook
+        ├── utils/              # URL routing helpers, QR matrix generator, WebGL2 helper, formatters
+        ├── components/         # AuthView, Navbar, SmearCarousel, EventsDashboard, BookModal,
+        │                       # TicketPassModal, MyBookingsPage, AdminPanel, AdminAnalyticsCharts, WordmarkFooter
         └── __tests__/          # Vitest + React Testing Library specs
 ```
 
@@ -110,8 +114,9 @@ Open `http://127.0.0.1:5173` in your browser (Vite proxies `/api/*` requests to 
 | `DELETE` | `/api/events/:id` | Admin | Delete an event |
 | `POST` | `/api/events/:id/book` | Protected | Book `{ "tickets": N }` atomically |
 | `POST` | `/api/events/:id/add-seats` | Admin | Add `{ "seats": N }` to an event |
-| `GET` | `/api/bookings/me` | Protected | View logged-in user's bookings |
+| `GET` | `/api/bookings/me` | Protected | View logged-in user's bookings (supports pagination) |
 | `POST` | `/api/bookings/:id/cancel` | Protected | Owner cancels booking before event start |
+| `GET` | `/api/admin/analytics` | Admin | Live revenue, sell-through rate, 7-day trend, leaderboard & ledger |
 
 ---
 
@@ -123,10 +128,11 @@ Run from `backend/`:
 pytest
 ```
 Latest verified run:
-- **25 passed in 9.35s** (`0 failed`, `0 skipped`)
+- **29 passed in 9.21s** (`0 failed`, `0 skipped`)
+  - `tests/test_admin_analytics.py`: 2 passed (admin-only RBAC guard, real revenue/cancellation aggregation, category split, 7-day trend, masked customer booking ledger)
   - `tests/test_auth.py`: 9 passed (registration, duplicate email, weak password, privilege escalation prevention, login, `alg=none` rejection, logout revocation, cookie CSRF)
-  - `tests/test_events.py`: 7 passed (auth guard, admin RBAC, unique `event_code`, past event exclusion, multi-filter search, update conflict check, delete)
-  - `tests/test_bookings.py`: 8 passed (auth guard, atomic seat decrement & price snapshot, invalid ticket counts, past event rejection, admin add-seats, user isolation, owner-only cancel + seat restoration + double-cancel prevention, post-start cancel block)
+  - `tests/test_events.py`: 8 passed (auth guard, admin RBAC, unique `event_code`, past event exclusion, multi-filter search, update conflict check, delete, limit/offset pagination & `X-Total-Count`)
+  - `tests/test_bookings.py`: 9 passed (auth guard, atomic seat decrement & price snapshot, invalid ticket counts, past event rejection, admin add-seats, user isolation, owner-only cancel + seat restoration + double-cancel prevention, post-start cancel block, paginated bookings)
   - `tests/test_seed.py`: 1 passed (seed idempotency)
 
 ### Frontend Test Suite (`vitest`) & Build
@@ -136,30 +142,43 @@ npm test
 npm run build
 ```
 Latest verified run:
-- **8 passed in 3.34s** (`src/__tests__/App.test.tsx`: auth toggle, disabled `Book` button & `Filling Fast` badge, category pill search filter, `BookModal` live ticket total, `Cancel` button & Digital Ticket Pass modal, `AdminPanel` create modal, `EventDetailModal` booking trigger, and `Sold Out Only` admin filter)
+- **16 passed in 3.40s** (`src/__tests__/App.test.tsx`: auth toggle, disabled `Book` button & `Filling Fast` badge, category pill search filter, `BookModal` live ticket total, `Cancel` button & Digital QR Ticket Pass, real QR matrix generation, `Pagination`, `Navbar` city/category/search/`Ctrl+K`/logout, `AdminPanel` create modal + Sold Out toggle + real analytics charts & Bookings Ledger, dedicated `/admin` portal routing & non-admin guard)
 - **Production Build:** `tsc && vite build` succeeded cleanly (`dist/` bundle generated).
 
 ---
 
 ## Screenshots
 
-> Add screenshots of your locally running application in `docs/screenshots/` before final submission:
-> - Upcoming Events Dashboard & Search Filters
-> - Ticket Booking Modal & My Bookings Page
-> - Admin Studio (Event Creation & Seat Allocation)
+### Authentication (Split Video & Festival Card — `/`)
+![EventPulse Sign In](docs/screenshots/login.png)
+
+### Customer Hero & City Discovery (`/` — WebGL2 Carousel & Navbar)
+![EventPulse Upcoming Events Hero](docs/screenshots/events-hero.png)
+
+### Event Catalog, Filters & Pagination
+![EventPulse Event Catalog Grid](docs/screenshots/events-catalog.png)
+
+### My Bookings & Digital QR Entry Pass (`/bookings`)
+![EventPulse My Bookings & QR Pass](docs/screenshots/my-bookings-qr.png)
+
+### Dedicated Admin Studio — Live Revenue Charts & Leaderboard (`/admin`)
+![EventPulse Admin Studio Analytics](docs/screenshots/admin-analytics.png)
+
+### Platform Bookings Ledger (`/admin` — Customer Transaction Audit)
+![EventPulse Admin Bookings Ledger](docs/screenshots/admin-bookings-ledger.png)
 
 ---
 
 ## My AI Usage
 
 ### AI Tools Used
-- **Antigravity (Gemini)**: Used interactively as an engineering pair-programmer across stack evaluation, TDD test authoring, layered implementation, security hardening, and debugging.
+- **Antigravity (Gemini)**: Used interactively as an engineering pair-programmer across stack evaluation, TDD test authoring, layered implementation, security hardening, UI/UX design iteration, and debugging.
 
 ### How AI Was Used
-1. **Architecture & Stack Trade-offs:** Compared Node.js/TypeScript vs. Python/FastAPI and PostgreSQL vs. SQLite to align with ACID booking requirements and interview clarity.
-2. **TDD Red-Green-Refactor Workflow:** Drafted failing `pytest` specifications (`test_auth.py`, `test_events.py`, `test_bookings.py`) before writing repositories, services, and FastAPI routes, committing RED and GREEN phases sequentially.
-3. **Security Hardening:** Designed Argon2id hashing, HS256 JWT validation with `token_version` revocation, Double-Submit CSRF protection alongside `HttpOnly` cookies, and atomic SQL updates to prevent race conditions during concurrent bookings.
-4. **Frontend & Tooling Debugging:** Built the React + Tailwind SPA and Vitest tests, and resolved package version / test utility mismatches (`@types/react-dom` version resolution and replacing `@testing-library/user-event` with `fireEvent`).
+1. **Architecture & Stack Trade-offs:** Evaluated Node.js/TypeScript vs. Python/FastAPI and PostgreSQL vs. SQLite to match ACID booking requirements and interview clarity.
+2. **TDD Red-Green-Refactor Workflow:** Drafted failing `pytest` specifications (`test_auth.py`, `test_events.py`, `test_bookings.py`, `test_admin_analytics.py`) before implementing repositories, services, and FastAPI routes, plus Vitest specs for frontend interactions.
+3. **Security & Data Integrity:** Designed Argon2id hashing, HS256 JWT verification with `token_version` revocation, Double-Submit CSRF protection alongside `HttpOnly` cookies, atomic seat updates (`seats_available >= tickets`), and masked customer emails on the admin ledger.
+4. **Full-Stack Features & Visual Verification:** Built the React + Tailwind SPA (split video auth, Navbar with city/search/wallet, WebGL2 `SmearCarousel` hero, scannable QR ticket pass generator, full-stack SQL pagination, dedicated `/admin` Studio with SVG trend/donut charts and Bookings Ledger) and automated headless Edge screenshots to inspect layouts across desktop and mobile viewports.
 
 ### Reflection
-Using AI in a strict Red-Green-Refactor loop accelerated boilerplate creation and edge-case discovery (such as timezone normalization between SQLite and PostgreSQL, price snapshotting at booking time, and double-cancellation race conditions), while keeping every business rule verified by deterministic automated tests before moving forward.
+Using AI inside a strict Red-Green-Refactor workflow accelerated test coverage and edge-case discovery (such as SQLite/PostgreSQL timezone normalization, booking-time price snapshotting, concurrent double-cancel protection, and server-backed pagination) while every behavioral rule remained gated by automated tests. Raw, unedited session logs are preserved in `prompts/session-transcript.jsonl`.
